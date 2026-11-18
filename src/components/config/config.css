@@ -1,0 +1,48 @@
+/* Configuration — design-source/Config.dc.html */
+:root { --dash: #C9C9D6; }
+html.dark { --dash: #3A3A42; }
+
+/* Storage Rules bar */
+.rules-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); }
+.rules-bar .card-title { margin-right: 8px; }
+.rules-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; font-weight: 700; }
+.rules-lbl { cursor: help; }
+.rules-save { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.day-input { display: flex; align-items: center; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); overflow: hidden; }
+.day-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.day-input input { width: 48px; height: 100%; padding: 0 4px 0 12px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day-suffix { padding: 0 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.stepper { display: flex; flex-direction: column; align-self: stretch; border-left: 1px solid var(--border); }
+.stepper button { flex: 1; width: 24px; padding: 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.stepper button + button { border-top: 1px solid var(--border); }
+.stepper button:hover:not(:disabled) { background: var(--card-2); color: var(--text); }
+.stepper button:disabled { opacity: .35; cursor: default; }
+
+/* Parcel types */
+.pt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.pt-head .card-title { margin-right: auto; }
+.pt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.pt-card { padding: 16px; gap: 14px; }
+.pt-title { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+.pt-title h3 { color: var(--text); }
+.pt-title h3 { margin: 0; flex-grow: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; font-weight: 800; }
+.pt-price { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.pt-unit { font-size: 12px; color: var(--muted); }
+.pt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; }
+.pt-stats span { display: block; color: var(--muted); }
+.pt-stats b { font-weight: 800; }
+.add-card { min-height: 156px; border-radius: 10px; border: 1.5px dashed var(--dash); background: transparent; color: var(--link); font: inherit; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.add-card:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+@media (max-width: 1180px) {
+  .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .pt-grid { grid-template-columns: minmax(0, 1fr); }
+  .rules-ctl { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+  .rules-ctl .rules-lbl { flex: 1 1 0; min-width: 0; }
+  .rules-ctl:has(.ferr) { flex-wrap: wrap; }
+  .rules-save { width: 100%; margin-left: 0; }
+  .rules-save .btn { width: 100%; }
+}

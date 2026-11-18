@@ -1,0 +1,69 @@
+/* Design tokens — HANDOVER.md §3. Light on :root, dark on html.dark. */
+:root {
+  --bg: #F4F5FA;
+  --side: #FFFFFF;
+  --card: #FFFFFF;
+  --card-2: #F5F5F9;
+  --hover: #EFEFF5;
+  --border: #E5E5EB;
+  --grid: #EEEEF3;
+  --text: #141418;
+  --muted: #5E6274;
+  --accent: #160CE6;
+  --accent-soft: #ECEBFE;
+  --on-accent: #FFFFFF;
+  --link: #160CE6;
+  --line-2: #FFB020;
+  --spark: #D6D6DE;
+  --primary-bg: #160CE6;
+  --primary-fg: #FFFFFF;
+  --amber-bg: #FFF1D6;
+  --amber: #7A4C00;
+  --green-bg: #E2F5EA;
+  --green: #0F6A3C;
+  --red-bg: #FDE8E8;
+  --red: #A3221A;
+  --info-bg: #EEF0FF;
+  --red-row: #FEF3F3;
+  --red-row-2: #FCEBEB;
+  --sales: #7B74FF;
+  --processed: #2FB672;
+
+  --radius-card: 10px;
+  --radius-ctl: 8px;
+  --radius-modal: 12px;
+  --gap: 12px;
+  --side-w: 236px;
+  --rail-w: 72px;
+
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+html.dark {
+  --bg: #0E0E10;
+  --side: #121214;
+  --card: #151517;
+  --card-2: #1A1A1D;
+  --hover: #202024;
+  --border: #26262B;
+  --grid: #1F1F23;
+  --text: #EDEDF0;
+  --muted: #8E8E98;
+  --accent: #6F6AFF;
+  --accent-soft: #221F4A;
+  --link: #9C98FF;
+  --spark: #34343B;
+  --primary-bg: #F4F4F6;
+  --primary-fg: #111114;
+  --amber-bg: #33280F;
+  --amber: #F2C46C;
+  --green-bg: #12301F;
+  --green: #72D9A3;
+  --red-bg: #3A1B1B;
+  --red: #FF9E95;
+  --info-bg: #1B1A33;
+  --red-row: #221416;
+  --red-row-2: #28171A;
+  color-scheme: dark;
+}

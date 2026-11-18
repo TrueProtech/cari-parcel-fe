@@ -1,0 +1,116 @@
+/* App shell — HANDOVER §4/§5, values from design-source/Main.dc.html */
+.app { min-height: 100vh; display: flex; background: var(--bg); color: var(--text); }
+
+/* ---------- Sidebar ---------- */
+.side {
+  flex: 0 0 var(--side-w);
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 16px 12px;
+  background: var(--side);
+  border-right: 1px solid var(--border);
+  transition: flex-basis .2s;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.brand-row { display: flex; align-items: center; gap: 8px; }
+.brand { flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px; text-decoration: none; color: var(--text); }
+.brand-mark { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.brand-mark img { width: 22px; height: 22px; display: block; }
+.brand-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.brand-text img { height: 13px; width: auto; display: block; align-self: flex-start; }
+.brand-text span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.side-btn, .icon-btn, .hamb {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; cursor: pointer; color: var(--muted); text-decoration: none;
+}
+.side-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--card); }
+.icon-btn { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; }
+.side-btn:hover, .icon-btn:hover { background: var(--accent-soft); color: var(--link); }
+
+.side-nav { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--border); }
+.side-section { padding-top: 12px; border-top: 1px solid var(--border); }
+.side-bottom { margin-top: auto; }
+
+.nav-a {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--muted); font-weight: 600; text-decoration: none; text-align: left; cursor: pointer;
+}
+.nav-a:hover { background: var(--accent-soft); color: var(--link); }
+.nav-a.active { background: var(--accent-soft); color: var(--link); font-weight: 700; }
+.grow { flex-grow: 1; }
+
+/* Dark-mode switch */
+.switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: var(--border); transition: background .15s; flex-shrink: 0; }
+.switch > span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+[aria-checked="true"] .switch { background: var(--accent); }
+[aria-checked="true"] .switch > span { transform: translateX(12px); }
+
+.user-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px 0 10px; border-radius: 10px; background: var(--card-2); }
+.avatar { width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.user-text { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; }
+.user-text b, .user-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-text b { font-weight: 700; }
+.user-text span { font-size: 11px; color: var(--muted); }
+
+/* Collapsed = 72px icon rail */
+.side.collapsed { flex-basis: var(--rail-w); padding: 16px 10px; }
+.side.collapsed .lbl { display: none; }
+.side.collapsed .nav-a { justify-content: center; padding: 0; }
+.side.collapsed .brand-row { flex-direction: column; }
+.side.collapsed .brand { flex-grow: 0; padding: 0; }
+.side.collapsed .user-row { flex-direction: column; gap: 4px; padding: 8px 0; }
+
+/* ---------- Main ---------- */
+.main { flex: 1 1 auto; min-width: 0; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
+.foot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 6px; }
+.page-title { margin-right: auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 0 1 auto; }
+/* Long site names wrap at word boundaries; a single word never breaks unless it cannot fit at all. */
+.page-title .crumb, .page-title h1 { overflow-wrap: break-word; }
+.page-sub { font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.crumb { font-size: 13px; color: var(--muted); font-weight: 500; }
+.page-title h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); }
+.hamb { display: none; align-self: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+
+/* ---------- Phone (≤ 760px): pill nav + hamburger menu ---------- */
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
+  .main { padding: 16px 16px 96px; }
+  .page-title h1 { font-size: 24px; }
+  .page-actions { width: 100%; }
+  .page-actions .drange { flex: 1 1 100%; justify-content: flex-start; }
+  .page-actions > .btn { flex: 1 1 0; }
+  .hamb { display: flex; }
+
+  /* Sidebar becomes the hamburger dropdown; hidden until opened. */
+  .side, .side.collapsed {
+    position: fixed; top: 72px; right: 16px; z-index: 40;
+    width: 248px; height: auto; flex: none;
+    padding: 12px; gap: 10px;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--card);
+    box-shadow: 0 14px 36px rgba(20,20,40,.18);
+  }
+  .side .brand-row > button { display: none; }
+  .side:not(.menu-open) { background: transparent; border: 0; box-shadow: none; padding: 0; width: 0; height: 0; overflow: visible; }
+  .side:not(.menu-open) > :not(nav) { display: none; }
+  .side .lbl { display: flex; }
+  .side .brand-row { flex-direction: row; }
+  .side .brand { flex-grow: 1; padding: 4px; }
+  .side .user-row { flex-direction: row; gap: 10px; padding: 0 4px 0 10px; }
+  .side-section .nav-a { justify-content: flex-start; padding: 0 12px; }
+
+  /* Floating bottom pill nav, icons only. */
+  .side .side-nav {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30;
+    flex-direction: row; gap: 4px; padding: 6px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--card);
+    box-shadow: 0 10px 28px rgba(20,20,40,.16), 0 2px 6px rgba(20,20,40,.06);
+  }
+  html.dark .side .side-nav { box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  .side .side-nav .nav-a { width: 52px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 999px; }
+  .side .side-nav .lbl { display: none; }
+}
