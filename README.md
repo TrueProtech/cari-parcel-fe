@@ -1,54 +1,94 @@
-# React + TypeScript + Vite
+# CariParcel — Parcel Management System (frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React single-page app for the CariParcel UI rework. It covers the admin area, the public parcel tracker and the new Super Admin area.
 
-Currently, two official plugins are available:
+It runs on a built-in **mock API** by default, so you can use every screen without a backend.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Quick start
 
-## Expanding the ESLint configuration
+Requires Node 20+.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm install
+npm run dev          # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Sign in with a mock account:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Username | Password | Lands on |
+|---|---|---|
+| `admin` | `password` | Admin Dashboard (`/dashboard`) |
+| `superadmin` | `password` | Super Admin Home (`/super-admin`) |
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+The public parcel tracker is at `/track`; no login is needed. In dev, its "fill a sample" link fills in a real mock student.
+
+Mock data lives in memory, so a full page reload resets it.
+
+> If Vite reports a missing package export after `npm install`, restart with `npm run dev -- --force` to clear its dependency cache.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Type-check (`tsc -b`) and production build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | ESLint |
+
+## Mock vs real backend
+
+Two environment variables control which API the app uses. Put them in `.env.local`, which git ignores:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `VITE_USE_MOCK` | `true` | `false` switches to the real Laravel endpoints in `src/api/live.ts` |
+| `VITE_API_BASE` | `''` (same origin) | Base URL of the Laravel app, e.g. `https://parcel.example.com` |
+
+The real client uses the Laravel session cookie and CSRF token (Sanctum style) and maps server validation errors (422) onto form fields. When the app and the API are on different origins, the backend must allow credentialed CORS.
+
+Pages only use the typed functions in `src/api/index.ts`. If a live payload differs from what the UI expects, adjust the mapping in `src/api/live.ts`, not the pages.
+
+## Project structure
+
 ```
+src/
+  api/             typed API: index.ts (switch), live.ts (Laravel), mock/ (in-memory backend)
+  app/             router, auth + role guards, nav config
+  components/
+    ui/            buttons, Card, DataTable, DateField, Select, Modal, Toast, Field …
+    layout/        AppShell (sidebar / tablet rail / phone pill nav), PageHeader
+    charts/        ApexCharts wrappers (Sales, Parcel Analysis)
+    config/        Storage Rules bar, parcel-type cards (Configuration + SA Location)
+    sa/            Super Admin KPI cards, drawers, location-first pickers
+  pages/           auth/, public/, admin/, sa/, dev/ (UI gallery, dev only)
+  styles/          design tokens (light + dark) and globals
+```
+
+Design tokens are CSS variables in `src/styles/tokens.css`. The light/dark choice is remembered in `localStorage` under `pms-theme`.
+
+In dev, `/dev/ui` shows every shared component on one page.
+
+## Screens
+
+| Area | Routes |
+|---|---|
+| Public | `/login`, `/track` |
+| Admin | `/dashboard`, `/parcels`, `/daily-report`, `/users`, `/configuration` |
+| Super Admin | `/super-admin`, `/super-admin/locations`, `/super-admin/locations/:id`, `/super-admin/parcels`, `/super-admin/users`, `/super-admin/daily-report` |
+
+Super Admin Parcels and Users always work on one location. `?location=<id>` opens that location's list directly.
+
+## Not yet connected to a real backend
+
+- **Super Admin** runs on mock data only. Its endpoints don't exist yet (handover §15.8). The paths in `src/api/live.ts` are proposals.
+- **Endpoints to confirm** with the backend team. These are not in the handover's endpoint list, and their guesses in `src/api/live.ts` are marked `TODO`:
+  - user list
+  - category list
+  - storage rules read
+  - current user + role (needed for real login)
+  - the tracker's matric-number parameter name
+- **Mock code ships in production builds today.** The mock modules are still bundled even with `VITE_USE_MOCK=false`. Fix this before release; the handover says sample data must not ship.
+
+## Design reference
+
+The design handover package (`ParcelMS-Handover/`) holds the design source files, reference screenshots and `HANDOVER.md`. It is kept locally and is not in this repository; ask the product owner for a copy.
