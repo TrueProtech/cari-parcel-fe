@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type SaUser, type UserLevel } from '@/api';
+import { api, type SaUser, type SuperAdminAccount, type UserLevel } from '@/api';
 import { initials } from '@/app/auth';
 import { ConfirmDialog, Field, Pill, Select, useToast } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
@@ -12,9 +12,19 @@ const LEVELS: { value: UserLevel; label: string }[] = [
   { value: 'manager', label: 'Manager' },
   { value: 'admin', label: 'Admin' },
 ];
+const STATUS = [
+  { value: 'Active', label: 'Active' },
+  { value: 'Inactive', label: 'Inactive (can’t sign in)' },
+];
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export type UserDrawerTarget = { kind: 'view'; user: SaUser } | { kind: 'create'; locationId: number } | null;
+export type UserDrawerTarget =
+  | { kind: 'view'; user: SaUser }
+  | { kind: 'create'; locationId: number }
+  /** Super Admin account (access to all locations) — design SA-Users step 1. */
+  | { kind: 'viewSuper'; user: SuperAdminAccount }
+  | { kind: 'createSuper' }
+  | null;
 
 type Values = {
   id?: number;
@@ -24,17 +34,23 @@ type Values = {
   email: string;
   level: UserLevel;
   location_id: string;
+  status: string;
   password: string;
 };
 
-const toValues = (t: UserDrawerTarget): Values =>
-  t?.kind === 'view'
-    ? { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: t.user.level, location_id: String(t.user.locationId), password: '' }
-    : { username: '', full_name: '', short_name: '', email: '', level: 'staff', location_id: String(t?.kind === 'create' ? t.locationId : ''), password: '' };
+const toValues = (t: UserDrawerTarget): Values => {
+  if (t?.kind === 'view')
+    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: t.user.level, location_id: String(t.user.locationId), status: t.user.status, password: '' };
+  if (t?.kind === 'viewSuper')
+    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: 'admin', location_id: '', status: t.user.status, password: '' };
+  return { username: '', full_name: '', short_name: '', email: '', level: 'staff', location_id: String(t?.kind === 'create' ? t.locationId : ''), status: 'Active', password: '' };
+};
+
+const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
 
 /**
- * User drawer (§15.3): details → "Edit user" switches to a form; create mode for "Add User".
- * Username is locked when editing; Reset Password is inline in the Password section.
+ * User drawer (§15.3): details → "Edit user" switches to a form; create mode for "Add User" / "Add Super Admin".
+ * Username is locked when editing; Reset Password is inline in the Password section; Status Active / Inactive.
  */
 export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onClose: () => void }) {
   const toast = useToast();
@@ -50,14 +66,15 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
   if (target !== seeded) {
     setSeeded(target);
     form.reset(toValues(target));
-    setEditing(target?.kind === 'create');
-    setPwOpen(target?.kind === 'create');
+    setEditing(target?.kind === 'create' || target?.kind === 'createSuper');
+    setPwOpen(target?.kind === 'create' || target?.kind === 'createSuper');
   }
 
+  const isSA = target?.kind === 'viewSuper' || target?.kind === 'createSuper';
   const del = useMutation({
-    mutationFn: (id: number) => api.saDeleteUser(id),
+    mutationFn: (id: number) => (isSA ? api.saDeleteSuperAdmin(id) : api.saDeleteUser(id)),
     onSuccess: () => {
-      toast.success('User deleted', 'The user can no longer log in.');
+      toast.success('User deleted', 'The user account has been removed.');
       qc.invalidateQueries({ queryKey: ['sa'] });
       setConfirm(false);
       onClose();
@@ -67,13 +84,29 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
 
   if (!target) return <Drawer open={false} onClose={onClose} labelledBy="du-title">{null}</Drawer>;
 
-  const isNew = target.kind === 'create';
-  const user = target.kind === 'view' ? target.user : null;
+  const isNew = target.kind === 'create' || target.kind === 'createSuper';
+  const user = target.kind === 'view' || target.kind === 'viewSuper' ? target.user : null;
+  const locUser = target.kind === 'view' ? target.user : null;
   const { values: v, set, errors: e } = form;
   const locOptions = (locations.data ?? []).map((l) => ({ value: String(l.id), label: l.name }));
+  const levelLabel = isSA ? 'Super Admin' : title(locUser?.level ?? v.level);
+  const locLabel = isSA ? 'All locations' : locUser?.locationName ?? '';
 
   const save = async () => {
+    const reset = !isNew && pwOpen;
     const ok = await form.submit(async (x) => {
+      if (isSA) {
+        await api.saSaveSuperAdmin({
+          id: isNew ? undefined : x.id,
+          username: isNew ? x.username : undefined,
+          full_name: x.full_name,
+          short_name: x.short_name,
+          email: x.email,
+          status: x.status,
+          password: isNew || reset ? x.password : undefined,
+        });
+        return;
+      }
       await api.saSaveUser({
         id: isNew ? undefined : x.id,
         username: isNew ? x.username : undefined,
@@ -81,18 +114,24 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
         short_name: x.short_name,
         email: x.email,
         level: x.level,
+        status: x.status,
         password: isNew ? x.password : undefined,
         location_id: Number(x.location_id),
       });
-      if (!isNew && pwOpen) await api.resetPassword(x.id!, x.password);
+      if (reset) await api.resetPassword(x.id!, x.password);
     });
     if (!ok) return;
-    toast.success(isNew ? 'User created' : 'User updated', isNew ? 'The new user can now log in.' : 'Changes to the user details have been saved.');
+    if (isNew) {
+      const at = locations.data?.find((l) => String(l.id) === v.location_id)?.name;
+      toast.success('User created', isSA ? 'The new super admin can now sign in.' : `The new user can now sign in${at ? ` at ${at}` : ''}.`);
+    } else {
+      toast.success('User updated', reset ? 'Details saved and the password was reset.' : 'The user details have been saved.');
+    }
     qc.invalidateQueries({ queryKey: ['sa'] });
     onClose();
   };
 
-  const name = isNew ? v.full_name || 'New user' : user!.fullName;
+  const name = isNew ? (isSA ? 'New super admin' : 'New user') : user!.fullName;
 
   return (
     <>
@@ -100,12 +139,12 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
         <div className="drw-head" style={{ alignItems: 'center' }}>
           <span className="drw-avatar" aria-hidden="true">{isNew ? '+' : initials(user!.fullName)}</span>
           <div style={{ gap: 4 }}>
-            <span className="kvl">{isNew ? 'Add new user' : editing ? 'Edit user details' : 'User details'}</span>
+            <span className="kvl">{isNew ? (isSA ? 'Add super admin' : 'Add new user') : editing ? 'Edit user details' : 'User details'}</span>
             <h2 id="du-title">{name}</h2>
             {!isNew && (
               <span className="drw-sub">
-                <Pill tone="accent">{title(user!.level)}</Pill>
-                <Pill tone="green" dot>{user!.status}</Pill>
+                <Pill tone="accent">{levelLabel}</Pill>
+                <StatusPill status={user!.status} />
               </span>
             )}
           </div>
@@ -119,8 +158,8 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
                 <Kv k="Full Name" v={user.fullName} />
                 <Kv k="Short Name" v={user.shortName || '—'} />
                 <Kv k="Username" v={user.username} />
-                <Kv k="Level" v={title(user.level)} />
-                <Kv k="Location" v={user.locationName} />
+                <Kv k="Level" v={levelLabel} />
+                <Kv k="Location" v={locLabel} />
                 <Kv k="Status" v={user.status} />
               </div>
               <div className="drw-grid" style={{ gridTemplateColumns: '1fr' }}>
@@ -144,13 +183,23 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
             <div className="drw-body" style={{ gap: 14 }} ref={form.ref}>
               <Field label="Full Name" required value={v.full_name} onChange={(x) => set('full_name', x.target.value)} error={e.full_name} />
               <div className="drw-pair">
-                <Field label="Short Name" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+                <Field label={<>Short Name <span style={{ color: 'var(--muted)', fontWeight: 500 }}>(optional)</span></>} value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
                 <Field label="Username" required={isNew} value={v.username} disabled={!isNew} onChange={(x) => set('username', x.target.value)} error={e.username} autoComplete="off" />
               </div>
               <Field label="Email" required type="email" value={v.email} onChange={(x) => set('email', x.target.value)} error={e.email} />
               <div className="drw-pair">
-                <Field label="Level" control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={LEVELS} />} />
-                <Field label="Location" error={e.location_id} control={<Select aria-label="Location" value={v.location_id} onChange={(x) => set('location_id', x)} options={locOptions} invalid={!!e.location_id} />} />
+                {isSA ? (
+                  <>
+                    <Field label="Level" value="Super Admin" disabled readOnly />
+                    <Field label="Location" value="All locations" disabled readOnly />
+                  </>
+                ) : (
+                  <>
+                    <Field label="Level" control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={LEVELS} />} />
+                    <Field label="Location" error={e.location_id} control={<Select aria-label="Location" value={v.location_id} onChange={(x) => set('location_id', x)} options={locOptions} invalid={!!e.location_id} />} />
+                  </>
+                )}
+                <Field label="Status" control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x)} options={STATUS} />} />
               </div>
               <div className="drw-pw">
                 <span className="drw-pw-head">
@@ -198,4 +247,3 @@ function DrawerHeadClose({ onClose }: { onClose: () => void }) {
     </button>
   );
 }
-

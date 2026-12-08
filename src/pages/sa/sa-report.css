@@ -1,0 +1,24 @@
+/* Super Admin Daily Report — design SA-Report.dc.html */
+.sa-rep-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.kpi.rev { background: color-mix(in srgb, var(--accent) 7%, var(--card)); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.kpi.rev .kpi-body { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.kpi.rev .kpi-value { color: var(--link); }
+.kpi.rev .kpi-value .rm { color: var(--muted); }
+.kpi.rev .kctx { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.sa-rep-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.sa-rep-row .nm-s { display: none; }
+
+@media (max-width: 1180px) {
+  .sa-rep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sa-rep-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1024px) {
+  .sa-rep-row .nm-f { display: none; }
+  .sa-rep-row .nm-s { display: inline; }
+}
+@media (max-width: 760px) {
+  .sa-rep-tools { width: 100%; }
+  .sa-rep-tools .search { flex: 1 1 100%; }
+  .sa-rep-tools .search input { width: 100% !important; }
+}

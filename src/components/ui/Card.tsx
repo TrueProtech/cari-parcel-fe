@@ -3,7 +3,8 @@ import { Icon, type IconName } from '@/components/Icon';
 
 interface CardProps {
   title?: ReactNode;
-  icon?: IconName;
+  /** An icon name, or a custom 14px svg for icons not in the shared set. */
+  icon?: IconName | ReactNode;
   /** Right side of the header (links, toolbar, badges). */
   action?: ReactNode;
   /** Header separated by a rule (tables) vs. flush (charts, KPI). */
@@ -25,7 +26,7 @@ export function Card({ title, icon, action, ruled, loading, empty, className = '
         <div className={`card-head${ruled ? ' ruled' : ''}`}>
           {title && (
             <h2 className="card-title" id={titleId}>
-              {icon && <Icon name={icon} size={14} strokeWidth={1.8} />}
+              {typeof icon === 'string' ? <Icon name={icon as IconName} size={14} strokeWidth={1.8} /> : icon}
               {title}
             </h2>
           )}

@@ -17,6 +17,7 @@ const ICON_PATHS: Record<string, ReactNode> = {
   storage: <><path d="M4 4h16v6H4zM4 14h16v6H4z" /><path d="M8 7h.01M8 17h.01" /></>,
   shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  coins: <><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" /><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></>,
 };
 export type SaIcon = keyof typeof ICON_PATHS;
 
@@ -43,13 +44,15 @@ interface Props {
   contextTone?: 'muted' | 'green' | 'red';
   /** Overdue: light red card with red value (§15.3). */
   alert?: boolean;
+  /** System Revenue: accent-tinted card with accent value. */
+  highlight?: boolean;
   loading?: boolean;
 }
 
 /** Super Admin KPI card: icon tile, label, ↗ link, 24px value + context line (§15.3). */
-export function SaKpi({ label, value, icon, tone, context, contextTone, to, linkLabel, alert, loading }: Props) {
+export function SaKpi({ label, value, icon, tone, context, contextTone, to, linkLabel, alert, highlight, loading }: Props) {
   return (
-    <div className={`card sa-kpi${alert ? ' alert' : ''}`}>
+    <div className={`card sa-kpi${alert ? ' alert' : ''}${highlight ? ' hl' : ''}`}>
       <div className="sa-kpi-head">
         <SaIconTile icon={icon} tone={tone} />
         <span>{label}</span>

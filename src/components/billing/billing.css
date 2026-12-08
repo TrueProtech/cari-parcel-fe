@@ -1,0 +1,63 @@
+/* Billing — design-source Billing.dc.html / SA-Billing.dc.html */
+
+/* KPI highlight variants (amount due = amber, overdue = red, running month = accent). */
+.bill-kpi.hl-amber { background: color-mix(in srgb, #FFB020 7%, var(--card)); border-color: color-mix(in srgb, #FFB020 45%, var(--border)); }
+.bill-kpi.hl-amber .sa-kpi-value { color: var(--amber); }
+.bill-kpi.hl-red { background: var(--red-row); border-color: color-mix(in srgb, var(--red) 28%, transparent); }
+.bill-kpi.hl-red .sa-kpi-value, .bill-kpi.hl-red .sa-kpi-ctx { color: var(--red); }
+.bill-kpi.hl-accent { background: color-mix(in srgb, var(--accent) 7%, var(--card)); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.bill-kpi.hl-accent .sa-kpi-value { color: var(--link); }
+.bill-kpi .sa-kpi-value .rm { color: var(--muted); }
+
+.bill-note svg { color: var(--link); flex-shrink: 0; }
+
+/* Location names: full on desktop, "KM …" at tablet and below (design .nm-f / .nm-s). */
+.nm-s { display: none; }
+@media (max-width: 1024px) { .nm-f { display: none; } .nm-s { display: inline; } }
+
+/* Drawer: invoice preview card */
+.inv-drw-body { gap: 14px; }
+.inv-note { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
+.inv-note svg { flex-shrink: 0; margin-top: 1px; }
+.inv-note.red { background: var(--red-bg); color: var(--red); }
+.inv-note.accent { background: var(--accent-soft); color: var(--link); }
+.inv-doc { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.inv-doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.inv-doc-head > span { display: flex; flex-direction: column; gap: 2px; }
+.inv-doc-head .brand-n { font-size: 16px; font-weight: 800; color: var(--link); }
+.inv-doc-head .inv-word { font-size: 18px; font-weight: 800; letter-spacing: .04em; }
+.inv-doc-head small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.inv-doc-head > span:last-child { text-align: right; }
+.inv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.inv-sec { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.inv-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.inv-line.th { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.inv-line .r { text-align: right; }
+.inv-line .desc { display: flex; flex-direction: column; gap: 2px; }
+.inv-line .desc small { font-size: 12px; color: var(--muted); }
+.inv-sums { border-top: 1px solid var(--border); padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; font-size: 12.5px; }
+.inv-sums > :nth-child(odd) { color: var(--muted); }
+.inv-sums > :nth-child(even) { text-align: right; font-weight: 600; }
+.inv-roll { padding: 10px 12px; border-radius: 8px; background: var(--card-2); font-size: 12px; color: var(--muted); font-weight: 600; }
+.inv-total { border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.inv-total b { font-weight: 800; }
+.inv-total .amt { font-size: 22px; font-weight: 800; }
+.inv-total .amt .rm { font-size: .6em; }
+.inv-paid { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--green-bg); color: var(--green); font-size: 12.5px; font-weight: 700; }
+.inv-due { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.inv-actions { flex-wrap: wrap; }
+.inv-actions .push { margin-left: auto; }
+@media (max-width: 760px) {
+  .inv-grid { grid-template-columns: minmax(0, 1fr); }
+  .inv-actions .btn { flex: 1 1 auto; margin-left: 0; }
+}
+
+/* Billing settings summary */
+.bs-facts { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--card-2); }
+.bs-facts > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.bs-facts span { color: var(--muted); font-weight: 600; }
+.bs-facts b { font-weight: 700; text-align: right; }
+.bs-hint { margin: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+.modal-lead { margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+.modal-lead strong { color: var(--text); }
+.modal-stack { display: flex; flex-direction: column; gap: 14px; }

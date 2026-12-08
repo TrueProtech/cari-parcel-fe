@@ -3,7 +3,12 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, SidePanelIcon } from '@/components/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { NavItem } from '@/app/nav';
+import { BillIcon } from '@/components/billing/BillIcon';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import './shell.css';
+
+const NavIcon = ({ name }: { name: NavItem['icon'] }) =>
+  name === 'receipt' ? <BillIcon name="receipt" size={18} strokeWidth={1.7} /> : <Icon name={name} />;
 
 interface ShellCtx {
   menuOpen: boolean;
@@ -28,6 +33,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
   // Desktop starts expanded; tablet starts as the 72px icon rail (§4).
   const [collapsed, setCollapsed] = useState(() => window.matchMedia(TABLET).matches);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
 
   // Entering tablet width collapses to the icon rail; leaving it restores the expanded sidebar (§4).
   useEffect(() => {
@@ -77,7 +83,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
           <nav aria-label="Main" className="side-nav">
             {nav.map((item) => (
               <NavLink key={item.to} to={item.to} end className="nav-a" title={item.label}>
-                <Icon name={item.icon} />
+                <NavIcon name={item.icon} />
                 <span className="lbl">{item.label}</span>
               </NavLink>
             ))}
@@ -102,6 +108,18 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
                 <b>{user.name}</b>
                 {user.caption && <span>{user.caption}</span>}
               </span>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Change password"
+                title="Change password"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setPwOpen(true);
+                }}
+              >
+                <Icon name="key" />
+              </button>
               <button type="button" className="icon-btn" aria-label="Logout" title="Logout" onClick={onLogout}>
                 <Icon name="logout" />
               </button>
@@ -117,6 +135,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
           </footer>
         </main>
       </div>
+      <ChangePasswordModal open={pwOpen} name={user.name} onClose={() => setPwOpen(false)} />
     </ShellContext.Provider>
   );
 }

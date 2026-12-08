@@ -11,6 +11,14 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     align?: 'right';
     width?: number | string;
+    /** Responsive tables: hidden at tablet width (≤1024px). */
+    lo?: boolean;
+    /** Responsive tables: card title cell on phones (full row, no label). */
+    pri?: boolean;
+    /** Responsive tables: action cell (full row of buttons on phones). */
+    act?: boolean;
+    /** Label above the value in phone card rows (defaults to a string header). */
+    label?: string;
   }
 }
 
@@ -28,6 +36,8 @@ interface BaseProps<T> {
   totalRow?: ReactNode;
   /** Rule above the footer (compact report cards). */
   ruledFoot?: boolean;
+  /** Design's responsive table: `lo` columns hide ≤1024px, rows become cards ≤760px (column meta lo/pri/act). */
+  responsive?: boolean;
 }
 
 interface ClientProps<T> extends BaseProps<T> {
@@ -87,8 +97,8 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
 
   return (
     <>
-      <div className="tbl-scroll fade">
-        <table className="tbl zebra" style={{ minWidth: props.minWidth }}>
+      <div className={`tbl-scroll fade${props.responsive ? ' tfit' : ''}`}>
+        <table className={`tbl zebra${props.responsive ? ' rt stk' : ''}`} style={{ minWidth: props.minWidth }}>
           <thead>
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
@@ -100,7 +110,7 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
                     <th
                       key={h.id}
                       scope="col"
-                      className={meta?.align === 'right' ? 'r' : undefined}
+                      className={cellClass(meta, false)}
                       style={{ width: meta?.width }}
                       aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
                     >
@@ -139,7 +149,7 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
                   onClick={props.onRowClick ? () => props.onRowClick!(row.original) : undefined}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={cell.column.columnDef.meta?.align === 'right' ? 'r num' : undefined}>
+                    <td key={cell.id} className={cellClass(cell.column.columnDef.meta, true)} data-label={cellLabel(cell.column.columnDef)}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -160,6 +170,20 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
       </div>
     </>
   );
+}
+
+type Meta = { align?: 'right'; lo?: boolean; pri?: boolean; act?: boolean } | undefined;
+function cellClass(meta: Meta, body: boolean): string | undefined {
+  const c = [
+    meta?.align === 'right' && (body ? 'r num' : 'r'),
+    meta?.lo && 'c-lo',
+    meta?.pri && 'c-pri',
+    meta?.act && 'c-act',
+  ].filter(Boolean).join(' ');
+  return c || undefined;
+}
+function cellLabel(def: { header?: unknown; meta?: { label?: string } }): string | undefined {
+  return def.meta?.label ?? (typeof def.header === 'string' ? def.header : undefined);
 }
 
 /** Previous · 1 2 3 … N · Next — active page is a filled accent square. */

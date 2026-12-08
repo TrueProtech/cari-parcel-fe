@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper, type PaginationState, type SortingState } from '@tanstack/react-table';
 import { api, daysSince, GRACE_DAYS, type Parcel, type ParcelStatus } from '@/api';
@@ -22,8 +23,11 @@ export default function Parcels() {
   const toast = useToast();
 
   // Filter box: drafts apply on Filter (same as live: DataTables reload on submit).
+  const [params] = useSearchParams();
+  // Dashboard quick links open the list pre-filtered: /parcels?status=Collection|Completed.
+  const initialStatus = ((s) => (s === 'Collection' || s === 'Completed' ? s : ''))(params.get('status')) as '' | ParcelStatus;
   const [draftRange, setDraftRange] = useState(defaultRange);
-  const [draftStatus, setDraftStatus] = useState<'' | ParcelStatus>('');
+  const [draftStatus, setDraftStatus] = useState<'' | ParcelStatus>(initialStatus);
   const [filters, setFilters] = useState({ range: draftRange, status: draftStatus });
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE });
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -70,18 +74,19 @@ export default function Parcels() {
 
   const columns = useMemo(
     () => [
-      col.accessor('id', { header: 'ID', cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('id', { header: 'ID', meta: { lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
       col.accessor('trackingNum', { header: 'Tracking Number', cell: (c) => <span className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{c.getValue()}</span> }),
-      col.accessor('location', { header: 'Location', cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
-      col.accessor('addedBy', { header: 'Added By', cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
+      col.accessor('location', { header: 'Shelf', cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
+      col.accessor('addedBy', { header: 'Added By', meta: { lo: true }, cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
       // Live header typo "Proccesed By" fixed (§6).
-      col.accessor('processedBy', { header: 'Processed By', cell: (c) => <span className="nowrap">{dash(c.getValue())}</span> }),
+      col.accessor('processedBy', { header: 'Processed By', meta: { lo: true }, cell: (c) => <span className="nowrap">{dash(c.getValue())}</span> }),
       col.accessor('amount', { header: 'Amount (Paid)', meta: { align: 'right' }, cell: (c) => <span style={{ fontWeight: 600 }}>{c.getValue().toFixed(2)}</span> }),
       col.accessor('dateAdded', { header: 'Date Added', cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('dateProcessed', { header: 'Date Processed', cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{dash(c.getValue())}</span> }),
+      col.accessor('dateProcessed', { header: 'Date Processed', meta: { lo: true }, cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{dash(c.getValue())}</span> }),
       col.accessor('status', { header: 'Status', cell: (c) => <StatusPill status={c.getValue()} /> }),
       col.display({
         id: 'action',
+        meta: { act: true, label: 'Action' },
         header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
         cell: (c) => (
           <div style={{ textAlign: 'center' }}>
@@ -103,7 +108,7 @@ export default function Parcels() {
     columns: [
       { header: 'ID', value: (p) => p.id },
       { header: 'Tracking Number', value: (p) => p.trackingNum },
-      { header: 'Location', value: (p) => p.location },
+      { header: 'Shelf', value: (p) => p.location },
       { header: 'Added By', value: (p) => p.addedBy },
       { header: 'Processed By', value: (p) => dash(p.processedBy) },
       { header: 'Amount (Paid)', value: (p) => p.amount.toFixed(2) },
@@ -136,6 +141,7 @@ export default function Parcels() {
       </PageHeader>
 
       <div role="note" className="hint">
+        <span className="hint-ic"><Icon name="info" size={16} strokeWidth={1.8} /></span>
         <span>
           <strong>Hint:</strong> Units highlighted in <span className="hint-red">Red</span> have been in <strong>Collection</strong> status for more than {GRACE_DAYS} days.
         </span>
@@ -181,6 +187,7 @@ export default function Parcels() {
           }}
           loading={list.isPending}
           minWidth={1020}
+          responsive
           rowClassName={(p) => (isOverdue(p) ? 'overdue' : undefined)}
         />
       </Card>

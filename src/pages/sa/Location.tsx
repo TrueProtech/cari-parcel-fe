@@ -9,6 +9,9 @@ import { SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
 import { fmtInt, fmtMoney } from '@/components/sa/storage';
+import { useFeeRate } from '@/components/sa/feeRate';
+import { LocationDrawer } from '@/components/sa/LocationDrawer';
+import { LocationBillingCard, PerformanceCard } from './LocationPanels';
 import { StorageTiles } from '@/components/StorageTiles';
 import { StorageRulesBar } from '@/components/config/StorageRulesBar';
 import { CategoryGrid } from '@/components/config/CategoryGrid';
@@ -36,6 +39,8 @@ export default function LocationDetails() {
   const [applyCat, setApplyCat] = useState(false);
   const [bulk, setBulk] = useState<Bulk>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const rate = useFeeRate();
 
   const locs = useQuery({ queryKey: ['sa', 'locations', startDate, endDate], queryFn: () => api.saLocations(startDate, endDate), placeholderData: keepPreviousData });
   // Same date range as the KPIs so the count badge matches Total Parcels.
@@ -110,7 +115,13 @@ export default function LocationDetails() {
     <>
       <PageHeader
         crumb={`Super Admin / Locations / ${name}`}
-        title={name}
+        title={
+          <span className="loc-h1">
+            {name}
+            {loc && (loc.status === 'Suspended' ? <span className="pill pill-muted">Suspended</span> : <Pill tone="green">Active</Pill>)}
+            {loc && <button type="button" className="vbtn" onClick={() => setEditOpen(true)}><Icon name="edit" size={14} strokeWidth={1.8} />Edit details</button>}
+          </span>
+        }
         back={<Link to="/super-admin/locations" className="back"><Icon name="arrowLeft" size={14} strokeWidth={2.2} />Back to Locations</Link>}
       >
         <FilterBox label="Filter location dashboard" onSubmit={apply}>
@@ -121,9 +132,9 @@ export default function LocationDetails() {
       </PageHeader>
 
       <section aria-label="Summary" className="sa-kpis">
-        <SaKpi label="Total Sales" icon="sales" tone="violet" loading={loading} value={<><span className="rm">RM</span>{fmtMoney(loc?.sales ?? 0)}</>} context={!empty && `${pct(loc?.sales ?? 0, allSales)}% of all sales`} />
-        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(loc?.total ?? 0)} context={!empty && 'this location'} />
-        <SaKpi label="In Collection" icon="clock" tone="amber" loading={loading} value={fmtInt(loc?.inCollection ?? 0)} context={!empty && `awaiting pickup · ${pct(loc?.inCollection ?? 0, loc?.total ?? 0)}%`} />
+        <SaKpi highlight label="System Revenue" icon="coins" tone="accent" loading={loading} value={<><span className="rm">RM</span>{fmtMoney((loc?.total ?? 0) * rate)}</>} context={!empty && `${fmtInt(loc?.total ?? 0)} received × RM${rate.toFixed(2)}`} />
+        <SaKpi label="Location Sales" icon="sales" tone="violet" loading={loading} value={<><span className="rm">RM</span>{fmtMoney(loc?.sales ?? 0)}</>} context={!empty && `${pct(loc?.sales ?? 0, allSales)}% of all location sales`} />
+        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(loc?.total ?? 0)} context={!empty && `${fmtInt(loc?.inCollection ?? 0)} in collection`} />
         <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(loc?.overdue ?? 0)} context={!empty && `${GRACE_DAYS}+ days · ${pct(loc?.overdue ?? 0, loc?.total ?? 0)}% of parcels`} />
       </section>
 
@@ -134,20 +145,20 @@ export default function LocationDetails() {
           empty={parcels.data?.data.length === 0 && 'No parcels in this date range'}
           action={<Link to={`/super-admin/parcels?location=${locationId}`} className="va" aria-label="View all parcels at this location"><span className="va-txt">View all</span><Icon name="arrowRight" size={14} strokeWidth={2.2} /></Link>}
         >
-          <div className="tbl-scroll fade" style={{ paddingBottom: 8 }}>
-            <table className="tbl zebra" style={{ minWidth: 600 }}>
+          <div className="tbl-scroll fade tfit" style={{ paddingBottom: 8 }}>
+            <table className="tbl zebra rt stk" style={{ minWidth: 600 }}>
               <thead>
                 <tr><th scope="col">Tracking Number</th><th scope="col">Shelf</th><th scope="col" className="r">Amount</th><th scope="col">Date Added</th><th scope="col">Status</th><th scope="col" style={{ textAlign: 'center' }}>Action</th></tr>
               </thead>
               <tbody>
                 {parcels.data?.data.map((p) => (
                   <tr key={p.id} className={p.status === 'Collection' && daysSince(p.dateAdded) >= GRACE_DAYS ? 'overdue' : undefined}>
-                    <td className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{p.trackingNum}</td>
-                    <td className="nowrap">{p.location}</td>
-                    <td className="r num">{p.amount.toFixed(2)}</td>
-                    <td className="num nowrap" style={{ color: 'var(--muted)' }}>{p.dateAdded}</td>
-                    <td><StatusPill status={p.status} /></td>
-                    <td style={{ textAlign: 'center' }}><button type="button" className="vbtn" onClick={() => setParcel(p)} aria-label={`View parcel ${p.trackingNum}`}><Icon name="eye" size={14} strokeWidth={1.8} />View</button></td>
+                    <td data-label="Tracking Number" className="c-pri num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{p.trackingNum}</td>
+                    <td data-label="Shelf" className="nowrap">{p.location}</td>
+                    <td data-label="Amount" className="r num">{p.amount.toFixed(2)}</td>
+                    <td data-label="Date Added" className="num nowrap" style={{ color: 'var(--muted)' }}>{p.dateAdded}</td>
+                    <td data-label="Status"><StatusPill status={p.status} /></td>
+                    <td data-label="Action" className="c-act" style={{ textAlign: 'center' }}><button type="button" className="vbtn" onClick={() => setParcel(p)} aria-label={`View parcel ${p.trackingNum}`}><Icon name="eye" size={14} strokeWidth={1.8} />View</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -161,14 +172,14 @@ export default function LocationDetails() {
           action={<Link to={`/super-admin/users?location=${locationId}`} className="va" aria-label="View all users at this location"><span className="va-txt">View all</span><Icon name="arrowRight" size={14} strokeWidth={2.2} /></Link>}
         >
           <div className="tbl-scroll" style={{ paddingBottom: 8 }}>
-            <table className="tbl zebra">
+            <table className="tbl zebra rt">
               <thead><tr><th scope="col">Full Name</th><th scope="col">Level</th><th scope="col" style={{ textAlign: 'center' }}>Action</th></tr></thead>
               <tbody>
                 {users.data?.slice(0, 5).map((u) => (
                   <tr key={u.id}>
-                    <td className="uname"><b>{u.fullName}</b><small>{u.username}</small></td>
-                    <td><Pill tone="accent">{title(u.level)}</Pill></td>
-                    <td style={{ textAlign: 'center' }}><button type="button" className="vbtn" onClick={() => setUserTarget({ kind: 'view', user: u })} aria-label={`View user ${u.username}`}><Icon name="eye" size={14} strokeWidth={1.8} />View</button></td>
+                    <td data-label="Full Name" className="uname c-pri"><b>{u.fullName}</b><small>{u.username}</small></td>
+                    <td data-label="Level"><Pill tone="accent">{title(u.level)}</Pill></td>
+                    <td data-label="Action" className="c-act" style={{ textAlign: 'center' }}><button type="button" className="vbtn" onClick={() => setUserTarget({ kind: 'view', user: u })} aria-label={`View user ${u.username}`}><Icon name="eye" size={14} strokeWidth={1.8} />View</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -176,6 +187,9 @@ export default function LocationDetails() {
           </div>
         </Card>
       </div>
+
+      <PerformanceCard loc={loc} all={all} loading={loading} />
+      <LocationBillingCard loc={loc} />
 
       <div id="storage" className="sec-title">
         <h2>Storage &amp; Pricing</h2>
@@ -245,6 +259,7 @@ export default function LocationDetails() {
       />
       <ParcelDrawer parcel={parcel} onClose={() => setParcel(null)} />
       <UserDrawer target={userTarget} onClose={() => setUserTarget(null)} />
+      {loc && <LocationDrawer open={editOpen} locations={all} edit={loc} onClose={() => setEditOpen(false)} />}
     </>
   );
 }

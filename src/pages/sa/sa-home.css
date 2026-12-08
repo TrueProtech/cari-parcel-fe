@@ -42,8 +42,8 @@
 .bars.pct li { grid-template-columns: 124px minmax(0, 1fr) 56px; }
 .bars li > span:first-child { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bars li > span:last-child { text-align: right; font-weight: 700; font-size: 12.5px; }
-.stk { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
-.stk > span { height: 100%; }
+.loc-stack { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
+.loc-stack > span { height: 100%; }
 .track { position: relative; height: 10px; border-radius: 999px; background: var(--card-2); overflow: hidden; }
 .track > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; min-width: 4px; }
 
@@ -63,3 +63,6 @@
   .loc-grid > :nth-child(n + 5) { display: none; }
   .bars li, .bars.pct li { grid-template-columns: 100px minmax(0, 1fr) 44px; }
 }
+.loc-perf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; }
+.loc-perf > span:first-child { color: var(--muted); font-weight: 600; }
+.loc-perf strong { color: var(--text); font-weight: 800; }

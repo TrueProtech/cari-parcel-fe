@@ -84,6 +84,8 @@ export interface DailyReport {
   locations: { type: string; in: number; out: number; sales: number }[];
   processedBy: { name: string; parcels: number; amount: number }[];
   transactions: Parcel[];
+  /** System fee per parcel received, in RM (design: "7 in × RM0.20"). Optional until live sends it. */
+  feeRate?: number;
 }
 
 /** Stored lowercase (table shows "manager"); the select shows Title Case labels. */
@@ -108,6 +110,8 @@ export interface UserInput {
   email: string;
   level: UserLevel;
   password?: string;
+  /** Edit only: "Active" | "Inactive" (Inactive users can't sign in). */
+  status?: string;
 }
 
 export interface ActionResult {
@@ -178,6 +182,10 @@ export interface LocationSummary extends Location {
   sales: number;
   /** Parcels added per day, last 14 days (oldest → newest). */
   last14: number[];
+  /** Parcels received per calendar month, last 6 months (oldest → newest; the last is the current month so far). Independent of the date range. */
+  monthly?: { month: string /* yyyy-MM */; received: number }[];
+  /** Campus status (design SA-Locations): Suspended campuses can't sign in and aren't billed. Defaults to Active. */
+  status?: LocationStatus;
 }
 
 /** Parcel row with its site, for cross-location lists. */
@@ -194,4 +202,126 @@ export interface SaParcelQuery extends ParcelQuery {
 export interface SaUser extends User {
   locationId: number;
   locationName: string;
+}
+
+/** Super Admin account: not tied to a location (access to all locations). */
+export interface SuperAdminAccount {
+  id: number;
+  username: string;
+  fullName: string;
+  shortName: string | null;
+  email: string;
+  status: string; // "Active" | "Inactive"
+}
+
+/** Create / edit payload for a Super Admin account (keys match the Laravel user request). */
+export interface SuperAdminInput {
+  id?: number;
+  username?: string;
+  full_name: string;
+  short_name?: string;
+  email: string;
+  status?: string;
+  password?: string;
+}
+
+/* ---------------- Billing (location invoices) ---------------- */
+
+/** Shown status. "Overdue" = still open after the due date; "Failed" = last ChipPay attempt failed. */
+export type InvoiceStatus = 'Unpaid' | 'Processing' | 'Failed' | 'Overdue' | 'Paid';
+
+export interface InvoicePayment {
+  paidAt: string; // yyyy-MM-dd
+  method: string; // "ChipPay" | "Bank transfer" | …
+  reference: string;
+}
+
+/** One month-end invoice for one location: RM rate × parcels received in the period. */
+export interface Invoice {
+  id: string; // "INV-202610-001"
+  locationId: number;
+  locationName: string;
+  /** Location admin the invoice is addressed to. */
+  attn: string;
+  email: string;
+  periodStart: string; // yyyy-MM-dd
+  periodEnd: string; // yyyy-MM-dd (spans months when a small month rolled over)
+  parcels: number;
+  /** Rate the invoice was issued with (RM per parcel). */
+  rate: number;
+  amount: number;
+  issuedAt: string; // yyyy-MM-dd
+  dueAt: string; // yyyy-MM-dd
+  status: InvoiceStatus;
+  /** e.g. "Includes RM 4.00 (20 parcels) from July, rolled over …" */
+  note: string | null;
+  /** Date of the last failed ChipPay attempt (status Failed). */
+  failedAt: string | null;
+  payment: InvoicePayment | null;
+}
+
+export interface BillingSettings {
+  /** RM per parcel received. */
+  rate: number;
+  /** Months under this amount roll over to the next month-end invoice. */
+  minimum: number;
+}
+
+/** Form payload; numbers stay strings until the server validates them. */
+export interface BillingSettingsInput {
+  rate: string;
+  minimum: string;
+}
+
+/** Charges for the current (not yet invoiced) month. */
+export interface RunningCharges {
+  periodStart: string;
+  periodEnd: string; // today
+  parcels: number;
+  amount: number;
+  /** Parcels rolled over from earlier months below the minimum (already in `parcels`). */
+  carriedParcels: number;
+  nextInvoiceDate: string; // yyyy-MM-dd
+}
+
+export interface BillingSummary {
+  settings: BillingSettings;
+  running: RunningCharges;
+  /** Number of locations billed (Super Admin: all; admin: 1). */
+  locations: number;
+}
+
+/** Super Admin "Record payment" for payments made outside ChipPay. */
+export interface MarkPaidInput {
+  paid_at: string; // yyyy-MM-dd
+  method: string;
+  reference: string;
+}
+
+/** Signed-in user's own password change (sidebar key button). */
+export interface ChangePasswordInput {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+/** Super Admin Daily Report (design: SA-Report): breakdown per site, transactions carry their site. */
+export interface SaDailyReport extends DailyReport {
+  sites: { id: number; name: string; shortName: string; in: number; out: number; sales: number }[];
+  transactions: SaParcel[];
+}
+
+export type LocationStatus = 'Active' | 'Suspended';
+
+/** Super Admin "New location" drawer payload (design SA-Locations): campus + copied settings + first admin. */
+export interface LocationInput {
+  name: string;
+  short_name: string;
+  status: LocationStatus;
+  /** Location whose parcel types, prices and storage rules are copied. */
+  copy_from: number;
+  admin_full_name: string;
+  admin_username: string;
+  admin_email: string;
+  admin_password: string;
 }

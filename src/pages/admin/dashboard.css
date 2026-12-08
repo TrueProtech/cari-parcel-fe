@@ -27,3 +27,20 @@
 @media (max-width: 1180px) {
   .dash-row1, .dash-row2 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Amount due bar (billing) — amber-tinted strip above the KPIs. */
+.due-bar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 14px 16px; border-color: color-mix(in srgb, #FFB020 45%, var(--border)); background: color-mix(in srgb, #FFB020 7%, var(--card)); }
+.due-bar.is-busy { min-height: 0; }
+.due-ic { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--amber-bg); color: var(--amber); }
+.due-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.due-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+.due-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.due-val .rm { margin-right: 3px; }
+.due-div { width: 1px; align-self: stretch; background: var(--border); }
+.due-pay { margin-left: auto; }
+.due-cta { gap: 6px; font-size: 13px; padding: 0 14px; }
+.due-cta:hover { border-color: var(--accent); color: var(--link); background: var(--card); }
+@media (max-width: 760px) {
+  .due-div { display: none; }
+  .due-bar .due-pay, .due-bar .due-cta { margin-left: 0; flex: 1 1 0; justify-content: center; }
+}

@@ -99,7 +99,7 @@ function ParcelList({ locationId }: { locationId: number }) {
 
   const columns = useMemo(
     () => [
-      col.accessor('trackingNum', { header: 'Tracking Number', enableSorting: false, cell: (c) => <span className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{c.getValue()}</span> }),
+      col.accessor('trackingNum', { header: 'Tracking Number', enableSorting: false, meta: { pri: true }, cell: (c) => <span className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{c.getValue()}</span> }),
       col.accessor('location', { header: 'Shelf', enableSorting: false, cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
       col.accessor('matricNum', { header: 'Matric No.', enableSorting: false, cell: (c) => <span className="num">{c.getValue() ?? '—'}</span> }),
       col.accessor('paid', { header: 'Amount (Paid)', enableSorting: false, meta: { align: 'right' }, cell: (c) => c.getValue().toFixed(2) }),
@@ -107,6 +107,7 @@ function ParcelList({ locationId }: { locationId: number }) {
       col.accessor('status', { header: 'Status', enableSorting: false, cell: (c) => <StatusPill status={c.getValue()} /> }),
       col.display({
         id: 'action',
+        meta: { act: true, label: 'Action' },
         header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
         cell: ({ row }) => (
           <div style={{ textAlign: 'center' }}>
@@ -170,6 +171,7 @@ function ParcelList({ locationId }: { locationId: number }) {
           onPaginationChange={setPagination}
           loading={list.isPending}
           minWidth={820}
+          responsive
           rowClassName={(p) => (isOverdue(p) ? 'overdue' : undefined)}
         />
       </Card>

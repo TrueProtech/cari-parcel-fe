@@ -42,14 +42,15 @@ export default function Users() {
 
   const columns = useMemo(
     () => [
-      col.accessor('n', { header: '#', meta: { width: 48 }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('n', { header: '#', meta: { width: 48, lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
       col.accessor('username', { header: 'Username', cell: (c) => <span style={{ fontWeight: 700 }}>{c.getValue()}</span> }),
       col.accessor('fullName', { header: 'Full Name' }),
       col.accessor('level', { header: 'Level', cell: (c) => <Pill tone="accent">{c.getValue()}</Pill> }),
       col.accessor('email', { header: 'Email', cell: (c) => <span style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('status', { header: 'Status', cell: (c) => <Pill tone="green" dot>{c.getValue()}</Pill> }),
+      col.accessor('status', { header: 'Status', meta: { lo: true }, cell: (c) => <Pill tone={c.getValue() === 'Inactive' ? 'red' : 'green'} dot>{c.getValue()}</Pill> }),
       col.display({
         id: 'action',
+        meta: { act: true, label: 'Action' },
         header: () => <span style={{ display: 'block', textAlign: 'right' }}>Action</span>,
         cell: (c) => (
           <div className="row-actions">
@@ -121,7 +122,7 @@ export default function Users() {
           </div>
         }
       >
-        <DataTable columns={columns} data={rows} globalFilter={search} pageSize={10} loading={list.isPending} minWidth={820} />
+        <DataTable columns={columns} data={rows} globalFilter={search} pageSize={10} loading={list.isPending} minWidth={820} responsive />
       </Card>
 
       <UserModal
@@ -171,7 +172,13 @@ const blank = (u?: User): UserInput => ({
   email: u?.email ?? '',
   level: u?.level ?? 'staff',
   password: '',
+  status: u?.status ?? 'Active',
 });
+
+const STATUS_OPTIONS = [
+  { value: 'Active', label: 'Active' },
+  { value: 'Inactive', label: "Inactive (can't sign in)" },
+];
 
 /** Add New User (no user) / Edit User Details (with user). */
 function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
@@ -194,7 +201,7 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
 
   const save = async () => {
     const payload: UserInput = isEdit
-      ? { id: v.id, full_name: v.full_name, short_name: v.short_name, email: v.email, level: v.level }
+      ? { id: v.id, full_name: v.full_name, short_name: v.short_name, email: v.email, level: v.level, status: v.status }
       : { ...v, id: undefined };
     if (await form.submit(() => api.saveUser(payload))) onSaved();
   };
@@ -204,13 +211,20 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
       <div className="modal-grid" ref={form.ref}>
         {!isEdit && <Field label="Username" required value={v.username} onChange={(x) => set('username', x.target.value)} error={e.username} autoComplete="off" />}
         <Field label="Full Name" required value={v.full_name} onChange={(x) => set('full_name', x.target.value)} error={e.full_name} />
-        <Field label="Short Name" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+        <Field label={<>Short Name <span className="opt-lbl">(optional)</span></>} value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
         <Field label="Email" required type="email" value={v.email} onChange={(x) => set('email', x.target.value)} error={e.email} />
         <Field
           label="Level"
           error={e.level}
           control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={LEVEL_OPTIONS} invalid={!!e.level} />}
         />
+        {isEdit && (
+          <Field
+            label="Status"
+            error={e.status}
+            control={<Select aria-label="Status" value={v.status ?? 'Active'} onChange={(x) => set('status', x)} options={STATUS_OPTIONS} invalid={!!e.status} />}
+          />
+        )}
         {!isEdit && <Field label="Password" required type="password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} autoComplete="new-password" />}
         {isEdit && (
           <div className="span-2 pw-row">

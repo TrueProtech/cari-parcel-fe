@@ -7,7 +7,8 @@ import { Icon } from '@/components/Icon';
 import { Card, DateField, EmptyBox, StatusPill, toApiDate } from '@/components/ui';
 import { SaIconTile, SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
-import { fmtInt, fmtMoney, pctOf, storageColor } from '@/components/sa/storage';
+import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
+import { useFeeRate } from '@/components/sa/feeRate';
 import { defaultRange, useAppliedRange } from '@/hooks/useDateRange';
 import './sa-home.css';
 
@@ -37,7 +38,7 @@ export default function SaHome() {
   const coll = sum('inCollection');
   const over = sum('overdue');
   const empty = !!locs.data && total === 0;
-  const top = [...L].sort((a, b) => b.sales - a.sales)[0];
+  const rate = useFeeRate();
 
   // Top 8 by overdue parcels, then storage used % (§15.4).
   const attention = useMemo(
@@ -60,14 +61,19 @@ export default function SaHome() {
 
       <section aria-label="Summary" className="sa-kpis">
         <SaKpi
-          label="Total Sales" icon="sales" tone="violet" loading={loading}
-          value={<><span className="rm">RM</span>{fmtMoney(sales)}</>}
-          context={!empty && top && `All ${L.length} locations · ${top.shortName} top (${pct(top.sales, sales)}%)`}
-          to="/super-admin/locations" linkLabel="Open Locations"
+          highlight label="System Revenue" icon="coins" tone="accent" loading={loading}
+          value={<><span className="rm">RM</span>{fmtMoney(total * rate)}</>}
+          context={!empty && `${fmtInt(total)} received × RM${rate.toFixed(2)}`}
+          to="/super-admin/billing" linkLabel="Open Billing"
         />
-        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context={!empty && 'all locations'} to="/super-admin/parcels" linkLabel="Open Parcels" />
-        <SaKpi label="In Collection" icon="clock" tone="amber" loading={loading} value={fmtInt(coll)} context={!empty && `awaiting pickup · ${pct(coll, total)}%`} to="/super-admin/parcels" linkLabel="Open Parcels" />
-        <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={!empty && `${GRACE_DAYS}+ days · ${pct(over, total)}% of parcels`} to="/super-admin/parcels" linkLabel="Open Parcels" />
+        <SaKpi
+          label="Location Sales" icon="sales" tone="violet" loading={loading}
+          value={<><span className="rm">RM</span>{fmtMoney(sales)}</>}
+          context={!empty && `all ${L.length} locations`}
+          to="/super-admin/locations" linkLabel="Open sales by location in Locations"
+        />
+        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context={!empty && `${fmtInt(coll)} in collection`} to="/super-admin/parcels" linkLabel="Open all parcels" />
+        <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={!empty && `${GRACE_DAYS}+ days · ${pct(over, total)}% of parcels`} to="/super-admin/parcels" linkLabel="Open overdue parcels" />
       </section>
 
       <section aria-label="Locations needing attention" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -96,7 +102,7 @@ export default function SaHome() {
             {byTotal.map((l) => (
               <li key={l.id}>
                 <span title={l.name}>{l.shortName}</span>
-                <span className="stk" style={{ width: `${(l.total / maxTotal) * 100}%` }}>
+                <span className="loc-stack" style={{ width: `${(l.total / maxTotal) * 100}%` }}>
                   <span title={`Completed ${l.completed}`} style={{ flex: l.completed, background: '#22A06B' }} />
                   <span title={`In collection ${l.inCollection - l.overdue}`} style={{ flex: l.inCollection - l.overdue, background: '#FFB020' }} />
                   <span title={`Overdue ${l.overdue}`} style={{ flex: l.overdue, background: 'var(--red)' }} />
@@ -146,17 +152,17 @@ export default function SaHome() {
           </ul>
         </Card>
         <Card
-          title={<span>Latest Parcels{!empty && <span className="cnt num" style={{ marginLeft: 6 }}>{fmtInt(total)}</span>}</span>}
+          title={<span>Latest Parcels{!!latest.data?.recordsTotal && <span className="cnt num" style={{ marginLeft: 6 }}>{fmtInt(latest.data.recordsTotal)}</span>}</span>}
           icon="parcel" ruled loading={latest.isPending} id="latest"
           action={<Link to="/super-admin/parcels" className="va" aria-label="View all parcels"><span className="va-txt">View all</span><Icon name="arrowRight" size={14} strokeWidth={2.2} /></Link>}
         >
-          <div className="tbl-scroll fade" style={{ paddingBottom: 8 }}>
-            <table className="tbl zebra" style={{ minWidth: 640 }}>
+          <div className="tbl-scroll fade tfit" style={{ paddingBottom: 8 }}>
+            <table className="tbl zebra rt stk" style={{ minWidth: 640 }}>
               <thead>
                 <tr>
                   <th scope="col">Tracking Number</th>
                   <th scope="col">Location</th>
-                  <th scope="col" className="r">Amount (Paid)</th>
+                  <th scope="col" className="r c-lo">Amount (Paid)</th>
                   <th scope="col">Status</th>
                   <th scope="col" style={{ textAlign: 'center' }}>Action</th>
                 </tr>
@@ -164,11 +170,11 @@ export default function SaHome() {
               <tbody>
                 {latest.data?.data.map((p) => (
                   <tr key={p.id} className={p.status === 'Collection' && daysSince(p.dateAdded) >= GRACE_DAYS ? 'overdue' : undefined}>
-                    <td className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{p.trackingNum}</td>
-                    <td className="nowrap">{p.locationName}</td>
-                    <td className="r num">{p.paid.toFixed(2)}</td>
-                    <td><StatusPill status={p.status} /></td>
-                    <td style={{ textAlign: 'center' }}>
+                    <td data-label="Tracking Number" className="c-pri num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{p.trackingNum}</td>
+                    <td data-label="Location" className="nowrap"><span className="nm-f">{p.locationName}</span><span className="nm-s">{p.locationName.replace('Kolej Matrikulasi', 'KM')}</span></td>
+                    <td data-label="Amount (Paid)" className="r num c-lo">{p.paid.toFixed(2)}</td>
+                    <td data-label="Status"><StatusPill status={p.status} /></td>
+                    <td data-label="Action" className="c-act" style={{ textAlign: 'center' }}>
                       <button type="button" className="vbtn" onClick={() => setDrawer(p)} aria-label={`View parcel ${p.trackingNum}`}>
                         <Icon name="eye" size={14} strokeWidth={1.8} />View
                       </button>
@@ -189,6 +195,7 @@ export default function SaHome() {
 function LocationCard({ l }: { l: LocationSummary }) {
   const p = pctOf(l.storageUsed, l.capacity);
   const max = Math.max(1, ...l.last14);
+  const perf = monthPerf(l.monthly);
   return (
     <Link to={`/super-admin/locations/${l.id}`} className="card loc-card" aria-label={`View ${l.name}`}>
       <div className="loc-top">
@@ -220,6 +227,12 @@ function LocationCard({ l }: { l: LocationSummary }) {
         </span>
         <span className="meter"><span style={{ width: `${p}%`, background: storageColor(p) }} /></span>
       </div>
+      {perf.last && perf.prev && (
+        <div className="loc-perf">
+          <span>Received in {monShort(perf.last.month)} <strong className="num">{fmtInt(perf.last.received)}</strong></span>
+          <span className={`chg ${perf.tone}`} title={`vs ${monLong(perf.prev.month)}`}>{perf.chgText} vs {monShort(perf.prev.month)}</span>
+        </div>
+      )}
     </Link>
   );
 }

@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
-import { api, type LocationSummary, type SaUser } from '@/api';
+import { api, type LocationSummary, type SaUser, type SuperAdminAccount } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select } from '@/components/ui';
+import { Card, DataTable, Pill, Select, useToast } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
 import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
-import { initials } from '@/app/auth';
+import { exportExcel } from '@/lib/exportTable';
 import './sa-pages.css';
 
 const share = (n: number, of: number) => `${of ? Math.round((n / of) * 100) : 0}% of users`;
@@ -68,16 +68,70 @@ export default function SaUsers() {
       {listOn ? (
         <UserList key={locationId} locationId={locationId!} />
       ) : (
-        <LocationPicker stats={STATS} sorts={SORTS} actionLabel="View users" loading={locations.isPending} locations={all} onPick={choose} />
+        <>
+          <LocationPicker stats={STATS} sorts={SORTS} actionLabel="View users" loading={locations.isPending} locations={all} onPick={choose} />
+          <SuperAdmins />
+        </>
       )}
     </>
   );
 }
 
 const col = createColumnHelper<SaUser>();
+const scol = createColumnHelper<SuperAdminAccount>();
+
+const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
+
+/** Step 1 (design SA-Users): Super Admin accounts — access to all locations; Add Super Admin. */
+function SuperAdmins() {
+  const [target, setTarget] = useState<UserDrawerTarget>(null);
+  const list = useQuery({ queryKey: ['sa', 'super-admins'], queryFn: () => api.saSuperAdmins() });
+  const columns = useMemo(
+    () => [
+      scol.accessor('fullName', {
+        header: 'Full Name', enableSorting: false, meta: { pri: true },
+        cell: ({ row: { original: u } }) => <span className="uname"><b>{u.fullName}</b><small>{u.username}</small></span>,
+      }),
+      scol.accessor('email', { header: 'Email', enableSorting: false, cell: (c) => <span style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      scol.accessor('status', { header: 'Status', enableSorting: false, cell: (c) => <StatusPill status={c.getValue()} /> }),
+      scol.display({
+        id: 'action',
+        meta: { act: true, label: '' },
+        header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
+        cell: ({ row }) => (
+          <div style={{ textAlign: 'center' }}>
+            <button type="button" className="vbtn" onClick={() => setTarget({ kind: 'viewSuper', user: row.original })} aria-label={`View ${row.original.fullName}`}>
+              <Icon name="eye" size={14} strokeWidth={1.8} />View
+            </button>
+          </div>
+        ),
+      }),
+    ],
+    [],
+  );
+  return (
+    <>
+      <Card
+        title={<><span style={{ color: 'var(--text)' }}>Super Admin accounts</span><span className="cnt num">{list.data?.length ?? 0}</span><span>· access to all locations</span></>}
+        icon="users"
+        ruled
+        id="sa-accounts"
+        action={
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'createSuper' })}>
+            <Icon name="plus" size={14} strokeWidth={2} />Add Super Admin
+          </button>
+        }
+      >
+        <DataTable columns={columns} data={list.data ?? []} pageSize={10} loading={list.isPending} minWidth={640} responsive />
+      </Card>
+      <UserDrawer target={target} onClose={() => setTarget(null)} />
+    </>
+  );
+}
 
 /** Step 2: users at one site — search, Level filter, Add User (create drawer, location preset) (§15.6). */
 function UserList({ locationId }: { locationId: number }) {
+  const toast = useToast();
   const [q, setQ] = useState('');
   const [level, setLevel] = useState('');
   const [target, setTarget] = useState<UserDrawerTarget>(null);
@@ -95,18 +149,15 @@ function UserList({ locationId }: { locationId: number }) {
       col.accessor('fullName', {
         header: 'Full Name',
         enableSorting: false,
-        cell: ({ row: { original: u } }) => (
-          <span className="uname" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="avatar" aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 999, background: 'var(--accent-soft)', color: 'var(--link)', fontSize: 10.5, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials(u.fullName)}</span>
-            <span><b>{u.fullName}</b><small>{u.username}</small></span>
-          </span>
-        ),
+        meta: { pri: true },
+        cell: ({ row: { original: u } }) => <span className="uname"><b>{u.fullName}</b><small>{u.username}</small></span>,
       }),
       col.accessor('level', { header: 'Level', enableSorting: false, cell: (c) => <Pill tone="accent">{title(c.getValue())}</Pill> }),
       col.accessor('email', { header: 'Email', enableSorting: false, cell: (c) => <span style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('status', { header: 'Status', enableSorting: false, cell: (c) => <Pill tone="green" dot>{c.getValue()}</Pill> }),
+      col.accessor('status', { header: 'Status', enableSorting: false, cell: (c) => <StatusPill status={c.getValue()} /> }),
       col.display({
         id: 'action',
+        meta: { act: true, label: 'Action' },
         header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
         cell: ({ row }) => (
           <div style={{ textAlign: 'center' }}>
@@ -119,6 +170,20 @@ function UserList({ locationId }: { locationId: number }) {
     ],
     [],
   );
+
+  const excel = () =>
+    exportExcel({
+      title: 'User List',
+      filename: `users-location-${locationId}`,
+      rows,
+      columns: [
+        { header: 'Full Name', value: (u) => u.fullName },
+        { header: 'Username', value: (u) => u.username },
+        { header: 'Level', value: (u) => title(u.level) },
+        { header: 'Email', value: (u) => u.email },
+        { header: 'Status', value: (u) => u.status },
+      ],
+    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
 
   return (
     <>
@@ -138,13 +203,16 @@ function UserList({ locationId }: { locationId: number }) {
               <Select size="sm" aria-label="Level" value={level} onChange={setLevel} options={LEVELS} style={{ minWidth: 120 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
+            <button type="button" className="btn btn-sm" onClick={excel}>
+              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
+            </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'create', locationId })}>
               <Icon name="plus" size={14} strokeWidth={2} />Add User
             </button>
           </div>
         }
       >
-        <DataTable columns={columns} data={rows} pageSize={10} loading={list.isPending} minWidth={760} />
+        <DataTable columns={columns} data={rows} pageSize={10} loading={list.isPending} minWidth={760} responsive />
       </Card>
       <UserDrawer target={target} onClose={() => setTarget(null)} />
     </>

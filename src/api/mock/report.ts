@@ -37,5 +37,6 @@ export function buildReport(parcels: Parcel[], type: ReportType, date: string): 
     locations,
     processedBy: [...byPerson.values()].sort((a, b) => b.parcels - a.parcels),
     transactions: tx,
+    feeRate: 0.2,
   };
 }

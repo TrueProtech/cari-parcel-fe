@@ -101,7 +101,7 @@ export function ParcelDrawer({ parcel, onClose }: { parcel: SaParcel | null; onC
               <div className="drw-grid">
                 <Kv k="Parcel ID" v={p.id} />
                 <Kv k="Location" v={p.locationName} />
-                <Kv k="Shelf Location" v={p.location} />
+                <Kv k="Shelf" v={p.location} />
                 <Kv k="Matric No." v={dash(p.matricNum)} />
                 <Kv k="Amount (RM)" v={p.amount.toFixed(2)} />
                 <Kv k="Total Paid (RM)" v={p.paid.toFixed(2)} />

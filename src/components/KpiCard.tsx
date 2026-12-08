@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import './kpi.css';
 
-export type KpiIcon = 'total' | 'processed' | 'collection' | 'sales' | 'in' | 'out';
+export type KpiIcon = 'total' | 'processed' | 'collection' | 'sales' | 'in' | 'out' | 'fee';
 
 const ICONS: Record<KpiIcon, ReactNode> = {
   total: <><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>,
@@ -12,6 +12,7 @@ const ICONS: Record<KpiIcon, ReactNode> = {
   sales: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="M16 15h2" /></>,
   in: <><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></>,
   out: <><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></>,
+  fee: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>,
 };
 
 interface KpiCardProps {
@@ -24,13 +25,17 @@ interface KpiCardProps {
   to?: string;
   linkLabel?: string;
   loading?: boolean;
+  /** Accent-tinted card with the value in the link colour (Daily Report System Fee). */
+  accent?: boolean;
+  /** Small muted text after the value, e.g. "7 in × RM0.20". */
+  context?: ReactNode;
 }
 
 /** Dashboard KPI card: icon + label + ↗ quick link, 22px value, mini bar sparkline (§6). */
-export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, loading }: KpiCardProps) {
+export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, loading, accent, context }: KpiCardProps) {
   const max = Math.max(1, ...spark);
   return (
-    <div className="card kpi">
+    <div className={`card kpi${accent ? ' kpi-accent' : ''}`}>
       <div className="kpi-head">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {ICONS[icon]}
@@ -47,7 +52,10 @@ export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, 
           <span className="shimmer" style={{ display: 'block', width: '55%', height: 24 }} />
         ) : (
           <>
-            <span className="kpi-value num">{value}</span>
+            <span className="kpi-main">
+              <span className="kpi-value num">{value}</span>
+              {context && <span className="kctx">{context}</span>}
+            </span>
             <span className="kspark" aria-hidden="true">
               {spark.map((v, i) => (
                 <span key={i} style={{ height: `${(v / max) * 100}%`, background: color }} />

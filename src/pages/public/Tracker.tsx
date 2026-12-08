@@ -17,6 +17,7 @@ const PARCEL_PATHS = (
 /** Hero decoration: [left%, top%, size, opacity, rotate, drift]. */
 const DECO: [number, number, number, number, number, 1 | 2][] = [
   [4, 18, 150, 0.22, -8, 1], [84, 8, 170, 0.18, 10, 2], [16, 58, 90, 0.2, 6, 2], [74, 52, 110, 0.2, -12, 1], [36, 6, 60, 0.18, 0, 1],
+  [60, 70, 56, 0.2, 12, 2], [94, 58, 64, 0.16, 8, 1],
 ];
 
 export default function Tracker() {

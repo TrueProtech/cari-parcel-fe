@@ -61,12 +61,20 @@ export function LocationPicker({ stats, sorts, actionLabel, loading, locations, 
 
   const columns = useMemo<ColumnDef<LocationSummary, any>[]>( // eslint-disable-line @typescript-eslint/no-explicit-any
     () => [
-      col.accessor('name', { header: 'Location', enableSorting: false, cell: (c) => <span className="nowrap" style={{ fontWeight: 700 }}>{c.getValue()}</span> }),
+      col.accessor('name', {
+        header: 'Location', enableSorting: false, meta: { pri: true },
+        cell: (c) => (
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="loc-ic" aria-hidden="true"><Icon name="pin" size={14} strokeWidth={1.8} /></span>
+            <span className="nowrap" style={{ fontWeight: 700 }}><span className="nm-f">{c.getValue()}</span><span className="nm-s">{c.row.original.shortName}</span></span>
+          </span>
+        ),
+      }),
       ...stats.map((s) =>
         col.display({
           id: s.header,
           header: () => <span style={{ display: 'block', textAlign: 'right' }}>{s.header}</span>,
-          meta: { align: 'right' },
+          meta: { align: 'right', label: s.header },
           cell: ({ row }) => {
             const v = s.value(row.original);
             return <span style={s.tone === 'red' ? (v ? { color: 'var(--red)', fontWeight: 700 } : { color: 'var(--muted)' }) : { fontWeight: 600 }}>{fmtInt(v)}</span>;
@@ -75,6 +83,7 @@ export function LocationPicker({ stats, sorts, actionLabel, loading, locations, 
       ),
       col.display({
         id: 'go',
+        meta: { act: true, label: '' },
         header: () => <span className="sr-only">Open</span>,
         cell: ({ row }) => (
           <div className="row-actions">
@@ -115,7 +124,7 @@ export function LocationPicker({ stats, sorts, actionLabel, loading, locations, 
         </div>
       }
     >
-      <DataTable columns={columns} data={rows} pageSize={10} loading={loading} minWidth={720} onRowClick={(l) => onPick(l.id)} />
+      <DataTable columns={columns} data={rows} pageSize={10} loading={loading} minWidth={720} onRowClick={(l) => onPick(l.id)} responsive />
     </Card>
   );
 }

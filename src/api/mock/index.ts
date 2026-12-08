@@ -1,11 +1,12 @@
 // Mock implementation of the API contract in src/api/index.ts.
 import type {
   ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType,
-  PublicParcel, StorageRules, User, UserInput,
+  PublicParcel, StorageRules, User, UserInput, ChangePasswordInput,
 } from '../types';
 import { validate } from './laravel';
 import { net } from './network';
 import { saMock } from './sa';
+import { billingMock } from './billing';
 import { buildReport } from './report';
 import { ApiError } from '../http';
 import { daysSince, GRACE_DAYS } from '../dates';
@@ -129,7 +130,13 @@ const baseMock = {
         : { username: ['required', 'unique:users'], full_name: ['required'], email: ['required', 'email', 'unique:users'], password: ['required', 'min:8'] },
       { username: others.map((u) => u.username.toLowerCase()), email: others.map((u) => u.email.toLowerCase()) },
     );
-    const fields = { fullName: input.full_name.trim(), shortName: input.short_name?.trim() || null, email: input.email.trim(), level: input.level };
+    const fields = {
+      fullName: input.full_name.trim(),
+      shortName: input.short_name?.trim() || null,
+      email: input.email.trim(),
+      level: input.level,
+      ...(input.status ? { status: input.status } : {}),
+    };
     if (editing) {
       db.users = db.users.map((u) => (u.id === input.id ? { ...u, ...fields } : u));
       return delay({ status: 'success', message: 'User updated' });
@@ -219,10 +226,25 @@ const baseMock = {
     return delay(found, 900);
   },
 
+  /** Signed-in user's own password (sidebar "Change password"). Laravel wording for the 422s. */
+  async changePassword(input: ChangePasswordInput): Promise<ActionResult> {
+    validate(input as unknown as Record<string, unknown>, { current_password: ['required'], password: ['required', 'min:8'] });
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    const acc = raw ? ACCOUNTS[(JSON.parse(raw) as AuthUser).username] : undefined;
+    if (!acc || acc.password !== input.current_password) {
+      throw new ApiError(422, 'The password is incorrect.', { current_password: 'The password is incorrect.' });
+    }
+    if (input.password !== input.password_confirmation) {
+      throw new ApiError(422, 'The password field confirmation does not match.', { password: 'The password field confirmation does not match.' });
+    }
+    acc.password = input.password;
+    return delay({ status: 'success', message: 'Password updated' });
+  },
+
   async deleteParcel(id: number) {
     db.parcels = db.parcels.filter((p) => p.id !== id);
     return delay({ status: 'success', message: 'Parcel deleted' });
   },
 };
 
-export const mockApi = { ...baseMock, ...saMock };
+export const mockApi = { ...baseMock, ...saMock, ...billingMock };

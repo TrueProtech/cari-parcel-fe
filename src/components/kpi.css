@@ -31,3 +31,9 @@
   .kspark { gap: 1px; }
   .kspark > span { width: 3px; }
 }
+
+/* Accent KPI (Daily Report "System Fee"): tinted card, value in link colour, muted context after it. */
+.kpi-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.kpi-accent { border-color: color-mix(in srgb, var(--accent) 32%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.kpi-accent .kpi-value { color: var(--link); }
+.kctx { font-size: 12px; font-weight: 600; color: var(--muted); }
