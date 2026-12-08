@@ -88,6 +88,12 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   });
   const r = report.data;
   const loading = report.isPending || report.isFetching;
+  // Generate Report always re-runs: same settings refetch (otherwise the cached report stays and nothing visibly happens).
+  const generate = () => {
+    const next = { type: draftType, date: toApiDate(draftDate), loc: draftLoc };
+    if (next.type === params.type && next.date === params.date && next.loc === params.loc) void report.refetch();
+    else setParams(next);
+  };
   const toast = useToast();
   const [txSearch, setTxSearch] = useState('');
   const feeRate = r?.feeRate ?? DEFAULT_FEE_RATE;
@@ -153,7 +159,7 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   return (
     <>
       <PageHeader crumb={crumb} title="Daily Sales Report">
-        <FilterBox label="Report Configuration" onSubmit={() => setParams({ type: draftType, date: toApiDate(draftDate), loc: draftLoc })}>
+        <FilterBox label="Report Configuration" onSubmit={generate}>
           {locations && (
             <label className="filter-lbl">
               Location

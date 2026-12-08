@@ -91,6 +91,12 @@ export default function SaReport() {
   });
   const r = report.data;
   const loading = report.isPending || report.isFetching;
+  // Generate Report always re-runs: same settings refetch (otherwise the cached report stays and nothing visibly happens).
+  const generate = () => {
+    const next = { type: draftType, date: toApiDate(draftDate), loc: draftLoc };
+    if (next.type === params.type && next.date === params.date && next.loc === params.loc) void report.refetch();
+    else setParams(next);
+  };
   const settingsRate = useFeeRate();
   const rate = r?.feeRate ?? settingsRate;
   const sites = r?.sites ?? [];
@@ -161,7 +167,7 @@ export default function SaReport() {
   return (
     <>
       <PageHeader crumb="Super Admin / Daily Report" title="Daily Sales Report">
-        <FilterBox label="Report Configuration" onSubmit={() => setParams({ type: draftType, date: toApiDate(draftDate), loc: draftLoc })}>
+        <FilterBox label="Report Configuration" onSubmit={generate}>
           <label className="filter-lbl">
             Location
             <Select
