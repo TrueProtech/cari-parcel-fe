@@ -1,0 +1,824 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Billing.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "Billing – Invoices (location admin)",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "Config.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "Configuration – System Configuration",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "FHD-Billing.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Billing – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 10000,
+      "y": 0
+    },
+    "FHD-Config.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Configuration – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 8000,
+      "y": 0
+    },
+    "FHD-Login.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Login – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": -2000,
+      "y": 0
+    },
+    "FHD-Main.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Dashboard – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "FHD-Parcels.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Parcels – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "FHD-Report.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Daily Report – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
+    },
+    "FHD-SA-Billing.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin Billing – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 12000,
+      "y": 1200
+    },
+    "FHD-SA-Home.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin Home – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 0,
+      "y": 1200
+    },
+    "FHD-SA-Location.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin Location Details – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 4000,
+      "y": 1200
+    },
+    "FHD-SA-Locations.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin Locations – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 2000,
+      "y": 1200
+    },
+    "FHD-SA-Parcels.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin All Parcels – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 6000,
+      "y": 1200
+    },
+    "FHD-SA-Report.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin Daily Report – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 10000,
+      "y": 1200
+    },
+    "FHD-SA-Users.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Super Admin All Users – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 8000,
+      "y": 1200
+    },
+    "FHD-Users.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fhd",
+      "title": "Users – Desktop FHD 1920×1080",
+      "w": 1920,
+      "x": 6000,
+      "y": 0
+    },
+    "Invoice-A4.dc.html": {
+      "h": 1123,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Invoice – A4 template (PDF download)",
+      "w": 794,
+      "x": 10640,
+      "y": 0
+    },
+    "Login.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "page-1",
+      "title": "Login – Desktop 1440",
+      "w": 1440,
+      "x": -1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1434,
+      "is_interactive": true,
+      "title": "Chosen – Option A with current cards",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Parcels.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Parcels – Parcel List",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Phone-Billing.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Billing – Phone 390×844",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Phone-Config.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Configuration – Phone 390×844",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Phone-Login.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Login – Phone 390×844",
+      "w": 390,
+      "x": -470,
+      "y": 0
+    },
+    "Phone-Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Dashboard – Phone 390×844",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Phone-Parcels.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Parcels – Phone 390×844",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Phone-Report.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Daily Report – Phone 390×844",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Phone-SA-Billing.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin Billing – Phone 390×844",
+      "w": 390,
+      "x": 2820,
+      "y": 964
+    },
+    "Phone-SA-Home.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin Home – Phone 390×844",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "Phone-SA-Location.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin Location Details – Phone 390×844",
+      "w": 390,
+      "x": 940,
+      "y": 964
+    },
+    "Phone-SA-Locations.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin Locations – Phone 390×844",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "Phone-SA-Parcels.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin All Parcels – Phone 390×844",
+      "w": 390,
+      "x": 1410,
+      "y": 964
+    },
+    "Phone-SA-Report.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin Daily Report – Phone 390×844",
+      "w": 390,
+      "x": 2350,
+      "y": 964
+    },
+    "Phone-SA-Users.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Super Admin All Users – Phone 390×844",
+      "w": 390,
+      "x": 1880,
+      "y": 964
+    },
+    "Phone-Tracker.dc.html": {
+      "h": 1220,
+      "is_interactive": true,
+      "page": "tracker",
+      "title": "Parcel Tracker – Phone 390 (full page)",
+      "w": 390,
+      "x": 2440,
+      "y": 868
+    },
+    "Phone-Users.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "phone",
+      "title": "Users – Phone 390×844",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "QHD-Billing.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Billing – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 13200,
+      "y": 0
+    },
+    "QHD-Config.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Configuration – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 10560,
+      "y": 0
+    },
+    "QHD-Login.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Login – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": -2640,
+      "y": 0
+    },
+    "QHD-Main.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Dashboard – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 0,
+      "y": 0
+    },
+    "QHD-Parcels.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Parcels – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 2640,
+      "y": 0
+    },
+    "QHD-Report.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Daily Report – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 5280,
+      "y": 0
+    },
+    "QHD-SA-Billing.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin Billing – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 15840,
+      "y": 1560
+    },
+    "QHD-SA-Home.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin Home – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 0,
+      "y": 1560
+    },
+    "QHD-SA-Location.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin Location Details – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 5280,
+      "y": 1560
+    },
+    "QHD-SA-Locations.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin Locations – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 2640,
+      "y": 1560
+    },
+    "QHD-SA-Parcels.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin All Parcels – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 7920,
+      "y": 1560
+    },
+    "QHD-SA-Report.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin Daily Report – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 13200,
+      "y": 1560
+    },
+    "QHD-SA-Users.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Super Admin All Users – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 10560,
+      "y": 1560
+    },
+    "QHD-Users.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "qhd",
+      "title": "Users – Desktop QHD 2560×1440",
+      "w": 2560,
+      "x": 7920,
+      "y": 0
+    },
+    "Report.dc.html": {
+      "expand": "fill",
+      "h": 1043,
+      "is_interactive": true,
+      "title": "Daily Report – Daily Sales Report",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "SA-Billing.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Billing (all invoices)",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "SA-Home.dc.html": {
+      "expand": "fill",
+      "h": 1610,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Home (Overview)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "SA-Location.dc.html": {
+      "expand": "fill",
+      "h": 2110,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Location Details (Kolej Matrikulasi Selangor)",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "SA-Locations.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Locations",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "SA-Parcels-Location.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Parcels · location selected (Kolej Matrikulasi Selangor)",
+      "w": 1440,
+      "x": 4560,
+      "y": 1120
+    },
+    "SA-Parcels.dc.html": {
+      "expand": "fill",
+      "h": 910,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Parcels · choose location",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "SA-Report.dc.html": {
+      "expand": "fill",
+      "h": 1260,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Daily Report",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "SA-Users-Location.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Users · location selected (Kolej Matrikulasi Selangor)",
+      "w": 1440,
+      "x": 6080,
+      "y": 1120
+    },
+    "SA-Users.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "page": "super-admin",
+      "title": "Super Admin – Users · choose location",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Tab-Billing.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Billing – Tablet 820×1180",
+      "w": 820,
+      "x": 4500,
+      "y": 0
+    },
+    "Tab-Config.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Configuration – Tablet 820×1180",
+      "w": 820,
+      "x": 3600,
+      "y": 0
+    },
+    "Tab-Login.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Login – Tablet 820×1180",
+      "w": 820,
+      "x": -900,
+      "y": 0
+    },
+    "Tab-Main.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Dashboard – Tablet 820×1180",
+      "w": 820,
+      "x": 0,
+      "y": 0
+    },
+    "Tab-Parcels.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Parcels – Tablet 820×1180",
+      "w": 820,
+      "x": 900,
+      "y": 0
+    },
+    "Tab-Report.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Daily Report – Tablet 820×1180",
+      "w": 820,
+      "x": 1800,
+      "y": 0
+    },
+    "Tab-SA-Billing.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin Billing – Tablet 820×1180",
+      "w": 820,
+      "x": 5400,
+      "y": 1300
+    },
+    "Tab-SA-Home.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin Home – Tablet 820×1180",
+      "w": 820,
+      "x": 0,
+      "y": 1300
+    },
+    "Tab-SA-Location.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin Location Details – Tablet 820×1180",
+      "w": 820,
+      "x": 1800,
+      "y": 1300
+    },
+    "Tab-SA-Locations.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin Locations – Tablet 820×1180",
+      "w": 820,
+      "x": 900,
+      "y": 1300
+    },
+    "Tab-SA-Parcels.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin All Parcels – Tablet 820×1180",
+      "w": 820,
+      "x": 2700,
+      "y": 1300
+    },
+    "Tab-SA-Report.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin Daily Report – Tablet 820×1180",
+      "w": 820,
+      "x": 4500,
+      "y": 1300
+    },
+    "Tab-SA-Users.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Super Admin All Users – Tablet 820×1180",
+      "w": 820,
+      "x": 3600,
+      "y": 1300
+    },
+    "Tab-Tracker.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tracker",
+      "title": "Parcel Tracker – Tablet 820×1180",
+      "w": 820,
+      "x": 1540,
+      "y": 868
+    },
+    "Tab-Users.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "tablet",
+      "title": "Users – Tablet 820×1180",
+      "w": 820,
+      "x": 2700,
+      "y": 0
+    },
+    "Tracker-Desk-1.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "tracker",
+      "title": "Parcel Tracker – Desktop 1440",
+      "w": 1440,
+      "x": 3,
+      "y": 868
+    },
+    "Users.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "Users – User List",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-28T08:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "styles": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Parcel MS – modules",
+      "w": 240,
+      "x": -1520,
+      "y": -358
+    }
+  },
+  "order": [
+    "QHD-Main.dc.html",
+    "QHD-Parcels.dc.html",
+    "QHD-Report.dc.html",
+    "QHD-Users.dc.html",
+    "QHD-Config.dc.html",
+    "QHD-Billing.dc.html",
+    "QHD-Login.dc.html",
+    "Tab-Main.dc.html",
+    "Tab-Parcels.dc.html",
+    "Tab-Report.dc.html",
+    "Tab-Users.dc.html",
+    "Tab-Config.dc.html",
+    "Tab-Billing.dc.html",
+    "Tab-Login.dc.html",
+    "Phone-Main.dc.html",
+    "Phone-Parcels.dc.html",
+    "Phone-Report.dc.html",
+    "Phone-Users.dc.html",
+    "Phone-Config.dc.html",
+    "Phone-Billing.dc.html",
+    "Phone-Login.dc.html",
+    "FHD-Main.dc.html",
+    "FHD-Parcels.dc.html",
+    "FHD-Report.dc.html",
+    "FHD-Users.dc.html",
+    "FHD-Config.dc.html",
+    "FHD-Billing.dc.html",
+    "FHD-Login.dc.html",
+    "SA-Home.dc.html",
+    "SA-Locations.dc.html",
+    "SA-Location.dc.html",
+    "SA-Parcels.dc.html",
+    "SA-Parcels-Location.dc.html",
+    "SA-Users.dc.html",
+    "SA-Users-Location.dc.html",
+    "Phone-SA-Home.dc.html",
+    "Phone-SA-Locations.dc.html",
+    "Phone-SA-Location.dc.html",
+    "Phone-SA-Parcels.dc.html",
+    "Phone-SA-Users.dc.html",
+    "Tab-SA-Home.dc.html",
+    "Tab-SA-Locations.dc.html",
+    "Tab-SA-Location.dc.html",
+    "Tab-SA-Parcels.dc.html",
+    "Tab-SA-Users.dc.html",
+    "FHD-SA-Home.dc.html",
+    "FHD-SA-Locations.dc.html",
+    "FHD-SA-Location.dc.html",
+    "FHD-SA-Parcels.dc.html",
+    "FHD-SA-Users.dc.html",
+    "QHD-SA-Home.dc.html",
+    "QHD-SA-Locations.dc.html",
+    "QHD-SA-Location.dc.html",
+    "QHD-SA-Parcels.dc.html",
+    "QHD-SA-Users.dc.html",
+    "Phone-SA-Report.dc.html",
+    "Phone-SA-Billing.dc.html",
+    "Tab-SA-Report.dc.html",
+    "Tab-SA-Billing.dc.html",
+    "FHD-SA-Report.dc.html",
+    "FHD-SA-Billing.dc.html",
+    "QHD-SA-Report.dc.html",
+    "QHD-SA-Billing.dc.html",
+    "SA-Report.dc.html",
+    "SA-Billing.dc.html",
+    "Invoice-A4.dc.html",
+    "Tracker-Desk-1.dc.html",
+    "Tab-Tracker.dc.html",
+    "Phone-Tracker.dc.html",
+    "Main.dc.html",
+    "Parcels.dc.html",
+    "Report.dc.html",
+    "Users.dc.html",
+    "Config.dc.html",
+    "Billing.dc.html",
+    "Login.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Admin Dashboard"
+    },
+    {
+      "id": "super-admin",
+      "name": "Super Admin"
+    },
+    {
+      "id": "tracker",
+      "name": "Parcel Tracker (public)"
+    },
+    {
+      "id": "fhd",
+      "name": "Desktop FHD 1920×1080"
+    },
+    {
+      "id": "qhd",
+      "name": "Desktop QHD 2560×1440"
+    },
+    {
+      "id": "tablet",
+      "name": "Tablet 820×1180"
+    },
+    {
+      "id": "phone",
+      "name": "Phone 390×844"
+    }
+  ],
+  "title": "Parcel MS Redesign"
+}

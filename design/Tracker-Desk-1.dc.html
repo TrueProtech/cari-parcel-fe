@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tracker desktop – Option 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tr *{box-sizing:border-box}
+.tr input{outline:0}
+.tr input:focus{border-color:#160CE6!important;box-shadow:0 0 0 3px #ECEBFE}
+.tr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{from{background-position:-460px 0}to{background-position:460px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,176,32,.55)}100%{box-shadow:0 0 0 9px rgba(255,176,32,0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .3s ease both}
+.sk{border-radius:8px;background:linear-gradient(90deg,#EDEDF3 0%,#F7F7FB 40%,#EDEDF3 80%) 0 0/920px 100% #EDEDF3;animation:shimmer 1.2s linear infinite}
+.spin{animation:spin .8s linear infinite}
+.tr .tl-line{transform-origin:top;animation:grow .5s .35s ease-out both}
+.tr ol li>span:first-child>span:first-child{animation:pop .35s ease-out both}
+.tr ol li+li>span:first-child{animation:pop .35s .8s ease-out both}
+.pulse{animation:pop .35s .8s ease-out both,pulse 1.6s 1.2s ease-out infinite!important}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.qr-in{animation:fade .5s .5s ease both}
+.demo button{height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#C9CAD6;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.demo button[aria-pressed="true"]{background:#FFFFFF;color:#141418}
+.sk{max-width:100%}
+.tr h2{overflow-wrap:anywhere}
+@media (max-width:900px){
+.tr-hero{padding:20px 28px 110px!important}
+.tr-h1{font-size:32px!important}
+}
+@media (max-width:640px){
+.tr-hero{padding:18px 20px 104px!important}
+.tr-hero>div:last-child{margin-top:28px!important}
+.tr-deco svg{transform-origin:center;scale:.6}
+.tr-h1{font-size:26px!important}
+.tr-form{padding:16px!important;margin-top:-80px!important}
+.tr-row{flex-direction:column;align-items:stretch!important}
+.tr-row>label{flex:0 0 auto!important}
+.tr-row>button{width:100%}
+.tr-qrcard{flex-direction:column;align-items:stretch!important;gap:16px!important}
+.tr-qr{padding:16px 0 0!important;border-left:0!important;border-top:1px dashed #E0E0E8}
+}
+@keyframes drift{0%,100%{translate:0 0}50%{translate:18px -12px}}
+@keyframes drift2{0%,100%{translate:0 0}50%{translate:-20px 14px}}
+.drift{animation:drift 14s ease-in-out infinite}
+.drift2{animation:drift2 18s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.tr *{animation:none!important}}
+</style>
+</helmet>
+<div class="tr" style="width: 100%; color: #141418; font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; line-height: 1.45;">
+<div class="tr-page" style="position: relative; min-height: 100vh; display: flex; flex-direction: column; background: #F4F5FA;">
+<div class="tr-hero" style="position: relative; overflow: hidden; padding: 22px 64px 120px; background: linear-gradient(160deg, #2A20F0 0%, #160CE6 45%, #0B0680 100%); color: #FFFFFF;">
+<div aria-hidden="true" class="tr-deco" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;"><div style="position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.2px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent);"></div><div style="position: absolute; left: 50%; top: 40%; width: 900px; height: 420px; margin: -210px 0 0 -450px; border-radius: 999px; background: radial-gradient(closest-side, rgba(124,118,255,.45), transparent);"></div><svg class="drift" style="position: absolute; left: 4%; top: 18%; opacity: 0.22; transform: rotate(-8deg);" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift2" style="position: absolute; left: 84%; top: 8%; opacity: 0.18; transform: rotate(10deg);" width="170" height="170" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift2" style="position: absolute; left: 16%; top: 58%; opacity: 0.2; transform: rotate(6deg);" width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift" style="position: absolute; left: 74%; top: 52%; opacity: 0.2; transform: rotate(-12deg);" width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift" style="position: absolute; left: 36%; top: 6%; opacity: 0.18; transform: rotate(0deg);" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift2" style="position: absolute; left: 60%; top: 70%; opacity: 0.2; transform: rotate(12deg);" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg><svg class="drift" style="position: absolute; left: 94%; top: 58%; opacity: 0.16; transform: rotate(8deg);" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg></div>
+<div style="position: relative; display: flex; align-items: center; gap: 10px;"><span style="width: 34px; height: 34px; border-radius: 9px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;"><img src="/_blob/63b2be19b1dd096c424ffa3367a3e330" alt="" style="width: 20px; height: 20px;"></span><img src="/_blob/af8fb61f30ca7585583148ac52e4bbec" alt="CariParcel" style="height: 15px; filter: brightness(0) invert(1);"></div>
+<div style="position: relative; text-align: center; margin-top: 40px;"><h1 class="tr-h1" style="margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.03em;">Parcel Status Checker</h1><p style="margin: 8px 0 0; font-size: 15px; color: rgba(255,255,255,.82);">Enter your tracking number(s) to track your parcel instantly.</p></div>
+</div>
+<form aria-label="Check parcel" class="tr-form" style="position: relative; z-index: 1; width: calc(100% - 32px); max-width: 920px; margin: -72px auto 0; padding: 20px 22px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(11,6,128,.18); display: flex; flex-direction: column; gap: 12px;">
+<div class="tr-row" style="display: flex; align-items: flex-end; gap: 12px;">
+<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #5E6274;flex-grow: 0.7;">Matric number<input type="text" value="KA2311710" placeholder="Enter matric number" style="height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid #E5E5EB; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #141418;"></label>
+<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #5E6274;flex-grow: 1.3;">Tracking number(s)<input type="text" value="SPXMY1775891783, JT900532931839" placeholder="Enter tracking number (e.g. P-1-001)" style="height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid #E5E5EB; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #141418;"></label>
+<button type="button" onClick="{{check}}" aria-busy="{{busy}}" style="height: 46px; padding: 0 24px; border-radius: 10px; border: 0; background: #160CE6; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 150px; justify-content: center; opacity: {{btnOpacity}}; cursor: {{btnCursor}};"><sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>Checking…</sc-if><sc-if value="{{notLoading}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Check Now</sc-if></button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #5E6274;">Both tracking number and matric number are required. You can enter multiple tracking numbers separated by commas.</p>
+</form>
+<div aria-live="polite" class="tr-list" style="width: calc(100% - 32px); max-width: 920px; margin: 28px auto 24px; display: flex; flex-direction: column; gap: 14px;">
+<sc-if value="{{isIdle}}" hint-placeholder-val="{{true}}"><div class="rise" style="padding: 48px 24px; border-radius: 14px; border: 1px dashed #D9DAE5; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+<span class="bob" aria-hidden="true" style="width: 64px; height: 64px; border-radius: 999px; background: #ECEBFE; color: #160CE6; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg></span>
+<h2 style="margin: 6px 0 0; font-size: 17px; font-weight: 800;">Track your parcel</h2><p style="margin: 0; max-width: 420px; font-size: 13px; color: #5E6274;">Enter your matric number and tracking number(s) above, then press Check Now to see where your parcel is.</p></div></sc-if>
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 14px;"><span class="sr">Checking parcel status…</span><div class="sk" style="width: 130px; height: 12px;"></div>
+<div class="fade tr-qrcard" style="padding: 20px 22px; border-radius: 14px; border: 1px solid #E5E5EB; background: #FFFFFF; display: flex; gap: 24px; align-items: center;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px;"><div class="sk" style="width: 60px; height: 10px;"></div><div class="sk" style="width: 220px; height: 18px;"></div><div style="display: flex; gap: 12px; margin-top: 6px;"><div class="sk" style="width: 12px; height: 12px; border-radius: 999px;"></div><div style="display: flex; flex-direction: column; gap: 6px;"><div class="sk" style="width: 90px; height: 12px;"></div><div class="sk" style="width: 240px; height: 10px;"></div></div></div><div style="display: flex; gap: 12px;"><div class="sk" style="width: 12px; height: 12px; border-radius: 999px;"></div><div style="display: flex; flex-direction: column; gap: 6px;"><div class="sk" style="width: 140px; height: 12px;"></div><div class="sk" style="width: 200px; height: 10px;"></div></div></div></div>
+<div class="sk" style="width: 112px; height: 112px;"></div></div><div class="fade tr-qrcard" style="padding: 20px 22px; border-radius: 14px; border: 1px solid #E5E5EB; background: #FFFFFF; display: flex; gap: 24px; align-items: center;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px;"><div class="sk" style="width: 60px; height: 10px;"></div><div class="sk" style="width: 220px; height: 18px;"></div><div style="display: flex; gap: 12px; margin-top: 6px;"><div class="sk" style="width: 12px; height: 12px; border-radius: 999px;"></div><div style="display: flex; flex-direction: column; gap: 6px;"><div class="sk" style="width: 90px; height: 12px;"></div><div class="sk" style="width: 240px; height: 10px;"></div></div></div><div style="display: flex; gap: 12px;"><div class="sk" style="width: 12px; height: 12px; border-radius: 999px;"></div><div style="display: flex; flex-direction: column; gap: 6px;"><div class="sk" style="width: 140px; height: 12px;"></div><div class="sk" style="width: 200px; height: 10px;"></div></div></div></div>
+</div></div></sc-if>
+<sc-if value="{{isResults}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 14px;">
+<div class="fade" style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5E6274;">2 parcels found</div>
+<article class="rise tr-qrcard" style="padding: 20px 22px; border-radius: 14px; border: 1px solid #E5E5EB; background: #FFFFFF; display: flex; gap: 24px; align-items: center;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;"><div><div style="font-size: 12px; color: #5E6274;">Tracking</div><h2 style="margin: 0; font-size: 18px; font-weight: 800;">SPXMY1775891783</h2></div><span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #FFF1D6; color: #7A4C00;">Collection</span></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;"><li style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 999px; background: #160CE6;"></span><span style="width: 2px; flex-grow: 1; min-height: 26px; background: #160CE6;" class="tl-line"></span></span><span style="padding-bottom: 10px;"><span style="display: block; font-weight: 700;">Added</span><span style="font-size: 12.5px; color: #5E6274;">2026-10-08 08:08:47 · S-1-007</span></span></li><li style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 999px; border: 2px solid #FFB020; background: #FFFFFF;" class="pulse"></span></span><span style="padding-bottom: 0px;"><span style="display: block; font-weight: 700;">Awaiting collection</span><span style="font-size: 12.5px; color: #5E6274;">Organization A (KM) · KA2311710</span></span></li></ol>
+</div>
+<div class="tr-qr" style="padding-left: 24px; border-left: 1px dashed #E0E0E8; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;"><div class="qr-in" role="img" aria-label="QR code for SPXMY1775891783:KA2311710" style="width: 112px; height: 112px; padding: 0px; border-radius: 10px; background: #FFFFFF; display: grid; grid-template-columns: repeat(21, 1fr); flex-shrink: 0;"><sc-for list="{{qrA}}" as="c" hint-placeholder-count="441"><span style="background: {{c.bg}};"></span></sc-for></div><div style="font-size: 11.5px; font-weight: 800;">SPXMY1775891783:KA2311710</div><div style="font-size: 11.5px; color: #5E6274;">Scan for seamless process</div></div>
+</article>
+<article class="rise" style="animation-delay: .12s; padding: 20px 22px; border-radius: 14px; border: 1px solid #E5E5EB; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;"><div><div style="font-size: 12px; color: #5E6274;">Tracking</div><h2 style="margin: 0; font-size: 18px; font-weight: 800;">JT900532931839</h2></div><span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #E2F5EA; color: #0F6A3C;">Completed</span></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;"><li style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 999px; background: #160CE6;"></span><span style="width: 2px; flex-grow: 1; min-height: 26px; background: #160CE6;" class="tl-line"></span></span><span style="padding-bottom: 10px;"><span style="display: block; font-weight: 700;">Added</span><span style="font-size: 12.5px; color: #5E6274;">2026-10-07 09:54:52 · S-1-004</span></span></li><li style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 999px; background: #1F9E55;"></span></span><span style="padding-bottom: 0px;"><span style="display: block; font-weight: 700;">Received on</span><span style="font-size: 12.5px; color: #5E6274;">2026-10-08 09:54:52 · Organization A (KM) · MS2326383</span></span></li></ol>
+</article>
+</div></sc-if>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><div class="rise" style="padding: 48px 24px; border-radius: 14px; border: 1px dashed #D9DAE5; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+<span class="" aria-hidden="true" style="width: 64px; height: 64px; border-radius: 999px; background: #ECEBFE; color: #160CE6; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"></path></svg></span>
+<h2 style="margin: 6px 0 0; font-size: 17px; font-weight: 800;">No parcel found</h2><p style="margin: 0; max-width: 420px; font-size: 13px; color: #5E6274;">We couldn’t find a parcel for this tracking number and matric number. Check both and try again.</p></div></sc-if>
+</div>
+<footer class="tr-foot" style="margin-top: auto; padding: 20px; text-align: center; font-size: 12px; color: #5E6274;">© 2026 Parcel Management System. Crafted by Xvancedev</footer>
+
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;screenState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Initial&quot;,&quot;Loading&quot;,&quot;Results&quot;,&quot;No results&quot;],&quot;default&quot;:&quot;Initial&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:940}}">
+class Component extends DCLogic {
+  renderVals() {
+    var N = 21;
+    var seed = 0, text = 'SPXMY1775891783:KA2311710';
+    for (var k = 0; k < text.length; k++) seed = (seed * 31 + text.charCodeAt(k)) >>> 0;
+    var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    var finder = function (r, c, r0, c0) {
+      var y = r - r0, x = c - c0;
+      if (y < 0 || x < 0 || y > 6 || x > 6) return null;
+      if (y === 0 || y === 6 || x === 0 || x === 6) return true;
+      if (y >= 2 && y <= 4 && x >= 2 && x <= 4) return true;
+      return false;
+    };
+    var cells = [];
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var f = finder(r, c, 0, 0);
+        if (f === null) f = finder(r, c, 0, N - 7);
+        if (f === null) f = finder(r, c, N - 7, 0);
+        var sep = (r === 7 && (c < 8 || c > N - 9)) || (c === 7 && (r < 8 || r > N - 9)) || (r === N - 8 && c < 8) || (c === N - 8 && r < 8);
+        var on = f !== null ? f : (sep ? false : rnd() > 0.52);
+        cells.push({ bg: on ? '#141418' : 'transparent' });
+      }
+    }
+    var self = this;
+    var MAP = { 'Initial': 'idle', 'Loading': 'loading', 'Results': 'results', 'No results': 'empty' };
+    var ps = MAP[this.props.screenState] || 'idle';
+    if (this._ps !== ps) { this._ps = ps; clearTimeout(this._t); this.state.view = ps; }
+    var v = this.state.view || 'idle';
+    var go = function (next) { clearTimeout(self._t); self.setState({ view: next }); };
+    var load = function (next) { clearTimeout(self._t); self.setState({ view: 'loading' }); self._t = setTimeout(function () { self.setState({ view: next }); }, 1400); };
+    return {
+      qrA: cells,
+      isIdle: v === 'idle', isLoading: v === 'loading', notLoading: v !== 'loading', isResults: v === 'results', isEmpty: v === 'empty',
+      busy: v === 'loading' ? 'true' : 'false', btnOpacity: v === 'loading' ? '0.85' : '1', btnCursor: v === 'loading' ? 'progress' : 'pointer',
+      check: function () { if (self.state.view !== 'loading') load('results'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

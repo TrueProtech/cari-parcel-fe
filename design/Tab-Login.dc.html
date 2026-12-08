@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tablet 820×1180 – Login</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 820px; height: 1180px; overflow: auto; background: #F4F5FA;">
+<dc-import name="Login" login-error="{{loginError}}" hint-size="820px,1180px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"loginError":{"editor":"boolean","default":false},"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return { loginError: !!this.props.loginError }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CariParcel – Invoice (A4)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EAF0}
+@page{size:A4;margin:0}
+@media print{body{background:#FFFFFF}.sheet{box-shadow:none!important}}
+.sheet *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6274}
+.ph{color:#8A8EA0}
+.items th{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6274;text-align:left;padding:10px 12px;border-bottom:1px solid #E5E5EB}
+.items td{padding:14px 12px;border-bottom:1px solid #EEEEF3;vertical-align:top}
+.items .r{text-align:right}
+</style>
+</helmet>
+<div class="sheet" style="width: 794px; height: 1123px; margin: 0 auto; background: #FFFFFF; color: #141418; font-family: 'Manrope', system-ui, sans-serif; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+
+<div aria-hidden="true" style="height: 8px; background: #160CE6;"></div>
+
+<div style="flex-grow: 1; padding: 44px 56px 0; display: flex; flex-direction: column; gap: 30px;">
+
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;">
+<div style="display: flex; align-items: center; gap: 14px;">
+<span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5EB; display: flex; align-items: center; justify-content: center;"><img src="/_blob/63b2be19b1dd096c424ffa3367a3e330" alt="" style="width: 36px; height: 36px; display: block;"></span>
+<span style="display: flex; flex-direction: column; gap: 7px;">
+<img src="/_blob/af8fb61f30ca7585583148ac52e4bbec" alt="CariParcel" style="height: 20px; width: auto; display: block; align-self: flex-start;">
+<span style="font-size: 11.5px; color: #5E6274; font-weight: 600;">Parcel Management System</span>
+</span>
+</div>
+<div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+<span style="font-size: 30px; font-weight: 800; letter-spacing: .08em; line-height: 1;">INVOICE</span>
+<span class="num" style="font-size: 13px; font-weight: 700; color: #5E6274;">{{inv.id}}</span>
+<span style="{{pill}}">{{status}}</span>
+</div>
+</header>
+
+<section style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid #E5E5EB; border-bottom: 1px solid #E5E5EB;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<span class="lbl">From</span>
+<span style="font-weight: 800;">Xvancedev</span>
+<span>No 10-1, Jalan Eco Santuari 8/1B<br>Eco Santuari, 42500 Telok Panglima Garang<br>Selangor, Malaysia</span>
+<span>support@xvancedev.com</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<span class="lbl">Billed to</span>
+<span style="font-weight: 800;">{{inv.loc}}</span>
+<span>Attn: {{inv.attn}}, Location Admin</span>
+<span class="ph">[Location address]</span>
+<span>{{inv.email}}</span>
+</div>
+<div style="display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; align-content: start;">
+<span class="lbl" style="padding-top: 1px;">Invoice no.</span><span class="num" style="font-weight: 700; text-align: right;">{{inv.id}}</span>
+<span class="lbl" style="padding-top: 1px;">Issue date</span><span class="num" style="font-weight: 700; text-align: right;">{{inv.issued}}</span>
+<span class="lbl" style="padding-top: 1px;">Due date</span><span class="num" style="font-weight: 700; text-align: right;">{{inv.due}}</span>
+<span class="lbl" style="padding-top: 1px;">Period</span><span class="num" style="font-weight: 700; text-align: right;">{{inv.period}}</span>
+</div>
+</section>
+
+<section aria-label="Amount due" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; border-radius: 12px; background: {{dueBg}};">
+<div style="display: flex; flex-direction: column; gap: 3px;">
+<span class="lbl" style="color: {{dueInk}};">{{dueLabel}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #141418;">{{dueSub}}</span>
+</div>
+<span class="num" style="font-size: 30px; font-weight: 800; line-height: 1; color: {{dueInk}};"><span style="font-size: .5em; margin-right: 4px; opacity: .75;">RM</span>{{inv.amount}}</span>
+</section>
+
+<table class="items" style="width: 100%; border-collapse: collapse;">
+<thead><tr><th style="width: 52%;">Description</th><th class="r">Qty</th><th class="r">Rate (RM)</th><th class="r">Amount (RM)</th></tr></thead>
+<tbody>
+<tr>
+<td><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 700;">Parcel handling fee</span><span style="color: #5E6274; font-size: 11.5px;">Parcels received at {{inv.loc}}, {{inv.period}}</span></span></td>
+<td class="r num">{{inv.parcels}}</td>
+<td class="r num">0.20</td>
+<td class="r num" style="font-weight: 700;">{{inv.amount}}</td>
+</tr>
+</tbody>
+</table>
+
+<div style="display: flex; justify-content: flex-end;">
+<div style="width: 300px; display: grid; grid-template-columns: 1fr auto; gap: 9px 16px;">
+<span style="color: #5E6274;">Subtotal</span><span class="num" style="text-align: right; font-weight: 600;">RM {{inv.amount}}</span>
+<span style="color: #5E6274;">Tax</span><span class="num" style="text-align: right; font-weight: 600;">RM 0.00</span>
+<span style="grid-column: 1 / -1; height: 1px; background: #E5E5EB; margin: 3px 0;"></span>
+<span style="font-weight: 800; font-size: 14px;">Total</span><span class="num" style="text-align: right; font-weight: 800; font-size: 16px;">RM {{inv.amount}}</span>
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{false}}"><span style="color: #0F6A3C;">Paid {{inv.paidOn}}</span><span class="num" style="text-align: right; font-weight: 600; color: #0F6A3C;">−RM {{inv.amount}}</span></sc-if>
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{false}}"><span style="font-weight: 800;">Balance due</span><span class="num" style="text-align: right; font-weight: 800;">RM 0.00</span></sc-if>
+</div>
+</div>
+
+<section style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+<div style="padding: 16px 18px; border-radius: 12px; border: 1px solid #E5E5EB; display: flex; flex-direction: column; gap: 8px;">
+<span class="lbl">Payment</span>
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{false}}"><span style="font-weight: 700;">{{inv.method}} · Ref {{inv.ref}}</span><span style="color: #5E6274;">Received on {{inv.paidOn}}. Thank you.</span></sc-if>
+<sc-if value="{{notPaid}}" hint-placeholder-val="{{true}}"><span style="font-weight: 700;">Pay online with ChipPay</span><span style="color: #5E6274;">Sign in to CariParcel and open <strong style="color: #141418;">Billing</strong>, then pay invoice <strong class="num" style="color: #141418;">{{inv.id}}</strong>.</span></sc-if>
+</div>
+<div style="padding: 16px 18px; border-radius: 12px; background: #F5F5F9; display: flex; flex-direction: column; gap: 8px;">
+<span class="lbl">How this is calculated</span>
+<span style="color: #5E6274;">RM0.20 for every parcel received at your location during the billing period. Invoices are created on the 1st of each month. If a month comes to less than RM5.00, it rolls over to the next month-end invoice.</span>
+</div>
+</section>
+
+</div>
+
+<footer style="margin-top: auto; padding: 18px 56px 26px; display: flex; justify-content: space-between; gap: 16px; font-size: 10.5px; color: #8A8EA0; border-top: 1px solid #EEEEF3;">
+<span>This invoice was generated automatically by CariParcel on {{inv.issued}}. No signature is required.</span>
+<span class="num">Page 1 of 1</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["Unpaid","Paid","Overdue"],"default":"Unpaid"},"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var st = this.props.status || 'Unpaid';
+    var inv = { id: 'INV-202610-001', loc: 'Kolej Matrikulasi Selangor', attn: 'Test User', email: 'test@kmselan.edu.my',
+      issued: 'Oct 1, 2026', due: 'Oct 31, 2026', period: 'Sep 1–30, 2026', parcels: '50', amount: '10.00',
+      paidOn: 'Oct 14, 2026', method: 'ChipPay', ref: 'CP2601441' };
+    var T = { Unpaid: ['#FFF1D6', '#7A4C00'], Paid: ['#E2F5EA', '#0F6A3C'], Overdue: ['#FDE8E8', '#A3221A'] }[st];
+    return {
+      inv: inv, status: st.toUpperCase(), isPaid: st === 'Paid', notPaid: st !== 'Paid',
+      pill: 'display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; background: ' + T[0] + '; color: ' + T[1] + ';',
+      dueBg: st === 'Paid' ? '#E2F5EA' : (st === 'Overdue' ? '#FDE8E8' : '#F2F1FF'),
+      dueInk: st === 'Paid' ? '#0F6A3C' : (st === 'Overdue' ? '#A3221A' : '#160CE6'),
+      dueLabel: st === 'Paid' ? 'Paid in full' : (st === 'Overdue' ? 'Overdue' : 'Amount due'),
+      dueSub: st === 'Paid' ? 'Received on ' + inv.paidOn : (st === 'Overdue' ? 'Payment was due on ' + inv.due : 'Due by ' + inv.due)
+    };
+  }
+}
+</script>
+</body>
+</html>

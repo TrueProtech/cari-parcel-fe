@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone 390 – Parcel Tracker (full page)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1220px; overflow: auto; background: #F4F5FA;">
+<dc-import name="Tracker-Desk-1" screen-state="{{screenState}}" hint-size="390px,1220px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;screenState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Initial&quot;,&quot;Loading&quot;,&quot;Results&quot;,&quot;No results&quot;],&quot;default&quot;:&quot;Initial&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1220}}">
+class Component extends DCLogic {
+  renderVals() { return { screenState: this.props.screenState ?? 'Initial' }; }
+}
+</script>
+</body>
+</html>

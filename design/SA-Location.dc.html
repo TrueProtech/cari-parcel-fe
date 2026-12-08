@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CariParcel – Location Details</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F5FA;--side:#FFFFFF;--card:#FFFFFF;--card-2:#F5F5F9;--hover:#EFEFF5;--border:#E5E5EB;--grid:#EEEEF3;--text:#141418;--muted:#5E6274;--accent:#160CE6;--accent-soft:#ECEBFE;--on-accent:#FFFFFF;--link:#160CE6;--primary-bg:#160CE6;--primary-fg:#FFFFFF;--amber-bg:#FFF1D6;--amber:#7A4C00;--green-bg:#E2F5EA;--green:#0F6A3C;--red-bg:#FDE8E8;--red:#A3221A;--red-row:#FEF3F3;--red-row-2:#FCEBEB;--info-bg:#EEF0FF;--overlay:rgba(20,20,24,.45)}
+.app.dark{--bg:#0E0E10;--side:#121214;--card:#151517;--card-2:#1A1A1D;--hover:#202024;--border:#26262B;--grid:#1F1F23;--text:#EDEDF0;--muted:#8E8E98;--accent:#6F6AFF;--accent-soft:#221F4A;--on-accent:#FFFFFF;--link:#9C98FF;--primary-bg:#F4F4F6;--primary-fg:#111114;--amber-bg:#33280F;--amber:#F2C46C;--green-bg:#12301F;--green:#72D9A3;--red-bg:#3A1B1B;--red:#FF9E95;--red-row:#221416;--red-row-2:#28171A;--info-bg:#1B1A33;--overlay:rgba(0,0,0,.6)}
+.app *{box-sizing:border-box}
+.app.dark input,.app.dark select{color-scheme:dark}
+a{color:var(--link)}
+.rail-a{text-decoration:none}
+.rail-a:hover{background:var(--accent-soft);color:var(--link)!important}
+.rail-a[aria-current]:hover{background:var(--accent);color:var(--on-accent)!important}
+.app.dark .wm{filter:brightness(0) invert(1)}
+.zebra tr:nth-child(even) td{background:var(--card-2)}
+.zebra tr.late td{background:var(--red-row)}
+.zebra tr.late:nth-child(even) td{background:var(--red-row-2)}
+.ctl input,.ctl select{border:0;outline:0}
+.ctl input:focus,.ctl select:focus{box-shadow:0 0 0 2px var(--accent)}
+.btn:hover{filter:brightness(.96)}
+.del:hover{background:var(--red)!important;color:#FFFFFF!important}
+.rail-a[aria-current]:hover{background:var(--accent-soft)!important;color:var(--link)!important}
+.side.collapsed{flex-basis:72px!important;padding:16px 10px!important}
+.side.collapsed .lbl{display:none!important}
+.side.collapsed .nav-a{justify-content:center;padding:0!important}
+.side.collapsed .brand-row{flex-direction:column}
+.side.collapsed .brand-row a{flex-grow:0;padding:0}
+.side.collapsed .user-row{flex-direction:column;gap:4px!important;padding:8px 0!important}
+.drange:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+.drange input{outline:0}
+.drange input:focus{background:var(--accent-soft)!important;color:var(--link)!important}
+.pa-plot{gap:8px}
+/* responsive: tablet = icon rail, phone = top bar */
+@media (max-width:1180px){
+main [style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+main [style*="1.6fr"],main [style*="2.2fr"]{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:1024px) and (min-width:761px){
+.side.collapsed{flex-basis:72px!important;padding:16px 10px!important}
+}
+@media (max-width:760px){
+.side .lbl,.side .brand-row>button{display:none}
+
+.app{flex-direction:column!important}
+.side{flex:0 0 auto!important;flex-direction:row!important;align-items:center;gap:4px!important;padding:8px 10px!important;border-right:0!important;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.side nav{position:fixed!important;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;flex-direction:row!important;gap:4px!important;padding:6px!important;border:1px solid var(--border)!important;border-radius:999px;background:var(--card);box-shadow:0 10px 28px rgba(20,20,40,.16),0 2px 6px rgba(20,20,40,.06)}
+.app.dark .side nav{box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.side nav .nav-a{width:52px;height:44px;min-height:44px!important;flex-shrink:0;border-radius:999px!important}
+.side>nav+div{margin-left:auto!important}
+.side>div{padding-top:0!important;border-top:0!important;margin-top:0!important}
+.side .user-row{flex-direction:row;background:transparent!important;padding:0!important;min-height:0!important;gap:0!important}
+.side .user-row>span:first-child{display:none!important}
+main{padding:16px 16px 96px!important}
+main h1{font-size:24px!important}
+header form{width:100%}
+.drange{flex:1 1 100%}
+.drange input{flex:0 1 90px;min-width:0}
+main [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+main [style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.hamb{display:flex!important}
+.side{position:fixed!important;top:72px;right:16px;width:248px;z-index:40;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;border:1px solid var(--border)!important;border-radius:14px;background:var(--card)!important;box-shadow:0 14px 36px rgba(20,20,40,.18)}
+.side:not(.menu-open){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:0;height:0}
+.side:not(.menu-open)>:not(nav){display:none!important}
+.side.menu-open>:not(nav) .lbl{display:flex!important}
+.side nav .lbl{display:none!important}
+.side.menu-open .brand-row{flex-direction:row!important}
+.side.menu-open .brand-row a{flex-grow:1!important;padding:4px!important}
+.side.menu-open>nav+div{margin-left:0!important}
+.side.menu-open>nav+div,.side.menu-open>nav+div+div{padding-top:10px!important;border-top:1px solid var(--border)!important}
+.side.menu-open>div .nav-a{justify-content:flex-start!important;padding:0 12px!important;width:100%!important}
+.side.menu-open .user-row{flex-direction:row!important;gap:10px!important;padding:0 4px 0 10px!important;min-height:48px!important;background:var(--card-2)!important}
+.side.menu-open .user-row>span:first-child{display:flex!important}
+}
+@media (max-width:1180px){main [style*="repeat(5"],main [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:1180px){.sa-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sa-top>:first-child{grid-row:auto!important;grid-column:1/-1}}
+@media (max-width:760px){main .sa-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}main .sa-top>:first-child{grid-column:1/-1}main .loc-grid{grid-template-columns:minmax(0,1fr)!important}main .loc-grid>:nth-child(n+5){display:none!important}}
+@media (max-width:760px){main [style*="repeat(5"],main [style*="repeat(6"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.drw{width:100%!important;border-left:0!important}.drw-grid{grid-template-columns:minmax(0,1fr)!important}.va-txt{display:none}}
+.qlink{transition:background .15s,color .15s}
+.qlink svg{transition:transform .15s}
+.qicon:hover svg{transform:translate(1px,-1px)}
+.qlink.ql-on:hover{background:rgba(255,255,255,.2)!important;color:#FFFFFF!important}
+.qlink:hover{background:var(--accent-soft);color:var(--link)!important}
+.qlink:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lr-leg{display:grid;grid-template-columns:10px minmax(0,1fr) auto 34px}
+.lr-stk{display:grid;grid-template-columns:124px minmax(0,1fr) 40px}
+.lr-bar{display:grid;grid-template-columns:124px minmax(0,1fr) 76px}
+.lr-sbl{display:grid;grid-template-columns:76px minmax(0,1fr) 34px}
+.lr-v1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lr-v3{display:grid;grid-template-columns:72px minmax(0,1fr) 64px}
+.ql-more:hover{color:#FFFFFF!important;text-decoration:underline!important}
+.band{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.6fr) minmax(220px,.85fr);align-items:center;gap:28px}
+@media (max-width:1180px){.band{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.band>:nth-child(2){grid-column:1/-1;order:3}}
+@media (max-width:760px){.band{grid-template-columns:minmax(0,1fr)!important;gap:18px}}
+.kctx{}
+body.is-empty .kctx,body.is-empty .loc-go{visibility:hidden}
+body.is-loading .cnt,body.is-empty .cnt,body.is-loading .cnt-red,body.is-empty .cnt-red{visibility:hidden}
+body.is-empty .loc-wrap .loc-grid{display:none!important}
+body.is-empty .loc-wrap{min-height:200px}
+body.is-loading .loc-wrap::after{top:52px!important;bottom:0!important;left:0!important;right:0!important}
+.st-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.st-tiles>div{padding:12px 6px!important}}
+.icon-btn:hover{background:var(--hover)!important}
+.icon-btn.danger:hover{background:var(--red)!important;color:#FFFFFF!important}
+.add-card:hover{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.stepper{display:flex;flex-direction:column;align-self:stretch;border-left:1px solid var(--border)}
+.stepper button{flex:1;width:24px;padding:0;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.stepper button+button{border-top:1px solid var(--border)}
+.stepper button:hover:not(:disabled){background:var(--card-2);color:var(--text)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.rules-ctl>span:has(input:focus){border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+.rules-ctl input:focus{outline:0;background:transparent!important;box-shadow:none!important;color:var(--text)!important}
+form[role=dialog] .ctl input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+.apply-all{margin-left:auto;display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer}
+.apply-all input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+@media (max-width:760px){main .pt-grid{grid-template-columns:minmax(0,1fr)!important}main .pt-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}.rules-ctl{width:100%;justify-content:space-between}.rules-save{width:100%;margin-left:0!important}.apply-all{margin-left:0;width:100%}}
+.pick-row{cursor:pointer}
+.pick-row:hover td{background:var(--accent-soft)!important}
+.loc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.loc-card{transition:border-color .15s,box-shadow .15s}
+.loc-card:hover{border-color:var(--accent)!important;box-shadow:0 6px 18px rgba(22,12,230,.08)}
+.loc-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.loc-card:hover .loc-go svg{transform:translateX(2px)}
+.loc-go svg{transition:transform .15s}
+.ov-row{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:8px;background:var(--red-row);color:var(--text);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.ov-row:hover{background:var(--red-row-2)}
+.ov-row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.vbtn{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.vbtn:hover{border-color:var(--accent);color:var(--link);background:var(--accent-soft)}
+.vbtn:focus-visible,.va:focus-visible,.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.va{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--link);text-decoration:none;white-space:nowrap}
+.va:hover{text-decoration:underline}
+.back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:700;text-decoration:none;align-self:flex-start}
+.back:hover{border-color:var(--accent);color:var(--link)}
+.srch{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:8px;background:var(--card-2);color:var(--muted)}
+.srch input{width:200px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:13px}
+.srch:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.cnt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--card-2);color:var(--muted)}
+.drw-ov{position:fixed;inset:0;z-index:60;background:var(--overlay);display:flex;justify-content:flex-end;animation:drwFade .18s ease-out}
+.drw{width:460px;height:100%;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(20,20,60,.18);animation:drwIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes drwIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes drwFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.drw,.drw-ov{animation:none}}
+.drw-x{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.drw-x:hover{color:var(--text);background:var(--card-2)}
+.kvl{font-size:11.5px;font-weight:600;color:var(--muted)}
+.kvv{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.inv-doc{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:16px}
+.inv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+@media (max-width:760px){.inv-grid{grid-template-columns:minmax(0,1fr)}.bill-stats{grid-template-columns:minmax(0,1fr)!important}}
+.btn-dis{opacity:.55;cursor:not-allowed!important}
+@media (max-width:1024px){.perf-grid{grid-template-columns:minmax(0,1fr)!important}}
+.mono{font-variant-numeric:tabular-nums}
+.dfield{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.dfield input,.dfield select{height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:13px;outline:0}
+.dfield input:disabled{opacity:.65}
+.dfield input:focus,.dfield select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sbar{position:relative;width:72px;height:6px;border-radius:999px;background:var(--border);overflow:hidden;flex-shrink:0}
+.sbar>span{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.zebra td{vertical-align:middle}
+.nm-s{display:none}
+@media (max-width:1024px){.nm-f{display:none}.nm-s{display:inline}table.rt{min-width:0!important}table.rt .c-lo{display:none!important}table.rt td,table.rt th{white-space:normal!important}table.rt td.c-act{white-space:nowrap!important}.tfit{-webkit-mask-image:none!important;mask-image:none!important;overflow-x:visible!important}}
+@media (max-width:760px){table.rt.stk thead{display:none}table.rt.stk,table.rt.stk tbody,table.rt.stk tfoot{display:block;width:100%}table.rt.stk tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:var(--card)}table.rt.stk tr.late{background:var(--red-row);border-color:color-mix(in srgb,var(--red) 25%,transparent)}table.rt.stk td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0!important;background:none!important;text-align:left!important;border-radius:0!important;min-width:0!important;max-width:none!important}table.rt.stk td::before{content:attr(data-label);font-size:11px;font-weight:600;color:var(--muted)}table.rt.stk td.c-pri{grid-column:1/-1;font-size:13.5px}table.rt.stk td.c-pri::before,table.rt.stk td.c-act::before{display:none}table.rt.stk td.c-act{grid-column:1/-1;flex-direction:row;align-items:stretch;gap:8px}table.rt.stk td.c-act>*{flex:1 1 0;justify-content:center}}
+@media (max-width:1024px){.pu-grid{grid-template-columns:minmax(0,1fr)!important}}
+.inv-actions .btn{flex:1 1 auto;justify-content:center;text-align:center;margin-left:0!important;white-space:nowrap}
+@media (max-width:760px){header>form{width:100%;min-width:0;max-width:100%;box-sizing:border-box}header>form>label,header>form>.drange{flex:1 1 100%;box-sizing:border-box}header>form>label.ctl{justify-content:space-between}header>form>label select{flex:1 1 auto;min-width:0!important}header>form>.drange{min-width:0;overflow:hidden}header>form>.drange input{flex:1 1 0;min-width:0!important;width:0!important}header>form>a,header>form>button{flex:1 1 0;justify-content:center;text-align:center}}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="position: relative; min-height: 100vh; display: flex; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; line-height: 1.45;">
+
+<aside class="side {{sideClass}}" style="flex: 0 0 236px; display: flex; flex-direction: column; gap: 16px; padding: 16px 12px; background: var(--side); border-right: 1px solid var(--border); transition: flex-basis .2s;">
+<div class="brand-row" style="display: flex; align-items: center; gap: 8px;">
+<a href="SA-Home.dc.html" style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px; text-decoration: none; color: var(--text);">
+<span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;"><img src="/_blob/63b2be19b1dd096c424ffa3367a3e330" alt="CariParcel" style="width: 22px; height: 22px; display: block;"></span>
+<span class="lbl" style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+<img class="wm" src="/_blob/af8fb61f30ca7585583148ac52e4bbec" alt="" style="height: 13px; width: auto; display: block; align-self: flex-start;">
+<span style="font-size: 11px; color: var(--muted); white-space: nowrap;">Super Admin</span>
+</span>
+</a>
+<button type="button" class="rail-a" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-expanded="{{sideExpanded}}" title="{{sideLabel}}" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="{{sideChev}}"></path></svg></button>
+</div>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--border);">
+<a href="SA-Home.dc.html" class="rail-a nav-a" title="Home" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M3 11l9-7 9 7"></path><path d="M5 9.5V20h5v-5h4v5h5V9.5"></path></svg><span class="lbl">Home</span></a>
+<a href="SA-Locations.dc.html" class="rail-a nav-a" title="Locations" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span class="lbl">Locations</span></a>
+<a href="SA-Parcels.dc.html" class="rail-a nav-a" title="Parcels" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg><span class="lbl">Parcels</span></a>
+<a href="SA-Report.dc.html" class="rail-a nav-a" title="Daily Report" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg><span class="lbl">Daily Report</span></a>
+<a href="SA-Billing.dc.html" class="rail-a nav-a" title="Billing" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg><span class="lbl">Billing</span></a>
+<a href="SA-Users.dc.html" class="rail-a nav-a" title="Users" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 20a5 5 0 0 0-2.5-4.3"></path></svg><span class="lbl">Users</span></a>
+</nav>
+
+<div style="padding-top: 12px; border-top: 1px solid var(--border);">
+<button type="button" role="switch" aria-checked="{{darkChecked}}" onClick="{{toggleTheme}}" class="rail-a nav-a" title="Dark mode" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-align: left;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+<span class="lbl" style="flex-grow: 1;">Dark mode</span>
+<span class="lbl" aria-hidden="true" style="{{switchTrack}}"><span style="{{switchKnob}}"></span></span>
+</button>
+
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);">
+<div class="user-row" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px 0 10px; border-radius: 10px; background: var(--card-2);">
+<span title="Super Admin" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center;">SA</span>
+<span class="lbl" style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25;"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Super Admin</span><span style="font-size: 11px; color: var(--muted); font-weight: 600;">All locations</span></span>
+<button type="button" onClick="{{openAcct}}" aria-label="Change password" title="Change password" class="rail-a acct-btn" style="width: 40px; height: 40px; flex-shrink: 0; border: 0; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"></path></svg></button>
+<a href="Login.dc.html" aria-label="Logout" title="Logout" class="rail-a" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--muted);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 17l-5-5 5-5"></path><path d="M5 12h11"></path></svg></a>
+</div>
+</div>
+</aside>
+<main style="flex: 1 1 auto; min-width: 0; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 6px;">
+<div style="margin-right: auto; display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<a href="SA-Locations.dc.html" class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Back to Locations</a>
+<span style="font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 8px;">Super Admin / Locations / {{loc.name}}</span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;">{{loc.name}}</h1><span style="display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; background: var(--green-bg); color: var(--green);">Active</span><button type="button" class="vbtn" onClick="{{editLocation}}" style="cursor: pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>Edit details</button></span>
+</div>
+<button type="button" class="hamb rail-a" onClick="{{toggleMenu}}" aria-label="{{menuLabel}}" aria-expanded="{{menuExpanded}}" title="{{menuLabel}}" style="display: none; align-self: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); align-items: center; justify-content: center; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="{{menuPath}}"></path></svg></button>
+<form aria-label="Filter location dashboard" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);">
+<label class="drange" style="display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); font-size: 13px; cursor: text;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; color: var(--muted);"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><input type="text" aria-label="Start Date" value="Sep 28, 2026" style="width: 90px; height: 24px; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 600;"><span aria-hidden="true">-</span><input type="text" aria-label="End Date" value="Oct 28, 2026" style="width: 90px; height: 24px; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 600;"></label>
+<a href="#reset" class="btn" style="height: 34px; padding: 0 14px; border-radius: 8px; display: flex; align-items: center; font-weight: 700; text-decoration: none; color: var(--text);">Reset</a>
+<button type="button" class="btn" style="height: 34px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Filter</button>
+</form>
+</header>
+<section aria-label="Summary" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div class="pcard" style="padding: 14px 16px; border-radius: 10px; {{k.cardStyle}} display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+<div style="display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; font-weight: 600;">
+<span aria-hidden="true" style="{{k.iconBox}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{k.icon}}"></path></svg></span>
+<span class="klabel">{{k.label}}</span>
+</div>
+<div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;">
+<span data-zero="{{k.zero}}" style="white-space: nowrap; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; font-variant-numeric: tabular-nums; {{k.valStyle}}"><sc-if value="{{k.rm}}" hint-placeholder-val="{{false}}"><span style="font-size: 0.6em; font-weight: 700; color: var(--muted); margin-right: 3px; letter-spacing: 0;">RM</span></sc-if><span class="kv">{{k.value}}</span></span>
+<span class="kctx" style="font-size: 12px; font-weight: 600; color: {{k.subColor}}; min-width: 0;">{{k.sub}}</span>
+</div>
+</div>
+</sc-for>
+</section>
+<div class="pu-grid" style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px;">
+<section aria-labelledby="par-title" class="pcard" data-empty="No parcels in this date range" style="border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="par-title" style="margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg><span style="color: var(--text);">Latest Parcels</span><span class="cnt">{{parCount}}</span></h2>
+<a href="SA-Parcels.dc.html" class="va" aria-label="View all parcels at this location"><span>View all</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<div class="tfit" style="overflow-x: auto; padding: 6px 8px 8px;">
+<table class="zebra rt stk" style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12.5px;">
+<thead>
+<tr style="text-align: left; color: var(--muted); font-size: 11.5px;">
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Tracking Number</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Shelf</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: right;">Amount</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Date Added</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Status</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: center;">Action</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{parPreview}}" as="p" hint-placeholder-count="5">
+<tr class="{{p.rowClass}}">
+<td data-label="Tracking Number" class="c-pri" style="padding: 8px 8px; border-radius: 6px 0 0 6px; color: var(--link); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;">{{p.tracking}}</td>
+<td data-label="Shelf" style="padding: 8px 8px; white-space: nowrap; font-variant-numeric: tabular-nums;">{{p.slot}}</td>
+<td data-label="Amount" style="padding: 8px 8px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">{{p.amount}}</td>
+<td data-label="Date Added" style="padding: 8px 8px; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums;">{{p.added}}</td>
+<td data-label="Status" style="padding: 8px 8px; white-space: nowrap;"><span style="{{p.badgeStyle}}">{{p.status}}</span></td>
+<td data-label="Action" class="c-act" style="padding: 5px 8px; border-radius: 0 6px 6px 0; text-align: center;"><button type="button" class="vbtn" onClick="{{p.open}}" aria-label="{{p.viewLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>View</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-labelledby="usr-title" class="pcard" data-empty="No users at this location" style="border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="usr-title" style="margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 20a5 5 0 0 0-2.5-4.3"></path></svg><span style="color: var(--text);">Users</span><span class="cnt">{{usrCount}}</span></h2>
+<a href="SA-Users.dc.html" class="va" aria-label="View all users at this location"><span>View all</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<div style="overflow-x: auto; padding: 6px 8px 8px;">
+<table class="zebra rt" style="width: 100%; min-width: 380px; border-collapse: collapse; font-size: 12.5px;">
+<thead>
+<tr style="text-align: left; color: var(--muted); font-size: 11.5px;">
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Full Name</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600;">Level</th>
+<th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: center;">Action</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{usrPreview}}" as="u" hint-placeholder-count="5">
+<tr>
+<td data-label="Full Name" class="c-pri" style="padding: 8px 8px; border-radius: 6px 0 0 6px;"><span style="display: flex; flex-direction: column; gap: 1px;"><span style="font-weight: 700; white-space: nowrap;">{{u.fullName}}</span><span style="font-size: 11.5px; color: var(--muted);">{{u.username}}</span></span></td>
+<td data-label="Level" style="padding: 8px 8px;"><span style="{{u.levelStyle}}">{{u.level}}</span></td>
+<td data-label="Action" class="c-act" style="padding: 5px 8px; border-radius: 0 6px 6px 0; text-align: center;"><button type="button" class="vbtn" onClick="{{u.open}}" aria-label="{{u.viewLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>View</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<section aria-labelledby="perf-title" class="pcard" data-empty="No parcels received yet" style="position: relative; border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="perf-title" style="margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"></path><path d="M12 18l4-6"></path><circle cx="12" cy="18" r="1.2"></circle></svg><span style="color: var(--text);">Performance</span><span>· parcels received</span></h2>
+</div>
+<div class="perf-grid" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; padding: 14px 16px 16px;">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;">
+<sc-for list="{{pf.tiles}}" as="m" hint-placeholder-count="4">
+<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">{{m.label}}</span><span style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;"><span style="font-size: 20px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums;">{{m.value}}</span><span style="{{m.chipStyle}}">{{m.chip}}</span></span><span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">{{m.hint}}</span></div>
+</sc-for>
+</div>
+<div style="padding: 12px 14px 10px; border-radius: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted);"><span>Parcels received per month · May–Oct</span><span>Oct = so far</span></span>
+<div role="img" aria-label="{{pf.aria}}" style="position: relative; height: 120px; display: flex; align-items: stretch; gap: 10px; border-bottom: 1px solid var(--border);">
+<sc-for list="{{pf.bars}}" as="b" hint-placeholder-count="6">
+<span style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;"><span style="font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; font-variant-numeric: tabular-nums;">{{b.val}}</span><span style="{{b.bar}}"></span></span>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 10px;"><sc-for list="{{pf.bars}}" as="b" hint-placeholder-count="6"><span style="flex: 1 1 0; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600;">{{b.m}}</span></sc-for></div>
+</div>
+</div>
+</section>
+<section aria-labelledby="bill-title" class="pcard" data-empty="No invoices yet" style="border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="bill-title" style="margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg><span style="color: var(--text);">Billing</span><span style="font-weight: 600;">· RM0.20 per parcel received · RM5.00 minimum</span></h2>
+<a href="SA-Billing.dc.html" class="vbtn">All invoices<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<div class="bill-stats" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 6px;">
+<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0; box-shadow: inset 3px 0 0 #FFB020;"><span class="kvl">Outstanding</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;"><span style="font-size: .6em; color: var(--muted); margin-right: 3px;">RM</span>{{bl.outstanding}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{bl.outSub}}</span></div>
+<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">October so far</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;"><span style="font-size: .6em; color: var(--muted); margin-right: 3px;">RM</span>{{bl.running}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{bl.runSub}}</span></div>
+<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">Next invoice</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;">Nov 1, 2026</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">for October · due Nov 30</span></div>
+</div>
+<div class="tfit" style="overflow-x: auto; padding: 6px 8px 8px;">
+<table class="zebra rt stk" style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12.5px;">
+<thead><tr style="text-align: left; color: var(--muted); font-size: 11.5px;"><th scope="col" style="padding: 8px 8px; font-weight: 600;">Invoice No.</th><th scope="col" style="padding: 8px 8px; font-weight: 600;">Billing Period</th><th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: right;">Parcels</th><th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: right;">Amount (RM)</th><th scope="col" style="padding: 8px 8px; font-weight: 600;">Due</th><th scope="col" style="padding: 8px 8px; font-weight: 600;">Status</th><th scope="col" style="padding: 8px 8px; font-weight: 600; text-align: center;">Action</th></tr></thead>
+<tbody>
+<sc-for list="{{invRows}}" as="i" hint-placeholder-count="3">
+<tr class="{{i.rowClass}}"><td data-label="Invoice No." style="padding: 8px 8px; border-radius: 6px 0 0 6px; font-weight: 700; white-space: nowrap;" class="c-pri mono">{{i.id}}</td><td data-label="Billing Period" style="padding: 8px 8px; white-space: nowrap;">{{i.period}}</td><td data-label="Parcels" style="padding: 8px 8px; text-align: right;" class="mono">{{i.parcels}}</td><td data-label="Amount (RM)" style="padding: 8px 8px; text-align: right; font-weight: 700;" class="mono">{{i.amount}}</td><td data-label="Due" style="padding: 8px 8px; white-space: nowrap; color: var(--muted);">{{i.due}}</td><td data-label="Status" style="padding: 8px 8px;"><span style="{{i.pill}}">{{i.status}}</span></td><td data-label="Action" class="c-act" style="padding: 5px 8px; border-radius: 0 6px 6px 0; text-align: center;"><button type="button" class="vbtn" onClick="{{i.open}}" aria-label="{{i.viewLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>View</button></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<div id="storage" style="display: flex; flex-direction: column; gap: 2px; margin-top: 6px;"><h2 style="margin: 0; font-size: 15px; font-weight: 800;">Storage &amp; Pricing</h2><span style="font-size: 12px; color: var(--muted); font-weight: 600;">Changes apply to {{loc.name}} only, unless you tick “Apply to all locations”.</span></div>
+<section aria-labelledby="st-title" class="pcard" style="border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="st-title" style="margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"></rect><rect x="4" y="14" width="16" height="6" rx="1.5"></rect><path d="M8 7h.01M8 17h.01"></path></svg><span style="color: var(--text);">Storage Capacity</span></h2>
+<span style="font-size: 12.5px; color: var(--muted); font-weight: 600;"><strong style="color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums;">{{loc.cap}}</strong> Total</span></div>
+<div class="st-tiles" style="flex-grow: 1; gap: 10px; padding: 14px 16px 16px;">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="3">
+<div style="padding: 14px 10px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;">
+<span aria-hidden="true" style="{{t.ring}}"><span style="width: 50px; height: 50px; border-radius: 999px; background: var(--card-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;">{{t.pct}}</span></span>
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .02em;">{{t.name}}</span>
+<span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;">{{t.usedOf}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<form aria-labelledby="rules-title" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);">
+<h2 id="rules-title" style="margin: 0 8px 0 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 600;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Storage Rules</h2>
+<label class="ctl rules-ctl" title="Days a parcel can sit before late charges start." style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700;">Free Storage Days (Grace Period)
+<span style="display: flex; align-items: center; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); overflow: hidden;"><input type="text" inputmode="numeric" role="spinbutton" aria-valuemin="0" aria-valuenow="{{grace.val}}" value="{{grace.val}}" onInput="{{grace.input}}" onKeyDown="{{grace.key}}" onBlur="{{grace.blur}}" aria-describedby="grace-help" style="width: 48px; height: 100%; padding: 0 4px 0 12px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;"><span style="padding: 0 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 600;">days</span><span class="stepper"><button type="button" tabindex="-1" aria-label="Increase free storage days" onClick="{{grace.inc}}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button><button type="button" tabindex="-1" aria-label="Decrease free storage days" onClick="{{grace.dec}}" disabled="{{grace.atMin}}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></span></span>
+<span id="grace-help" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Days a parcel can sit before late charges start.</span>
+</label>
+<label class="ctl rules-ctl" title="Late charge stops increasing after this many late days." style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700;">Max Late Days (Charge Cap)
+<span style="display: flex; align-items: center; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); overflow: hidden;"><input type="text" inputmode="numeric" role="spinbutton" aria-valuemin="0" aria-valuenow="{{cap.val}}" value="{{cap.val}}" onInput="{{cap.input}}" onKeyDown="{{cap.key}}" onBlur="{{cap.blur}}" aria-describedby="cap-help" style="width: 48px; height: 100%; padding: 0 4px 0 12px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;"><span style="padding: 0 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 600;">days</span><span class="stepper"><button type="button" tabindex="-1" aria-label="Increase max late days" onClick="{{cap.inc}}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button><button type="button" tabindex="-1" aria-label="Decrease max late days" onClick="{{cap.dec}}" disabled="{{cap.atMin}}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></span></span>
+<span id="cap-help" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Late charge stops increasing after this many late days.</span>
+</label>
+<label class="apply-all" title="Also set these two values at every location"><input type="checkbox" onChange="{{toggleApplyRules}}" checked="{{applyRules}}"> Apply to all locations</label>
+<button type="button" class="btn rules-save" data-submit onClick="{{saveRules}}" style="margin-left: 0; height: 36px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Save Storage Rules</button>
+</form>
+<section aria-label="Parcel types" class="pt-grid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+<sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+<div class="pcard" style="padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; gap: 14px;">
+<div style="display: flex; align-items: center; gap: 7px; color: var(--muted);">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path><path d="M7.5 5.5l9 5"></path></svg>
+<h3 style="margin: 0; flex-grow: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; font-weight: 800; color: var(--text);">{{t.type}}</h3>
+<button type="button" class="icon-btn" onClick="{{t.edit}}" aria-label="{{t.editLabel}}" title="Edit" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></button>
+<button type="button" class="icon-btn danger" onClick="{{t.del}}" aria-label="{{t.delLabel}}" title="Delete" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--red); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+<div><span style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;">RM {{t.price}}</span><span style="font-size: 12px; color: var(--muted);"> price</span></div>
+<div class="pt-stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px;">
+<div><div style="color: var(--muted);">Prefix</div><div style="font-weight: 800;">{{t.prefix}}</div></div>
+<div><div style="color: var(--muted);">Late Charge</div><div style="font-weight: 800; font-variant-numeric: tabular-nums;">RM {{t.late}}</div></div>
+<div><div style="color: var(--muted);">Max Box</div><div style="font-weight: 800; font-variant-numeric: tabular-nums;">{{t.maxBox}}</div></div>
+<div><div style="color: var(--muted);">Max Items</div><div style="font-weight: 800; font-variant-numeric: tabular-nums;">{{t.maxItems}}</div></div>
+</div>
+</div>
+</sc-for>
+<button type="button" class="add-card" onClick="{{openAdd}}" style="min-height: 156px; border-radius: 10px; border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, transparent); background: transparent; color: var(--link); font: inherit; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add New Category</button>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 4px 2px 0; font-size: 12px; color: var(--muted);">
+<span>2026 © Xvancedev.</span>
+<span>Parcel System by Xvancedev</span>
+</footer>
+</main>
+
+<sc-if value="{{dpOn}}" hint-placeholder-val="{{false}}">
+<div class="drw-ov" onClick="{{closeDrawer}}">
+<aside class="drw" role="dialog" aria-modal="true" aria-labelledby="dp-title" onClick="{{stop}}">
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border);">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+<span class="kvl">Parcel details</span>
+<h2 id="dp-title" style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--link); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;">{{dp.tracking}}</h2>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="{{dp.badgeStyle}}">{{dp.status}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{dp.loc}} · ID {{dp.id}}</span></span>
+</div>
+<button type="button" class="drw-x" onClick="{{closeDrawer}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="flex-grow: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px;">
+<sc-if value="{{dp.overdue}}" hint-placeholder-val="{{false}}"><div role="note" style="display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--red-bg); color: var(--red); font-size: 12.5px; font-weight: 600;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><path d="M12 3l9.5 16.5h-19L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg><span>{{dp.overdueMsg}}</span></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 0;">
+<span class="kvl" style="margin-bottom: 10px;">Timeline</span>
+<div style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 999px; background: var(--accent); margin-top: 3px;"></span><span style="flex-grow: 1; width: 2px; min-height: 26px; background: var(--border);"></span></span><span style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px;"><span style="font-weight: 700;">Added</span><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;">{{dp.added}} · by {{dp.addedBy}}</span></span></div>
+<div style="display: flex; gap: 12px;"><span style="display: flex; flex-direction: column; align-items: center;"><span style="{{dp.dot2}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 700;">{{dp.step2}}</span><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;">{{dp.step2Sub}}</span></span></div>
+</div>
+<div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding: 14px; border-radius: 10px; background: var(--card-2);">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Parcel ID</span><span class="kvv">{{dp.id}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Location</span><span class="kvv">{{dp.loc}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Shelf</span><span class="kvv">{{dp.slot}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Matric No.</span><span class="kvv">{{dp.matric}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Amount (RM)</span><span class="kvv">{{dp.amountOnly}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Total Paid (RM)</span><span class="kvv">{{dp.paid}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Added By</span><span class="kvv">{{dp.addedBy}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Processed By</span><span class="kvv">{{dp.processedBy}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Date Added</span><span class="kvv">{{dp.added}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Date Processed</span><span class="kvv">{{dp.processed}}</span></div>
+</div>
+</div>
+<div style="display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{askDelParcel}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--red); font: inherit; font-weight: 700; cursor: pointer;">Delete parcel</button>
+<button type="button" class="btn" onClick="{{closeDrawer}}" style="margin-left: auto; height: 38px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Close</button>
+</div>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{duOn}}" hint-placeholder-val="{{false}}">
+<div class="drw-ov" onClick="{{closeDrawer}}">
+<aside class="drw" role="dialog" aria-modal="true" aria-labelledby="du-title" onClick="{{stop}}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border);">
+<span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center;">{{du.initials}}</span>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+<span class="kvl">{{du.kicker}}</span>
+<h2 id="du-title" style="margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em;">{{du.title}}</h2>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;"><span style="{{du.levelStyle}}">{{du.level}}</span><span style="{{du.statusStyle}}">{{du.status}}</span></span>
+</div>
+<button type="button" class="drw-x" onClick="{{closeDrawer}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<sc-if value="{{du.viewMode}}" hint-placeholder-val="{{true}}">
+<div style="flex-grow: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding: 14px; border-radius: 10px; background: var(--card-2);">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Full Name</span><span class="kvv">{{du.fullName}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Short Name</span><span class="kvv">{{du.short}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Username</span><span class="kvv">{{du.username}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Level</span><span class="kvv">{{du.level}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Location</span><span class="kvv">{{du.loc}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Status</span><span class="kvv">{{du.status}}</span></div>
+</div>
+<div style="padding: 14px; border-radius: 10px; background: var(--card-2);"><div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span class="kvl">Email</span><span class="kvv">{{du.email}}</span></div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{askDelUser}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--red); font: inherit; font-weight: 700; cursor: pointer;">Delete</button>
+<button type="button" class="btn" onClick="{{editUser}}" style="margin-left: auto; height: 38px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Edit user</button>
+</div>
+</sc-if>
+<sc-if value="{{du.editMode}}" hint-placeholder-val="{{false}}">
+<form role="dialog" aria-label="Edit user" onSubmit="{{stopSubmit}}" style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column;">
+<div style="flex-grow: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<label class="dfield"><span>Full Name<span class="rq" aria-hidden="true">*</span></span><input type="text" value="{{du.fullName}}" data-name="full name" data-rules="required"></label>
+<div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+<label class="dfield"><span>Short Name <span style="font-weight: 600;">(optional)</span></span><input type="text" value="{{du.short}}" data-name="short name"></label>
+<label class="dfield"><span>Username<span class="rq" aria-hidden="true">*</span></span><input type="text" value="{{du.username}}" disabled="{{du.userLocked}}" data-name="username" data-rules="required"></label>
+</div>
+<label class="dfield"><span>Email<span class="rq" aria-hidden="true">*</span></span><input type="email" value="{{du.email}}" data-name="email" data-rules="required|email"></label>
+<div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+<label class="dfield">Level<select data-val="{{du.level}}"><option value="Staff">Staff</option><option value="Manager">Manager</option><option value="Admin">Admin</option></select></label>
+<label class="dfield">Location<select data-val="{{du.locName}}"><option value="Kolej Matrikulasi Selangor">Kolej Matrikulasi Selangor</option><option value="Kolej Matrikulasi Perak">Kolej Matrikulasi Perak</option><option value="Kolej Matrikulasi Johor">Kolej Matrikulasi Johor</option><option value="Kolej Matrikulasi Pulau Pinang">Kolej Matrikulasi Pulau Pinang</option><option value="Kolej Matrikulasi Melaka">Kolej Matrikulasi Melaka</option><option value="Kolej Matrikulasi Negeri Sembilan">Kolej Matrikulasi Negeri Sembilan</option><option value="Kolej Matrikulasi Kedah">Kolej Matrikulasi Kedah</option><option value="Kolej Matrikulasi Pahang">Kolej Matrikulasi Pahang</option></select></label>
+<label class="dfield">Status<select data-val="{{du.status}}"><option value="Active">Active</option><option value="Inactive">Inactive (can't sign in)</option></select></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: var(--card-2);">
+<span style="display: flex; align-items: center; gap: 10px;"><span style="display: flex; flex-direction: column; gap: 2px; margin-right: auto;"><span style="font-weight: 700;">Password</span><span style="font-size: 12px; color: var(--muted);">{{du.pwHint}}</span></span><button type="button" class="btn" hidden="{{du.isNew}}" onClick="{{togglePw}}" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;">{{pwLabel}}</button></span>
+<sc-if value="{{pwOpen}}" hint-placeholder-val="{{false}}"><label class="dfield"><span>New Password<span class="rq" aria-hidden="true">*</span></span><input type="password" data-name="password" data-rules="required|min:8" placeholder="Minimum 8 characters"></label></sc-if>
+</div>
+</div>
+<div style="display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{cancelEdit}}" style="margin-left: auto; height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" class="btn" data-submit onClick="{{saveUser}}" style="height: 38px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">{{du.saveLabel}}</button>
+</div>
+</form>
+</sc-if>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{confirmOn}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 70; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 180px;">
+<div role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-desc" style="width: 420px; max-width: calc(100% - 32px); padding: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 999px; background: var(--red-bg); color: var(--red); display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.01"></path><circle cx="12" cy="12" r="9"></circle></svg></span>
+<h2 id="cf-title" style="margin: 0; font-size: 18px; font-weight: 800;">Are you sure?</h2>
+<p id="cf-desc" style="margin: 0; color: var(--muted);">You are about to delete {{cfWhat}} '<strong style="color: var(--text);">{{cfName}}</strong>'. This cannot be undone.</p>
+<div style="display: flex; gap: 8px; margin-top: 8px;">
+<button type="button" onClick="{{cancelConfirm}}" class="btn" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" onClick="{{doConfirm}}" class="btn" data-toast="{{cfToast}}" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: #C62D23; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer;">Yes, delete it!</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showForm}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 20; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 90px;">
+<form role="dialog" aria-modal="true" aria-labelledby="cat-title" style="width: 520px; max-width: calc(100% - 32px); border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border);"><h2 id="cat-title" style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 800;">{{formTitle}}</h2><button type="button" onClick="{{closeAll}}" aria-label="Close" class="icon-btn" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="padding: 18px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Type<span class="rq" aria-hidden="true">*</span></span><input data-rules="required" data-name="type" type="text" value="{{f.type}}" placeholder="SMALL" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Prefix<span class="rq" aria-hidden="true">*</span></span><input data-rules="required" data-name="prefix" type="text" value="{{f.prefix}}" placeholder="V" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Max Box<span class="rq" aria-hidden="true">*</span></span><input data-rules="required|number" data-name="max box" type="number" value="{{f.maxBox}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Max Items<span class="rq" aria-hidden="true">*</span></span><input data-rules="required|number" data-name="max items" type="number" value="{{f.maxItems}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Price (RM)<span class="rq" aria-hidden="true">*</span></span><input data-rules="required|number" data-name="price" type="number" step="0.01" value="{{f.price}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="ctl" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Late Charge (RM)<span class="rq" aria-hidden="true">*</span></span><input data-rules="required|number" data-name="late charge" type="number" step="0.01" value="{{f.late}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label class="apply-all" style="grid-column: 1 / -1; padding: 10px 12px; border-radius: 8px; background: var(--card-2);"><input type="checkbox" onChange="{{toggleApplyCat}}" checked="{{applyCat}}"> <span>Apply <strong>Price</strong> and <strong>Late Charge</strong> to this parcel type at all locations <span style="display: block; font-weight: 500; color: var(--muted); margin-top: 2px;">Prefix, Max Box and Max Items stay per location (they depend on each site’s shelves).</span></span></label>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" onClick="{{closeAll}}" class="btn" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Close</button>
+<button type="button" onClick="{{saveCat}}" class="btn" data-submit style="height: 38px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Save changes</button>
+</div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{showDel}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 20; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 160px;">
+<div role="alertdialog" aria-modal="true" aria-labelledby="cdel-title" aria-describedby="cdel-desc" style="width: 440px; max-width: calc(100% - 32px); padding: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 999px; background: var(--red-bg); color: var(--red); display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.01"></path></svg></span>
+<h2 id="cdel-title" style="margin: 0; font-size: 18px; font-weight: 800;">Are you sure?</h2>
+<p id="cdel-desc" style="margin: 0; color: var(--muted);">You are about to delete category '<strong style="color: var(--text);">{{delType}}</strong>'. This might affect existing parcels assigned to this type!</p>
+<div style="display: flex; gap: 8px; margin-top: 8px;">
+<button type="button" onClick="{{closeAll}}" class="btn" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" onClick="{{closeAll}}" class="btn" data-toast="success|Category deleted|The parcel type has been removed." style="height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: #C62D23; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer;">Yes, delete it!</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{bulkOn}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 75; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 170px;">
+<div role="alertdialog" aria-modal="true" aria-labelledby="bulk-title" aria-describedby="bulk-desc" style="width: 460px; max-width: calc(100% - 32px); padding: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><path d="M12 7v4M12 13.5v.01"></path></svg></span>
+<h2 id="bulk-title" style="margin: 0; font-size: 18px; font-weight: 800;">Apply to all 8 locations?</h2>
+<p id="bulk-desc" style="margin: 0; color: var(--muted);">{{bulkMsg}} Locations with different values will be overwritten.</p>
+<div style="display: flex; gap: 8px; margin-top: 8px;">
+<button type="button" onClick="{{bulkCancel}}" class="btn" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" onClick="{{bulkOk}}" class="btn" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Update all 8 locations</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ivOn}}" hint-placeholder-val="{{false}}">
+<div class="drw-ov" onClick="{{closeInv}}">
+<aside class="drw" role="dialog" aria-modal="true" aria-labelledby="iv-title" onClick="{{stopInv}}">
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border);">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+<span class="kvl">Invoice</span>
+<h2 id="iv-title" style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;">{{iv.id}}</h2>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="{{iv.pill}}">{{iv.status}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{iv.month}}</span></span>
+</div>
+<button type="button" class="drw-x" onClick="{{closeInv}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="flex-grow: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<sc-if value="{{iv.isOverdue}}" hint-placeholder-val="{{false}}"><div role="note" style="display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--red-bg); color: var(--red); font-size: 12.5px; font-weight: 600;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><path d="M12 3l9.5 16.5h-19L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg><span>{{iv.dueLine}}</span></div></sc-if>
+<sc-if value="{{iv.hasStatusNote}}" hint-placeholder-val="{{false}}"><div role="note" style="{{iv.statusNoteStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg><span>{{iv.statusNote}}</span></div></sc-if>
+<div class="inv-doc">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; font-weight: 800; color: var(--link);">CariParcel</span><span style="font-size: 12px; color: var(--muted);">Parcel Management System · Xvancedev</span></div>
+<div style="text-align: right; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 18px; font-weight: 800; letter-spacing: .04em;">INVOICE</span><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;">{{iv.id}}</span></div>
+</div>
+<div class="inv-grid">
+<div style="display: flex; flex-direction: column; gap: 3px;"><span class="kvl">Billed to</span><span class="kvv">{{iv.loc}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px;"><span class="kvl">Billing period</span><span class="kvv">{{iv.period}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px;"><span class="kvl">Issue date</span><span class="kvv">{{iv.issued}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px;"><span class="kvl">Due date</span><span class="kvv">{{iv.due}}</span></div>
+</div>
+<div style="border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted);"><span>Description</span><span style="text-align: right;">Amount (RM)</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline;"><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 700;">Parcel handling fee</span><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;">{{iv.parcels}} parcels received × RM {{iv.rate}}</span></span><span style="font-weight: 700; font-variant-numeric: tabular-nums;">{{iv.amount}}</span></div>
+</div>
+<div style="border-top: 1px solid var(--border); padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; font-size: 12.5px;"><span style="color: var(--muted);">Subtotal</span><span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">RM {{iv.amount}}</span><span style="color: var(--muted);">Tax</span><span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">RM 0.00</span></div>
+<sc-if value="{{iv.hasNote}}" hint-placeholder-val="{{false}}"><div style="padding: 10px 12px; border-radius: 8px; background: var(--card-2); font-size: 12px; color: var(--muted); font-weight: 600;">{{iv.note}}</div></sc-if>
+<div style="border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;"><span style="font-weight: 800;">Total</span><span style="font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;"><span style="font-size: .6em; color: var(--muted); margin-right: 3px;">RM</span>{{iv.amount}}</span></div>
+<sc-if value="{{iv.isPaid}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--green-bg); color: var(--green); font-size: 12.5px; font-weight: 700;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg><span>{{iv.paidLine}}</span></div></sc-if>
+<sc-if value="{{iv.isOpen}}" hint-placeholder-val="{{true}}"><div style="font-size: 12.5px; color: var(--muted); font-weight: 600;">{{iv.dueLine}}</div></sc-if>
+</div>
+</div>
+<div class="inv-actions" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" data-toast="success|Download started|{{iv.id}}.pdf will download shortly." style="height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"></path></svg>PDF</button>
+<sc-if value="{{iv.isPaid}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" data-toast="success|Receipt downloaded|Receipt for {{iv.id}}.pdf will download shortly." style="height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"></path></svg>Receipt</button></sc-if>
+<sc-if value="{{iv.canRemind}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" data-toast="success|Reminder sent|Emailed to the campus admin." style="height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>Send reminder</button></sc-if>
+<sc-if value="{{iv.isOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{openMarkPaid}}" style="margin-left: auto; height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Mark as paid</button></sc-if>
+<sc-if value="{{iv.isPaid}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" onClick="{{closeInv}}" style="margin-left: auto; height: 38px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Close</button></sc-if>
+</div>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{mpOn}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 80; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 120px;">
+<form role="dialog" aria-modal="true" aria-labelledby="mp-title" onSubmit="{{stopSubmitMp}}" style="width: 460px; max-width: calc(100% - 32px); border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border);"><h2 id="mp-title" style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 800;">Record payment · {{iv.id}}</h2><button type="button" class="drw-x" onClick="{{closeMarkPaid}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<p style="margin: 0; font-size: 13px; color: var(--muted);">{{iv.loc}} · RM {{iv.amount}} for {{iv.month}}. Use this for payments made outside ChipPay, such as a bank transfer.</p>
+<div class="dfield"><span id="mp-dl">Payment date<span class="rq" aria-hidden="true">*</span></span><label class="drange" style="display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 13px; cursor: text;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><input id="mp-date" type="text" aria-labelledby="mp-dl" value="Oct 28, 2026" style="flex-grow: 1; min-width: 0; height: 30px; padding: 0 4px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; box-shadow: none;"></label></div>
+<label class="dfield">Payment method<select id="mp-method"><option>Bank transfer</option><option>FPX</option><option>Cheque</option><option>Cash</option><option>Other</option></select></label>
+<label class="dfield"><span>Reference no.<span class="rq" aria-hidden="true">*</span></span><input id="mp-ref" type="text" placeholder="e.g. FT2610281234" data-name="reference no." data-rules="required"></label>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{closeMarkPaid}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" class="btn" data-submit onClick="{{confirmPaid}}" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Record payment</button>
+</div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{acctOn}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 90; background: var(--overlay); display: flex; align-items: flex-start; justify-content: center; padding-top: 110px;">
+<form role="dialog" aria-modal="true" aria-labelledby="acct-title" onSubmit="{{stopAcct}}" style="width: 440px; max-width: calc(100% - 32px); border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.25); display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border);"><h2 id="acct-title" style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 800;">Change password</h2><button type="button" onClick="{{closeAcct}}" aria-label="Close" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<p style="margin: 0; font-size: 13px; color: var(--muted);">Signed in as <strong style="color: var(--text);">{{acctName}}</strong>. You'll stay signed in on this device.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Current password<span class="rq" aria-hidden="true">*</span></span><input id="acct-cur" type="password" autocomplete="current-password" data-name="current password" data-rules="required" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>New password<span class="rq" aria-hidden="true">*</span></span><input id="acct-new" type="password" autocomplete="new-password" data-name="new password" data-rules="required|min:8" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted);"><span>Confirm new password<span class="rq" aria-hidden="true">*</span></span><input id="acct-conf" type="password" autocomplete="new-password" data-name="new password confirmation" data-rules="required|min:8" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px;"></label>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{closeAcct}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" class="btn" data-submit onClick="{{saveAcct}}" style="height: 38px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Update password</button>
+</div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{lfOn}}" hint-placeholder-val="{{false}}">
+<div class="drw-ov" onClick="{{closeLf}}">
+<form class="drw" role="dialog" aria-modal="true" aria-labelledby="lf-title" onClick="{{stopLf}}" onSubmit="{{stopLfSubmit}}" style="margin: 0;">
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border);">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="kvl">Edit location details</span><h2 id="lf-title" style="margin: 0; font-size: 20px; font-weight: 800;">{{lf.name}}</h2></div>
+<button type="button" class="drw-x" onClick="{{closeLf}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="flex-grow: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+<label class="dfield"><span>Campus Name<span class="rq" aria-hidden="true">*</span></span><input type="text" value="{{lf.name}}" placeholder="e.g. Kolej Matrikulasi Kelantan" data-name="campus name" data-rules="required"></label>
+<div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+<label class="dfield"><span>Short Name<span class="rq" aria-hidden="true">*</span></span><input type="text" value="{{lf.short}}" placeholder="e.g. KM Kelantan" data-name="short name" data-rules="required"></label>
+<label class="dfield">Status<select data-val="{{lf.status}}"><option value="Active">Active</option><option value="Suspended">Suspended</option></select></label>
+</div>
+<p style="margin: -4px 0 0; font-size: 12px; color: var(--muted);">The short name is used where space is tight. Suspended campuses can't sign in and aren't billed. The address and billing details are filled in by the system team.</p>
+</div>
+<div style="display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
+<button type="button" class="btn" onClick="{{closeLf}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
+<button type="button" class="btn" data-submit onClick="{{saveLf}}" style="margin-left: auto; height: 38px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-weight: 700; cursor: pointer;">Save changes</button>
+</div>
+</form>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;loading&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;empty&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;successToast&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;errorToast&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;actionsFail&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1500}}">
+class Component extends DCLogic {
+  renderVals() {
+    if (!window.__pmsKit2) { window.__pmsKit2 = 1;
+  (function () {
+    var ICON_EMPTY = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='%239A9DB0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E\")";
+    var st = document.createElement('style');
+    st.textContent =
+      '/*pms-select-chev*/select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-left:12px!important;padding-right:34px!important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238A8EA0%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E\")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 12px!important}' +
+      '@keyframes pmsShim{from{background-position:-600px 0}to{background-position:600px 0}}' +
+      'body.is-loading .pcard,body.is-empty .pcard[data-empty]{position:relative}' +
+      'body.is-loading .pcard>:not(:first-child){visibility:hidden}' +
+      'body.is-loading .pcard::after{content:"";position:absolute;left:16px;right:16px;top:46px;bottom:16px;border-radius:8px;background:linear-gradient(90deg,var(--card-2) 0%,var(--hover,#EFEFF5) 40%,var(--card-2) 80%) 0 0/600px 100% var(--card-2);animation:pmsShim 1.2s linear infinite}' +
+      'body.is-loading .pcard:not(section)::after{top:auto;height:24px;right:auto;width:55%}' +
+      'body.is-loading .pcard [data-zero],body.is-loading .kspark,body.is-loading .ebadge{visibility:hidden}' +
+      'body.is-empty .pcard[data-empty]>:not(:first-child){visibility:hidden}' +
+      'body.is-empty .pcard[data-empty]::after{content:attr(data-empty);position:absolute;left:16px;right:16px;top:46px;bottom:16px;display:flex;align-items:center;justify-content:center;padding-top:44px;border:1px dashed var(--border);border-radius:8px;background:' + ICON_EMPTY + ' no-repeat center calc(50% - 14px)/28px;color:var(--muted);font-size:13px;font-weight:600;text-align:center}' +
+      'body.is-empty [data-zero] .kv{display:none}body.is-empty [data-zero]::after{content:attr(data-zero)}' +
+      'body.is-empty .kspark{opacity:.25}body.is-empty .ebadge{display:none}' +
+      '.pms-demo{position:fixed;right:20px;bottom:20px;z-index:9000;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;background:#141418;color:#8A8C9C;font:700 11px Manrope,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);overflow-x:auto}' +
+      '.pms-demo>span{margin-right:6px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.pms-demo i{width:1px;height:16px;background:#333;margin:0 4px}' +
+      '.pms-demo button{height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#C9CAD6;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.pms-demo button[aria-pressed=true]{background:#fff;color:#141418}.pms-demo button:hover{color:#fff}.pms-demo button[aria-pressed=true]:hover{color:#141418}' +
+      '@media (max-width:760px){.pms-demo{right:12px;left:12px;bottom:84px}.pms-demo>span{display:none}}' +
+      '.pms-toasts{position:fixed;top:16px;right:16px;z-index:9500;display:flex;flex-direction:column;gap:10px;width:360px;max-width:calc(100% - 32px)}' +
+      '@media (max-width:760px){.pms-toasts{left:16px;right:16px;width:auto}}' +
+      '@keyframes pmsTIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}@keyframes pmsTBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}' +
+      '.pms-toast{position:relative;overflow:hidden;display:flex;gap:12px;align-items:flex-start;padding:14px 14px 16px;border-radius:12px;border:1px solid var(--border,#E5E5EB);background:var(--card,#fff);color:var(--text,#141418);box-shadow:0 16px 40px rgba(20,20,60,.16);font-family:Manrope,system-ui,sans-serif;animation:pmsTIn .2s ease-out}' +
+      '.pms-toast b{display:block;font-size:13.5px;font-weight:800}.pms-toast p{margin:2px 0 0;font-size:12.5px;color:var(--muted,#5E6274);line-height:1.4}' +
+      '.pms-toast .ic{flex-shrink:0;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}' +
+      '.pms-toast.ok .ic{background:var(--green-bg,#E2F5EA);color:var(--green,#0F6A3C)}.pms-toast.err .ic{background:var(--red-bg,#FDE8E8);color:var(--red,#A3221A)}' +
+      '.pms-toast .x{margin-left:auto;flex-shrink:0;width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--muted,#5E6274);cursor:pointer;display:flex;align-items:center;justify-content:center}.pms-toast .x:hover{background:var(--card-2,#F5F5F9)}' +
+      '.pms-toast .bar{position:absolute;left:0;right:0;bottom:0;height:3px;transform-origin:left;animation:pmsTBar 4.5s linear forwards}.pms-toast.ok .bar{background:var(--green,#0F6A3C)}.pms-toast.err .bar{background:var(--red,#A3221A)}' +
+      '.pms-toast:hover .bar{animation-play-state:paused}';
+    document.head.appendChild(st);
+
+
+    var vst = document.createElement('style');
+    vst.textContent = '.rq{color:var(--red,#A3221A);margin-left:3px}' +
+      'form [data-rules].is-invalid,form .ctl [data-rules].is-invalid:focus,form [data-rules].is-invalid:focus{border:1px solid var(--red,#A3221A)!important;box-shadow:0 0 0 3px var(--red-bg,#FDE8E8)!important;outline:0!important}' +
+      '.ferr{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--red,#A3221A);animation:pmsTIn .15s ease-out}' +
+      '.ferr svg{flex-shrink:0}';
+    document.head.appendChild(vst);
+    var rst = document.createElement('style');
+    rst.textContent = 'div[style*="z-index: 20; background: var(--overlay)"]{position:fixed!important;overflow-y:auto;z-index:60!important}' +
+      '@media (max-width:1024px){.pcard div[style*="overflow-x: auto"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 48px),rgba(0,0,0,.25))}' +
+      '.pcard div[style*="overflow-x: auto"].at-end{-webkit-mask-image:none;mask-image:none}}' +
+      '@media (max-width:760px){div[style*="z-index: 20; background: var(--overlay)"]{padding:16px 12px 96px!important;align-items:flex-start!important}' +
+      'form[role=dialog] [style*="repeat(2"]{grid-template-columns:minmax(0,1fr)!important}' +
+      'form[role=dialog],div[role=alertdialog]{width:100%!important}' +
+      'form[role=dialog]>div:last-child{position:sticky;bottom:0;background:var(--card)}}';
+    document.head.appendChild(rst);
+    document.addEventListener('scroll', function (e) {
+      var t = e.target; if (!t.matches || !t.matches('.pcard div[style*="overflow-x: auto"]')) return;
+      t.classList.toggle('at-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4);
+    }, true);
+    function fieldMsg(el) {
+      var v = (el.value || '').trim(), name = el.getAttribute('data-name') || 'field', rules = (el.getAttribute('data-rules') || '').split('|');
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (r === 'required' && !v) return 'The ' + name + ' field is required.';
+        if (!v) continue;
+        if (r === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'The ' + name + ' field must be a valid email address.';
+        if (r === 'number' && isNaN(+v)) return 'The ' + name + ' field must be a number.';
+        if (r.indexOf('min:') === 0 && v.length < +r.slice(4)) return 'The ' + name + ' field must be at least ' + r.slice(4) + ' characters.';
+      }
+      return '';
+    }
+    function showErr(el, msg) {
+      var lab = el.closest('label') || el.parentNode, old = lab.querySelector('.ferr');
+      if (!msg) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); if (old) old.remove(); return; }
+      el.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true');
+      if (!old) { old = document.createElement('span'); old.className = 'ferr'; old.setAttribute('role', 'alert'); lab.appendChild(old); }
+      old.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.01"/></svg><span></span>';
+      old.lastChild.textContent = msg;
+    }
+    window.pmsValidate = function (form, focus) {
+      var first = null;
+      form.querySelectorAll('[data-rules]').forEach(function (el) { var m = fieldMsg(el); showErr(el, m); if (m && !first) first = el; });
+      if (first && focus) first.focus();
+      return !first;
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-submit]'); if (!b) return;
+      var form = b.closest('form'); if (!form) return;
+      if (!window.pmsValidate(form, true)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener('input', function (e) {
+      var el = e.target; if (!el.matches || !el.matches('[data-rules].is-invalid')) return;
+      showErr(el, fieldMsg(el));
+    });
+    var box = null;
+    window.pmsToast = function (kind, title, msg, sticky) {
+      if (!box) { box = document.createElement('div'); box.className = 'pms-toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+      var app = document.querySelector('.app'); if (app) { var cs = getComputedStyle(app); ['--card','--card-2','--text','--muted','--border','--green','--green-bg','--red','--red-bg'].forEach(function (v) { var x = cs.getPropertyValue(v); if (x) box.style.setProperty(v, x); }); }
+      var t = document.createElement('div'); t.className = 'pms-toast ' + (kind === 'error' ? 'err' : 'ok'); t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      t.innerHTML = '<span class="ic">' + (kind === 'error' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17v.01"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '</span><div><b></b><p></p></div><button type="button" class="x" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="bar"></span>';
+      t.querySelector('b').textContent = title; t.querySelector('p').textContent = msg || '';
+      var done = function () { if (t.parentNode) t.remove(); };
+      t.querySelector('.x').addEventListener('click', done);
+      if (sticky) t.querySelector('.bar').remove(); else t.querySelector('.bar').addEventListener('animationend', done);
+      box.prepend(t);
+      return t;
+    };
+    var sticky = {};
+    window.pmsApplyStates = function (p) {
+      p = p || {};
+      document.body.classList.toggle('is-loading', !!p.loading);
+      window.__pmsFail = !!p.actionsFail;
+      if (p.validationErrors) setTimeout(function () { var f = document.querySelector('form[role=dialog]'); if (f) window.pmsValidate(f, false); }, 60);
+      document.body.classList.toggle('is-empty', !p.loading && !!p.empty);
+      [['successToast', 'success', 'Saved successfully', 'Your changes have been saved.'], ['errorToast', 'error', 'Couldn\u2019t save changes', 'Something went wrong. Please try again.']].forEach(function (d) {
+        if (p[d[0]] && !(sticky[d[0]] && sticky[d[0]].isConnected)) sticky[d[0]] = window.pmsToast(d[1], d[2], d[3], true);
+        if (!p[d[0]] && sticky[d[0]]) { sticky[d[0]].remove(); sticky[d[0]] = null; }
+      });
+    };
+    document.addEventListener('click', function (e) {
+      if (!window.__pmsFail || e.defaultPrevented) return;
+      var b = e.target.closest && e.target.closest('[data-submit],[data-toast],[data-endpoint]'); if (!b || b.closest('.pms-demo')) return;
+      e.preventDefault(); e.stopPropagation();
+      var t = (b.getAttribute('data-toast') || '').split('|')[1] || '', lbl = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      var MAP = { 'Export started': 'Couldn’t export the file', 'Download started': 'Couldn’t download the file', 'Reminder sent': 'Couldn’t send the reminder', 'Redirecting to ChipPay': 'Couldn’t reach ChipPay', 'Receipt downloaded': 'Couldn’t download the receipt', 'Preparing print': 'Couldn’t open the print dialog', 'Copied to clipboard': 'Couldn’t copy the table' };
+      var title = MAP[t] || (/^(add|create|save|update|record|delete|reset|apply|generate)/i.test(lbl) ? 'Couldn’t ' + lbl.charAt(0).toLowerCase() + lbl.slice(1) : 'Couldn’t complete that');
+      window.pmsToast('error', title, t === 'Redirecting to ChipPay' ? 'ChipPay didn’t respond. No money was taken. Please try again.' : 'Something went wrong. Please try again.');
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-toast]'); if (!b) return;
+      var parts = b.getAttribute('data-toast').split('|'); if (parts.length < 2) return;
+      setTimeout(function () { window.pmsToast(parts[0], parts[1], parts[2]); }, 120);
+    });
+
+    function demo() {
+      if (document.querySelector('.pms-demo')) return;
+      var login = !!document.querySelector('.lg'), hasEmpty = !!document.querySelector('[data-empty]'), hasCards = !!document.querySelector('.pcard');
+      if (login || !hasCards) return;
+      var d = document.createElement('div'); d.className = 'pms-demo'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Mockup state preview (not part of the design)');
+      var states = login ? [['default', 'Default'], ['is-error', 'Error']] : [['default', 'Data'], ['is-loading', 'Loading']].concat(hasEmpty ? [['is-empty', 'Empty']] : []);
+      var html = '<span>Mockup state</span>';
+      states.forEach(function (s, i) { html += '<button type="button" data-st="' + s[0] + '" aria-pressed="' + (i === 0) + '">' + s[1] + '</button>'; });
+      if (!login) html += '<i></i><button type="button" data-tt="ok">Success toast</button><button type="button" data-tt="err">Error toast</button><button type="button" data-tt="fail" aria-pressed="false" title="Make every save, create, export and payment fail">Actions fail</button>';
+      d.innerHTML = html; document.body.appendChild(d);
+      d.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.hasAttribute('data-st')) {
+          states.forEach(function (s) { if (s[0] !== 'default') document.body.classList.remove(s[0]); });
+          if (b.getAttribute('data-st') !== 'default') document.body.classList.add(b.getAttribute('data-st'));
+          d.querySelectorAll('[data-st]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        } else if (b.getAttribute('data-tt') === 'fail') { window.__pmsFail = !window.__pmsFail; b.setAttribute('aria-pressed', String(window.__pmsFail)); window.pmsToast(window.__pmsFail ? 'error' : 'success', window.__pmsFail ? 'Failure mode on' : 'Failure mode off', window.__pmsFail ? 'Saves, creates, exports and payments now show their error state.' : 'Actions succeed again.'); }
+        else if (b.getAttribute('data-tt') === 'ok') window.pmsToast('success', 'Saved successfully', 'Your changes have been saved.');
+        else if (b.getAttribute('data-tt') === 'err') window.pmsToast('error', 'Couldn’t save changes', 'Something went wrong. Please try again.');
+      });
+    }
+  })();
+    }
+    window.pmsApplyStates(this.props);
+    if (!window.__pmsKit) { window.__pmsKit = 1;
+(function () {
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var VARS = ['--card','--card-2','--text','--muted','--border','--accent','--accent-soft','--link','--primary-bg','--primary-fg'];
+  var pop = null, closeFn = null;
+  function fmt(d) { return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function parse(s) { var m = /^([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})$/.exec((s || '').trim()); if (!m) return null; var mi = MON.indexOf(m[1].charAt(0).toUpperCase() + m[1].slice(1, 3).toLowerCase()); return mi < 0 ? null : new Date(+m[3], mi, +m[2]); }
+  function same(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function close() { if (pop) { pop.remove(); pop = null; } if (closeFn) { var f = closeFn; closeFn = null; f(); } }
+  function shell(anchor, minW, natural) {
+    close();
+    var app = anchor.closest('.app') || document.body, cs = getComputedStyle(app), r = anchor.getBoundingClientRect();
+    pop = document.createElement('div'); pop.className = 'pms-pop';
+    VARS.forEach(function (v) { var x = cs.getPropertyValue(v); if (x) pop.style.setProperty(v, x); });
+    pop.style.cssText += ';position:fixed;z-index:9999;min-width:' + (natural ? 0 : Math.max(minW || 0, r.width)) + 'px;padding:' + (natural ? '0' : '6px') + ';background:var(--card,#fff);color:var(--text,#141418);border:1px solid var(--border,#E5E5EB);border-radius:12px;box-shadow:0 16px 40px rgba(20,20,60,.18);font-family:Manrope,system-ui,sans-serif;font-size:13px;animation:pmsIn .14s ease-out';
+    document.body.appendChild(pop);
+    var top = r.bottom + 6, left = r.left;
+    var pr = pop.getBoundingClientRect();
+    if (left + pr.width > innerWidth - 8) left = Math.max(8, innerWidth - pr.width - 8);
+    if (top + pr.height > innerHeight - 8 && r.top - pr.height - 6 > 8) top = r.top - pr.height - 6;
+    pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    return pop;
+  }
+  function place(anchor) { if (!pop) return; var r = anchor.getBoundingClientRect(), pr = pop.getBoundingClientRect(), top = r.bottom + 6, left = r.left; if (left + pr.width > innerWidth - 8) left = Math.max(8, innerWidth - pr.width - 8); if (top + pr.height > innerHeight - 8 && r.top - pr.height - 6 > 8) top = r.top - pr.height - 6; pop.style.top = top + 'px'; pop.style.left = left + 'px'; }
+  var st = document.createElement('style');
+  st.textContent = '@keyframes pmsIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}' +
+    '.pms-pop button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;padding:0;margin:0}' +
+    '.pms-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:34px;padding:0 10px;border-radius:8px;text-align:left;font-weight:600}' +
+    '.pms-opt:hover,.pms-opt:focus-visible{background:var(--card-2,#F5F5F9);outline:0}.pms-opt[aria-selected=true]{color:var(--link,#160CE6);background:var(--accent-soft,#ECEBFE)}' +
+    '.pms-cal{width:316px;box-sizing:border-box;padding:16px 16px 12px}.pms-cal-h{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px}' +
+    '.pms-pop .pms-my{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:800;letter-spacing:-.01em;padding:4px 6px;margin-left:-6px;border-radius:8px}.pms-pop .pms-my:hover{background:var(--card-2,#F5F5F9)}.pms-my svg{color:var(--accent,#160CE6);transition:transform .15s}.pms-my[aria-expanded=true] svg{transform:rotate(90deg)}' +
+    '.pms-navs{display:flex;gap:0;margin-right:-13px}.pms-nav{width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--accent,#160CE6)}.pms-nav:hover{background:var(--accent-soft,#ECEBFE)}' +
+    '.pms-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}.pms-wd{height:22px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--muted,#5E6274)}' +
+    '.pms-pop .pms-d{height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}' +
+    '.pms-d span{width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background .12s}.pms-d:hover span{background:var(--accent-soft,#ECEBFE)}' +
+    '.pms-d.today{color:var(--accent,#160CE6);font-weight:800}' +
+    '.pms-d.in{background:var(--accent-soft,#ECEBFE)}.pms-d.s{background:linear-gradient(90deg,transparent 50%,var(--accent-soft,#ECEBFE) 50%)}.pms-d.e{background:linear-gradient(90deg,var(--accent-soft,#ECEBFE) 50%,transparent 50%)}.pms-d.s.e{background:none}' +
+    '.pms-d.s span,.pms-d.e span,.pms-d.one span{background:var(--accent,#160CE6)!important;color:#fff;font-weight:700}' +
+    '.pms-mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 0 2px}.pms-m{height:40px;border-radius:10px!important;font-weight:600!important}.pms-m:hover{background:var(--accent-soft,#ECEBFE)!important}.pms-m.cur{background:var(--accent,#160CE6)!important;color:#fff!important}' +
+    '.pms-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 0;margin-top:8px;border-top:1px solid var(--border,#E5E5EB)}.pms-ft>div{margin-right:-10px}.pms-ft small{font-size:11.5px;color:var(--muted,#5E6274)}.pms-ft div{display:flex;gap:4px;margin-left:auto}' +
+    '.pms-pop .pms-tb{height:32px;padding:0 10px;border-radius:8px;font-size:12.5px!important;font-weight:800!important;letter-spacing:.04em;color:var(--accent,#160CE6)!important;text-transform:uppercase}.pms-tb:hover{background:var(--accent-soft,#ECEBFE)!important}.pms-tb:disabled{opacity:.4;cursor:default}' +
+    '.drange,.drange input{cursor:pointer}';
+  document.head.appendChild(st);
+
+  function openCal(field, focusInput) {
+    var inputs = field.querySelectorAll('input'), range = inputs.length > 1;
+    var a = parse(inputs[0].value), b = range ? parse(inputs[1].value) : null;
+    var pick = 0, months = false, hover = null;
+    var base = a || new Date();
+    var view = new Date(base.getFullYear(), base.getMonth(), 1);
+    field.setAttribute('data-open', '1');
+    var el = shell(field, 0, true);
+    closeFn = function () { field.removeAttribute('data-open'); };
+    var CH = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; };
+    function draw() {
+      var html = '<div class="pms-cal" role="dialog" aria-label="' + (range ? 'Choose date range' : 'Choose date') + '"><div class="pms-cal-h">' +
+        '<button type="button" class="pms-my" data-my aria-expanded="' + months + '">' + (months ? view.getFullYear() : MONL[view.getMonth()] + ' ' + view.getFullYear()) + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+        '<div class="pms-navs"><button type="button" class="pms-nav" data-nav="-1" aria-label="Previous ' + (months ? 'year' : 'month') + '">' + CH('M15 6l-6 6 6 6') + '</button><button type="button" class="pms-nav" data-nav="1" aria-label="Next ' + (months ? 'year' : 'month') + '">' + CH('M9 6l6 6-6 6') + '</button></div></div>';
+      if (months) {
+        html += '<div class="pms-mgrid">';
+        MON.forEach(function (m, i) { html += '<button type="button" class="pms-m' + (i === view.getMonth() ? ' cur' : '') + '" data-m="' + i + '">' + m + '</button>'; });
+        html += '</div>';
+      } else {
+        html += '<div class="pms-grid">';
+        ['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach(function (w) { html += '<div class="pms-wd">' + w + '</div>'; });
+        var lo = a, hi = range ? (pick === 1 && hover ? hover : b) : null;
+        if (range && lo && hi && hi < lo) { var t = lo; lo = hi; hi = t; }
+        var first = new Date(view.getFullYear(), view.getMonth(), 1), days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate(), today = new Date();
+        for (var k = 0; k < first.getDay(); k++) html += '<div></div>';
+        for (var i = 1; i <= days; i++) {
+          var d = new Date(view.getFullYear(), view.getMonth(), i), c = 'pms-d';
+          if (same(d, today)) c += ' today';
+          if (range) { if (same(d, lo)) c += ' s'; if (same(d, hi)) c += ' e'; if (lo && hi && d > lo && d < hi) c += ' in'; }
+          else if (same(d, a)) c += ' one';
+          html += '<button type="button" class="' + c + '" data-d="' + d.getTime() + '" aria-label="' + fmt(d) + '"' + ((range ? (same(d, lo) || same(d, hi)) : same(d, a)) ? ' aria-pressed="true"' : '') + '><span>' + i + '</span></button>';
+        }
+        html += '</div>';
+      }
+      var ready = range ? (a && b) : !!a;
+      html += '<div class="pms-ft"><small>' + (range && !months ? (pick ? 'Select end date' : (a && b ? fmt(a) + ' – ' + fmt(b) : 'Select start date')) : '') + '</small><div><button type="button" class="pms-tb" data-cancel>Cancel</button><button type="button" class="pms-tb" data-ok' + (ready ? '' : ' disabled') + '>OK</button></div></div></div>';
+      el.innerHTML = html; place(field);
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest('[data-cancel]')) { close(); return; }
+      if (e.target.closest('[data-ok]')) { if (range) { if (a && b) { set(inputs[0], a); set(inputs[1], b); } } else if (a) set(inputs[0], a); close(); return; }
+      if (e.target.closest('[data-my]')) { months = !months; draw(); return; }
+      var n = e.target.closest('[data-nav]'); if (n) { if (months) view.setFullYear(view.getFullYear() + (+n.getAttribute('data-nav'))); else view.setMonth(view.getMonth() + (+n.getAttribute('data-nav'))); draw(); return; }
+      var m = e.target.closest('[data-m]'); if (m) { view.setMonth(+m.getAttribute('data-m')); months = false; draw(); return; }
+      var dd = e.target.closest('[data-d]'); if (!dd) return;
+      var d = new Date(+dd.getAttribute('data-d'));
+      if (!range) { a = d; draw(); return; }
+      if (pick === 0) { a = d; b = null; pick = 1; }
+      else { if (d < a) { b = a; a = d; } else b = d; pick = 0; hover = null; }
+      draw();
+    });
+    el.addEventListener('mouseover', function (e) { if (!range || pick !== 1) return; var dd = e.target.closest('[data-d]'); if (dd) { var h = new Date(+dd.getAttribute('data-d')); if (!same(h, hover)) { hover = h; draw(); } } });
+    draw();
+  }
+  function set(input, d) { input.value = fmt(d); input.setAttribute('value', fmt(d)); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); }
+
+  function openSelect(sel) {
+    var el = shell(sel, 0);
+    var list = document.createElement('div'); list.setAttribute('role', 'listbox');
+    Array.prototype.forEach.call(sel.options, function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pms-opt'; b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(i === sel.selectedIndex));
+      b.innerHTML = '<span></span>' + (i === sel.selectedIndex ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '');
+      b.firstChild.textContent = o.textContent;
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); } close(); sel.focus(); });
+      list.appendChild(b);
+    });
+    el.appendChild(list); place(sel);
+    var cur = list.querySelector('[aria-selected=true]') || list.firstChild; if (cur) cur.focus();
+    list.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(list.children), k = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); (items[k + 1] || items[0]).focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (items[k - 1] || items[items.length - 1]).focus(); }
+    });
+  }
+
+  document.addEventListener('mousedown', function (e) {
+    var sel = e.target.closest && e.target.closest('.app select');
+    if (sel) { e.preventDefault(); if (pop && pop.__for === sel) { close(); return; } openSelect(sel); pop.__for = sel; return; }
+    var dr = e.target.closest && e.target.closest('.drange');
+    if (dr) { if (pop && pop.__for === dr && !e.target.closest('input')) { close(); return; } if (!(pop && pop.__for === dr)) { openCal(dr, e.target.closest('input')); pop.__for = dr; } return; }
+    if (pop && !pop.contains(e.target)) close();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pop) { var f = pop.__for; close(); if (f && f.focus) f.focus(); }
+    if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && e.target.matches && e.target.matches('.app select') && !pop) { e.preventDefault(); openSelect(e.target); pop.__for = e.target; }
+  }, true);
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', function (e) { if (pop && !pop.contains(e.target)) close(); }, true);
+})();
+    }
+    var self = this;
+    var me = this;
+    if (!this._themeSync) { this._themeSync = 1; window.addEventListener('storage', function (e) { if (e.key === 'pms-theme' && e.newValue) me.setState({ dark: e.newValue === 'dark' }); }); }
+    var pd = !!this.props.dark;
+    if (this._pd !== undefined && this._pd !== pd) { try { localStorage.setItem('pms-theme', pd ? 'dark' : 'light'); } catch (e) {} this.state.dark = pd; }
+    this._pd = pd;
+    var stored = null; try { stored = localStorage.getItem('pms-theme'); } catch (e) {}
+    var dark = this.state.dark !== undefined ? this.state.dark : (stored ? stored === 'dark' : (this.props.dark ?? false));
+    var vw = window.innerWidth; var railed = (vw > 760 && vw <= 1024) ? !this.state.openTab : (vw > 1024 && !!this.state.collapsed);
+    // ---- Super Admin sample data (mockup only) + shared row/drawer logic ----
+    var st = this.state;
+    var sa = {};
+    var IC = {
+      loc: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+      parcel: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+      clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+      alert: 'M12 3l9.5 16.5h-19L12 3zM12 10v4M12 17.5v.01',
+      check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.5 2.5L16 9.5',
+      sales: 'M3 6h18v13H3zM3 10h18M16 15h2',
+      users: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a5 5 0 0 0-2.5-4.3',
+      storage: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+      shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z',
+      user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0',
+      coins: 'M5 6a7 3 0 1 0 14 0a7 3 0 1 0-14 0M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6',
+      receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'
+    };
+    var TONE = {
+      accent: 'background: var(--accent-soft); color: var(--link);',
+      amber: 'background: var(--amber-bg); color: var(--amber);',
+      red: 'background: var(--red-bg); color: var(--red);',
+      green: 'background: var(--green-bg); color: var(--green);',
+      violet: 'background: color-mix(in srgb, #7B74FF 16%, transparent); color: #6A62F2;'
+    };
+    var box = 'width: 24px; height: 24px; flex-shrink: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; ';
+    var K = function (label, value, icon, tone, sub, subTone, rm, hl) {
+      return { label: label, value: value, icon: IC[icon], iconBox: box + TONE[tone], sub: sub || '', subColor: subTone === 'red' ? 'var(--red)' : (subTone === 'green' ? 'var(--green)' : 'var(--muted)'), zero: rm ? '0.00' : '0', rm: !!rm,
+        cardStyle: hl ? 'background: var(--red-row); border: 1px solid color-mix(in srgb, var(--red) 28%, transparent);' : 'background: var(--card); border: 1px solid var(--border);',
+        valStyle: hl ? 'color: var(--red);' : '' };
+    };
+    var pill = function (tone) { return 'display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; ' + TONE[tone]; };
+    var LOCNAMES = ['Kolej Matrikulasi Selangor', 'Kolej Matrikulasi Perak', 'Kolej Matrikulasi Johor', 'Kolej Matrikulasi Pulau Pinang', 'Kolej Matrikulasi Melaka', 'Kolej Matrikulasi Negeri Sembilan', 'Kolej Matrikulasi Kedah', 'Kolej Matrikulasi Pahang'];
+    // [name, code, total, inCollection, overdue, completed, storageUsed, capacity, users, salesRM]
+    sa.LOCS = [
+      ['A', 48, 19, 12, 29, 18, 1800, 4, 51.00], ['B', 132, 41, 9, 91, 41, 1800, 6, 164.50], ['C', 87, 30, 14, 57, 30, 1200, 3, 98.00],
+      ['D', 210, 64, 21, 146, 1380, 1800, 7, 262.00], ['E', 65, 12, 2, 53, 12, 1200, 3, 71.50], ['F', 154, 58, 17, 96, 1090, 1200, 5, 189.00],
+      ['G', 39, 8, 0, 31, 8, 600, 2, 42.00], ['H', 118, 37, 6, 81, 37, 1800, 4, 131.50]
+    ].map(function (r, i) { return { i: i, name: LOCNAMES[i], code: 'ORG-' + r[0], total: r[1], coll: r[2], overdue: r[3], completed: r[4], used: r[5], cap: r[6], users: r[7], sales: r[8] }; });
+    sa.PARCELS_TOTAL = sa.LOCS.reduce(function (a, l) { return a + l.total; }, 0);
+    // [id, tracking, locIdx, slot, matric, addedBy, processedBy, amount, paid, added, processed, status, daysInCollection]
+    sa.PARCELS = [
+      ['471208', 'SPXMY2290187734', 3, 'S-2-011', 'MS2410187', 'Aina Sofea', '—', '0.00', '0.00', '2026-10-28 09:14:22', '—', 'Collection', 0],
+      ['471199', 'EN772016634MY', 0, 'S-1-009', 'MS2410042', 'Test User', 'Test User', '1.00', '1.00', '2026-10-27 15:56:14', '2026-10-28 10:02:51', 'Completed', 0],
+      ['471187', 'JT284210205395', 0, 'B-1-006', 'MS2410077', 'Test User', '—', '0.00', '0.00', '2026-10-07 17:00:17', '—', 'Collection', 21],
+      ['471172', 'NVMY5698478961', 5, 'XS-1-003', 'MS2412203', 'Hafiz Rahman', '—', '0.00', '0.00', '2026-10-09 12:39:40', '—', 'Collection', 19],
+      ['471160', '9557727931663', 1, 'T-1-004', 'MS2411155', 'Nurul Izzah', 'Nurul Izzah', '6.00', '6.00', '2026-10-24 15:51:47', '2026-10-26 20:28:14', 'Completed', 0],
+      ['471148', 'SPXMY1775891783', 2, 'S-1-007', 'MS2413098', 'Daniel Lim', '—', '0.00', '0.00', '2026-10-15 08:08:47', '—', 'Collection', 13],
+      ['471133', 'EN661771159MY', 7, 'XS-1-003', 'MS2414020', 'Siti Aminah', 'Siti Aminah', '1.00', '1.00', '2026-10-25 15:41:01', '2026-10-25 17:12:09', 'Completed', 0],
+      ['471121', 'JT900532931839', 0, 'S-1-004', 'MS2410101', 'Test User', 'Test User', '1.00', '1.00', '2026-10-21 09:54:52', '2026-10-22 09:54:52', 'Completed', 0],
+      ['471110', 'SPXMY5377351585', 4, 'B-1-001', 'MS2415066', 'Kavitha R.', '—', '0.00', '0.00', '2026-10-26 15:39:26', '—', 'Collection', 2],
+      ['471098', 'SPXMY3709859317', 6, 'B-2-015', 'MS2416011', 'Azman Yusof', 'Azman Yusof', '2.00', '2.00', '2026-10-20 12:37:24', '2026-10-21 02:37:24', 'Completed', 0],
+      ['471085', 'EN661565452MY', 0, 'S-1-012', 'MS2410133', 'Test User', '—', '0.00', '0.00', '2026-10-08 15:56:14', '—', 'Collection', 20],
+      ['471066', 'SPXMY7720193345', 3, 'S-2-004', 'MS2410215', 'Aina Sofea', '—', '0.00', '0.00', '2026-10-19 10:12:40', '—', 'Collection', 9],
+      ['471071', 'SPXMY1382675869', 3, 'S-1-012', 'MS2410199', 'Aina Sofea', 'Aina Sofea', '1.00', '1.00', '2026-10-18 10:02:02', '2026-10-19 04:02:02', 'Completed', 0]
+    ].map(function (r) { return { id: r[0], tracking: r[1], li: r[2], loc: sa.LOCS[r[2]].name, slot: r[3], matric: r[4], addedBy: r[5], processedBy: r[6], amount: r[7], paid: r[8], added: r[9], processed: r[10], status: r[11], days: r[12], overdue: r[11] === 'Collection' && r[12] > 3 }; });
+    // [fullName, short, username, email, level, locIdx, status]
+    sa.USERS = [
+      ['Test User', 'Test', 'test', 'test@xvancedev.com', 'Manager', 0, 'Active'], ['Nurul Izzah Kamal', 'Izzah', 'izzah.k', 'izzah@orgb.edu.my', 'Admin', 1, 'Active'],
+      ['Daniel Lim Wei Jie', 'Daniel', 'daniel.lim', 'daniel@orgc.edu.my', 'Admin', 2, 'Active'], ['Aina Sofea Rahim', 'Aina', 'aina.s', 'aina@orgd.edu.my', 'Manager', 3, 'Active'],
+      ['Kavitha Ramasamy', 'Kavitha', 'kavitha.r', 'kavitha@orge.edu.my', 'Staff', 4, 'Active'], ['Hafiz Rahman', 'Hafiz', 'hafiz.r', 'hafiz@orgf.edu.my', 'Admin', 5, 'Active'],
+      ['Azman Yusof', 'Azman', 'azman.y', 'azman@orgg.edu.my', 'Manager', 6, 'Active'], ['Siti Aminah Osman', 'Aminah', 'siti.a', 'aminah@orgh.edu.my', 'Staff', 7, 'Active'],
+      ['Farah Nadia Ismail', 'Farah', 'farah.n', 'farah@orga.edu.my', 'Staff', 0, 'Active'], ['Lee Chong Ming', 'Chong', 'chong.m', 'chong@orgd.edu.my', 'Staff', 3, 'Active'],
+      ['Muhammad Irfan', 'Irfan', 'irfan.m', 'irfan@orgb.edu.my', 'Staff', 1, 'Inactive'], ['Priya Devi', 'Priya', 'priya.d', 'priya@orgf.edu.my', 'Manager', 5, 'Active']
+    ].map(function (r) { return { fullName: r[0], short: r[1], username: r[2], email: r[3], level: r[4], li: r[5], loc: sa.LOCS[r[5]].name, status: r[6], initials: r[0].split(' ').slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() }; });
+
+    // ---- per-location sample fill (mockup only): users up to each site's user count, parcels up to 10 rows ----
+    (function () {
+      var NAMES = ['Ahmad Faiz Roslan', 'Nur Aisyah Hamzah', 'Tan Mei Ling', 'Muhammad Haziq', 'Siti Nurhaliza Omar', 'Rajesh Kumar', 'Lim Jia Hui', 'Amirul Hakim', 'Farhana Yusri', 'Wong Kar Weng', 'Nadia Sofea', 'Hairul Anuar', 'Chong Wei Lun', 'Zulaikha Ismail', 'Arif Danial', 'Kavin Raj', 'Puteri Balqis', 'Haris Iskandar', 'Ng Siew Lan', 'Syafiq Rahman', 'Aina Batrisyia', 'Dinesh Pillai', 'Izzati Zulkifli', 'Faris Azman'];
+      var k = 0;
+      sa.USERS.forEach(function (u) { if (u.email.indexOf('xvancedev') < 0) u.email = u.email.split('@')[0] + '@km' + sa.LOCS[u.li].name.replace('Kolej Matrikulasi ', '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5) + '.edu.my'; });
+      sa.USERS_ALL = sa.USERS.slice();
+      sa.LOCS.forEach(function (l) {
+        var have = sa.USERS_ALL.filter(function (u) { return u.li === l.i; });
+        var dom = 'km' + l.name.replace('Kolej Matrikulasi ', '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5) + '.edu.my';
+        var hasAdmin = have.some(function (u) { return u.level === 'Admin'; });
+        for (var n = have.length; n < l.users; n++) {
+          var nm = NAMES[k++ % NAMES.length], first = nm.split(' ')[0];
+          var lvl = !hasAdmin ? 'Admin' : (n % 3 === 1 ? 'Manager' : 'Staff'); hasAdmin = true;
+          sa.USERS_ALL.push({ fullName: nm, short: first, username: (first + '.' + nm.split(' ').slice(-1)[0].charAt(0)).toLowerCase(), email: first.toLowerCase() + '@' + dom, level: lvl, li: l.i, loc: l.name, status: 'Active', initials: nm.split(' ').slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() });
+        }
+      });
+      var PFX = ['SPXMY', 'EN', 'JT', 'NVMY', 'SPXMY', 'JT'], SLOT = ['S', 'B', 'XS'];
+      sa.PARCELS_ALL = sa.PARCELS.slice();
+      sa.LOCS.forEach(function (l) {
+        var have = sa.PARCELS_ALL.filter(function (p) { return p.li === l.i; }).length, staff = sa.USERS_ALL.filter(function (u) { return u.li === l.i; })[0];
+        for (var n = have; n < 10; n++) {
+          var seed = (l.i + 1) * 7919 + n * 104729, pf = PFX[seed % PFX.length];
+          var num = String(1000000000 + (seed * 37) % 8999999999).slice(0, pf === 'EN' ? 9 : 10);
+          var tr = pf + num + (pf === 'EN' ? 'MY' : ''), coll = n % 3 === 0, days = coll ? (n * 5 + l.i) % 24 : 0;
+          var d = 27 - ((n * 3 + l.i) % 26), dd = (d < 10 ? '0' : '') + d, by = staff ? staff.fullName.split(' ').slice(0, 2).join(' ') : 'Test User';
+          sa.PARCELS_ALL.push({ id: String(470900 - l.i * 40 - n), tracking: tr, li: l.i, loc: l.name, slot: SLOT[n % 3] + '-' + (1 + n % 2) + '-0' + (10 + n), matric: 'MS24' + String(10000 + seed % 89999).slice(0, 5),
+            addedBy: by, processedBy: coll ? '—' : by, amount: coll ? '0.00' : (1 + n % 3) + '.00', paid: coll ? '0.00' : (1 + n % 3) + '.00',
+            added: '2026-10-' + dd + ' ' + ('0' + (9 + n % 8)).slice(-2) + ':' + (10 + n * 3) + ':0' + (n % 10), processed: coll ? '—' : '2026-10-' + (d < 28 ? (d + 1 < 10 ? '0' : '') + (d + 1) : dd) + ' 1' + (n % 9) + ':2' + n % 10 + ':11',
+            status: coll ? 'Collection' : 'Completed', days: days, overdue: coll && days > 3 });
+        }
+      });
+      sa.PARCELS_ALL.sort(function (a, b) { return a.added < b.added ? 1 : -1; });
+    })();
+    var sum = function (k) { return sa.LOCS.reduce(function (a, l) { return a + l[k]; }, 0); };
+    var money = function (n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var overdueAll = sum('overdue'), collAll = sum('coll');
+    var pc = function (v) { return (v / sa.PARCELS_TOTAL * 100).toFixed(0) + '%'; };
+    sa.homeKpis = function () { return [
+      K('Locations', String(sa.LOCS.length), 'loc', 'accent', 'sites'),
+      K('Total Parcels', fmt(sa.PARCELS_TOTAL), 'parcel', 'accent', 'all locations'),
+      K('In Collection', fmt(collAll), 'clock', 'amber', 'awaiting pickup'),
+      K('Overdue', fmt(overdueAll), 'alert', 'red', '3+ days', 'red'),
+      K('Total Sales', money(sum('sales')), 'sales', 'violet', '', '', true),
+      K('Users', String(sa.USERS.length), 'users', 'accent', 'all levels')
+    ]; };
+    sa.locKpis = function () {
+      var u = sum('used'), c = sum('cap');
+      return [
+        K('Total Locations', String(sa.LOCS.length), 'loc', 'accent', 'sites'),
+        K('Total Parcels', fmt(sa.PARCELS_TOTAL), 'parcel', 'accent', 'all locations'),
+        K('Storage Used', (u / c * 100).toFixed(1) + '%', 'storage', 'accent', fmt(u) + ' / ' + fmt(c) + ' boxes'),
+        K('Overdue', fmt(overdueAll), 'alert', 'red', 'at ' + sa.LOCS.filter(function (l) { return l.overdue > 0; }).length + ' of ' + sa.LOCS.length + ' locations', 'red', false, true)
+      ];
+    };
+    sa.parKpis = function () { return [
+      K('Total Parcels', fmt(sa.PARCELS_TOTAL), 'parcel', 'accent', 'all locations'),
+      K('Completed', fmt(sum('completed')), 'check', 'green', pc(sum('completed')) + ' of parcels', 'green'),
+      K('In Collection', fmt(collAll), 'clock', 'amber', 'awaiting pickup · ' + pc(collAll)),
+      K('Overdue', fmt(overdueAll), 'alert', 'red', '3+ days · ' + pc(overdueAll) + ' of parcels', 'red', false, true)
+    ]; };
+    sa.usrKpis = function () {
+      var c = function (lv) { return String(sa.USERS_ALL.filter(function (u) { return u.level === lv; }).length); };
+      var sh = function (n) { return Math.round(n / sa.USERS_ALL.length * 100) + '%'; };
+      return [
+        K('Total Users', String(sa.USERS_ALL.length), 'users', 'accent', 'all locations'),
+        K('Admins', c('Admin'), 'shield', 'accent', sh(c('Admin')) + ' of users'),
+        K('Managers', c('Manager'), 'user', 'accent', sh(c('Manager')) + ' of users'),
+        K('Staff', c('Staff'), 'user', 'accent', sh(c('Staff')) + ' of users')
+      ];
+    };
+    sa.locParKpis = function (l) { var p = function (v) { return (v / l.total * 100).toFixed(0) + '%'; }; return [
+      K('Total Parcels', fmt(l.total), 'parcel', 'accent', 'this location'),
+      K('Completed', fmt(l.completed), 'check', 'green', p(l.completed) + ' of parcels', 'green'),
+      K('In Collection', fmt(l.coll), 'clock', 'amber', 'awaiting pickup · ' + p(l.coll)),
+      K('Overdue', fmt(l.overdue), 'alert', 'red', '3+ days · ' + p(l.overdue) + ' of parcels', 'red', false, true)
+    ]; };
+    sa.locUsrKpis = function (l) {
+      var us = sa.USERS_ALL.filter(function (u) { return u.li === l.i; });
+      var c = function (v) { return us.filter(function (u) { return u.level === v; }).length; };
+      var sh = function (n) { return Math.round(n / us.length * 100) + '% of users'; };
+      return [
+        K('Total Users', String(us.length), 'users', 'accent', 'this location'),
+        K('Admins', String(c('Admin')), 'shield', 'accent', sh(c('Admin'))),
+        K('Managers', String(c('Manager')), 'user', 'accent', sh(c('Manager'))),
+        K('Staff', String(c('Staff')), 'user', 'accent', sh(c('Staff')))
+      ];
+    };
+    sa.locDetailKpis = function (l) {
+      var rev = K('System Revenue', money(l.total * 0.2), 'coins', 'accent', fmt(l.total) + ' received × RM0.20', '', true);
+      rev.cardStyle = 'background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);'; rev.valStyle = 'color: var(--link);';
+      return [rev,
+        K('Location Sales', money(l.sales), 'sales', 'violet', (l.sales / sum('sales') * 100).toFixed(0) + '% of all location sales', '', true),
+        K('Total Parcels', fmt(l.total), 'parcel', 'accent', fmt(l.coll) + ' in collection'),
+        K('Overdue', fmt(l.overdue), 'alert', 'red', '3+ days · ' + (l.overdue / l.total * 100).toFixed(0) + '% of parcels', 'red', false, true)
+      ];
+    };
+    // ---- Parcels received per month (mockup only): the only performance measure ----
+    sa.G = [1.0, 1.12, 0.86, 1.08, 0.95, 0.9, 1.18, 1.02];
+    sa.vol = function (l) {
+      var f = [0.7, 0.75, 0.8, 0.95, 1.05 * sa.G[l.i], 0.9 * sa.G[l.i]];
+      var v = f.map(function (x) { return Math.round(l.total * x); });
+      if (l.i === 6) v[2] = 20;
+      var avg = Math.round((v[0] + v[1] + v[2] + v[3] + v[4]) / 5), chg = Math.round((v[4] - v[3]) / v[3] * 100);
+      return { months: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'], vals: v, oct: v[5], sep: v[4], aug: v[3], avg: avg, chg: chg,
+        chgText: (chg > 0 ? '▲ ' : (chg < 0 ? '▼ ' : '')) + Math.abs(chg) + '%',
+        chgStyle: 'display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; ' + (chg > 0 ? 'background: var(--green-bg); color: var(--green);' : (chg < 0 ? 'background: var(--red-bg); color: var(--red);' : 'background: var(--card-2); color: var(--muted);')) };
+    };
+    sa.tiles = function (l) {
+      var parts = [['EXTRA SMALL', 1 / 3, 3 / 18], ['SMALL', 5 / 9, 9 / 18], ['BIG', 1 / 9, 6 / 18]];
+      return parts.map(function (p) {
+        var cap = Math.round(l.cap * p[1]), used = Math.round(l.used * p[2]), pct = used / cap * 100;
+        return { name: p[0], usedOf: fmt(used) + '/' + fmt(cap), pct: pct.toFixed(pct < 10 ? 2 : 1) + '%',
+          ring: 'width: 62px; height: 62px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: conic-gradient(' + (pct > 85 ? 'var(--red)' : 'var(--accent)') + ' ' + Math.max(pct, 1.5) + '%, var(--border) 0);' };
+      });
+    };
+    sa.locRows = function (list) { return list.map(function (l) {
+      var pct = l.used / l.cap * 100, hot = pct > 85, warm = pct > 60;
+      return { name: l.name, short: l.name.replace('Kolej Matrikulasi', 'KM'), code: l.code, total: fmt(l.total), coll: fmt(l.coll), overdue: String(l.overdue), users: String(l.users), sales: money(l.sales),
+        overdueStyle: l.overdue ? 'font-weight: 700; color: var(--red);' : 'color: var(--muted);',
+        usedPct: pct.toFixed(1) + '%', usedOf: fmt(l.used) + '/' + fmt(l.cap),
+        barStyle: 'width: ' + Math.max(pct, 2) + '%; background: ' + (hot ? 'var(--red)' : (warm ? '#FFB020' : 'var(--accent)')) + ';',
+        viewLabel: 'View ' + l.name, editLabel: 'Edit storage and pricing for ' + l.name };
+    }); };
+    var badge = function (s) { return pill(s === 'Completed' ? 'green' : 'amber'); };
+    sa.parRows = function (list) { return list.map(function (p) {
+      return { tracking: p.tracking, loc: p.loc, locShort: p.loc.replace('Kolej Matrikulasi', 'KM'), slot: p.slot, matric: p.matric, amount: p.amount, added: p.added, status: p.status,
+        badgeStyle: badge(p.status), rowClass: p.overdue ? 'late' : '', viewLabel: 'View parcel ' + p.tracking,
+        open: function () { self.setState({ dp: p.id, du: null }); } };
+    }); };
+    sa.usrRows = function (list) { return list.map(function (u) {
+      return { fullName: u.fullName, username: u.username, loc: u.loc, level: u.level, email: u.email, status: u.status,
+        levelStyle: pill('accent'), statusStyle: u.status === 'Active' ? pill('green') : 'display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; background: var(--card-2); color: var(--muted);', viewLabel: 'View user ' + u.fullName,
+        open: function () { self.setState({ du: u.username, dp: null, ue: false, pw: false }); } };
+    }); };
+
+    sa.SUPERS = [
+      { fullName: 'Nur Hidayah Azmi', short: 'Hidayah', username: 'superadmin', email: 'support@xvancedev.com', level: 'Super Admin', li: -1, loc: 'All locations', status: 'Active', initials: 'NH' },
+      { fullName: 'Amir Hakimi Rosli', short: 'Amir', username: 'amir.h', email: 'amir@xvancedev.com', level: 'Super Admin', li: -1, loc: 'All locations', status: 'Active', initials: 'AH' }
+    ];
+    sa.common = function () {
+      var p = st.dp ? sa.PARCELS_ALL.filter(function (x) { return x.id === st.dp; })[0] : null;
+      var isSA = st.du === '__newsa' || (!!st.du && st.du.indexOf('sa:') === 0);
+      var isNew = st.du === '__new' || st.du === '__newsa', nl = sa.LOCS[st.newLi || 0];
+      var u = st.du === '__newsa' ? { fullName: '', short: '', username: '', email: '', level: 'Super Admin', li: -1, loc: 'All locations', status: 'Active', initials: '+' }
+        : (isNew ? { fullName: '', short: '', username: '', email: '', level: 'Staff', li: nl.i, loc: nl.name, status: 'Active', initials: '+' }
+        : (isSA ? sa.SUPERS.filter(function (x) { return 'sa:' + x.username === st.du; })[0] : (st.du ? sa.USERS_ALL.filter(function (x) { return x.username === st.du; })[0] : null)));
+      var cf = st.cf || null;
+      var close = function () { self.setState({ dp: null, du: null, ue: false, pw: false }); };
+      if (u && st.ue) setTimeout(function () { document.querySelectorAll('.drw select[data-val]').forEach(function (s) { if (!s.__init) { s.__init = 1; s.value = s.getAttribute('data-val'); } }); }, 0);
+      if (!self._esc) { self._esc = 1; document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('.pms-pop') && (self.state.dp || self.state.du) && !self.state.cf) self.setState({ dp: null, du: null, ue: false, pw: false }); }); }
+      return {
+        dpOn: !!p, duOn: !!u,
+        dp: p ? {
+          id: p.id, tracking: p.tracking, status: p.status, badgeStyle: badge(p.status), loc: p.loc, slot: p.slot, matric: p.matric,
+          amountOnly: p.amount, paid: p.paid, addedBy: p.addedBy, processedBy: p.processedBy, added: p.added, processed: p.processed,
+          overdue: p.overdue, overdueMsg: 'In collection for ' + p.days + ' days, past the 3-day grace period. Late charges apply.',
+          step2: p.status === 'Completed' ? 'Received' : 'Awaiting collection',
+          step2Sub: p.status === 'Completed' ? p.processed + ' · by ' + p.processedBy : (p.days ? p.days + ' days in collection' : 'Added today'),
+          dot2: 'width: 12px; height: 12px; border-radius: 999px; margin-top: 3px; ' + (p.status === 'Completed' ? 'background: var(--green);' : 'background: #FFB020; box-shadow: 0 0 0 4px color-mix(in srgb, #FFB020 25%, transparent);')
+        } : {},
+        du: u ? {
+          fullName: u.fullName, short: u.short, username: u.username, email: u.email, level: u.level, loc: u.loc, locName: u.loc, status: u.status, initials: u.initials,
+          levelStyle: pill('accent'), statusStyle: u.status === 'Active' ? pill('green') : 'display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; background: var(--card-2); color: var(--muted);', kicker: isNew ? (isSA ? 'Add super admin' : 'Add new user') : (st.ue ? 'Edit user details' : 'User details'),
+          title: isNew ? (isSA ? 'New super admin' : 'New user') : u.fullName, userLocked: !isNew, saveLabel: isNew ? 'Create user' : 'Save changes',
+          isNew: isNew, isSA: isSA, notSA: !isSA, pwHint: isNew ? 'Set the password this user will sign in with.' : 'Set a new password for this user.',
+          viewMode: !st.ue, editMode: !!st.ue
+        } : {},
+        closeDrawer: close,
+        stop: function (e) { e.stopPropagation(); },
+        stopSubmit: function (e) { e.preventDefault(); },
+        editUser: function () { self.setState({ ue: true, pw: false }); },
+        togglePw: function () { self.setState({ pw: !self.state.pw }); },
+        pwOpen: !!st.pw, pwLabel: st.pw ? 'Cancel reset' : 'Reset Password',
+        saveUser: function () { if (isNew) { self.setState({ du: null, ue: false, pw: false }); window.pmsToast('success', 'User created', isSA ? 'The new super admin can now sign in.' : 'The new user can now sign in at ' + nl.name + '.'); return; } var reset = self.state.pw; self.setState({ ue: false, pw: false }); window.pmsToast('success', 'User updated', reset ? 'Details saved and the password was reset.' : 'The user details have been saved.'); },
+        cancelEdit: function () { if (isNew) self.setState({ du: null, ue: false, pw: false }); else self.setState({ ue: false, pw: false }); },
+        askDelParcel: function () { self.setState({ cf: { what: 'parcel', name: p.tracking, toast: 'success|Parcel deleted|The parcel record has been removed.' } }); },
+        askDelUser: function () { self.setState({ cf: { what: 'user', name: u.username, toast: 'success|User deleted|The user account has been removed.' } }); },
+        confirmOn: !!cf, cfWhat: cf ? cf.what : '', cfName: cf ? cf.name : '', cfToast: cf ? cf.toast : '',
+        cancelConfirm: function () { self.setState({ cf: null }); },
+        doConfirm: function () { self.setState({ cf: null, dp: null, du: null, ue: false, pw: false }); }
+      };
+    };
+
+    // ---- Billing sample data (mockup only) ----
+    // RM0.20 per parcel received (Total In). Invoiced on the 1st for the previous month, due at the end of the issue month.
+    // Minimum invoice RM5.00: invoices are only issued at month end; if the total is below RM5.00 the charges roll over to the next month end.
+    var bill = (function (LOCS, st) {
+      var RATE = 0.2, MIN = 5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var last = function (m) { return new Date(2026, m, 0).getDate(); }, p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      var money = function (n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+      var F = { 7: 0.8, 8: 0.95, 9: 1.05 }, G = [1.0, 1.12, 0.86, 1.08, 0.95, 0.9, 1.18, 1.02];
+      var UNPAID_SEP = { 0: 1, 2: 1, 3: 1, 5: 1, 7: 1 }, OVERDUE_AUG = { 5: 1 }, SEP_STATE = { 2: 'Failed', 7: 'Processing' };
+      var paidMap = st.paid || {};
+      var list = [];
+      var add = function (l, o) {
+        var id = 'INV-2026' + p2(o.im) + '-' + String(l.i + 1).padStart(3, '0');
+        var rec = paidMap[id], status = rec ? 'Paid' : ((st.proc || {})[id] ? 'Processing' : o.status);
+        var pd = 3 + ((l.i * 5 + o.im) % 20);
+        list.push({ id: id, li: l.i, loc: l.name, month: o.month, monthKey: String(o.mk), period: o.period, parcels: o.n, amount: o.n * RATE,
+          issued: o.issued, due: MON[o.im - 1] + ' ' + last(o.im) + ', 2026', status: status, note: o.note || '',
+          paidOn: rec ? rec.date : (status === 'Paid' ? MON[o.im - 1] + ' ' + Math.max(pd, o.issueDay || 1) + ', 2026' : ''), method: rec ? rec.method : 'ChipPay',
+          ref: rec ? rec.ref : 'CP' + (2600000 + l.i * 7919 + o.im * 131) });
+      };
+      LOCS.forEach(function (l) {
+        [9, 8, 7].forEach(function (m) {
+          var n = Math.round(l.total * F[m] * (m === 9 ? G[l.i] : 1)), im = m + 1;
+          var status = m === 9 ? (UNPAID_SEP[l.i] ? (SEP_STATE[l.i] || 'Unpaid') : 'Paid') : (m === 8 && OVERDUE_AUG[l.i] ? 'Overdue' : 'Paid');
+          if (l.i === 6 && m === 7) return; // KM Kedah: July was RM4.00 (below the minimum) and rolled over to August
+          if (l.i === 6 && m === 8) {
+            // July was only RM 4.00 (20 parcels), below the RM 5.00 minimum, so it rolled into August's month-end invoice
+            add(l, { im: 9, mk: 8, n: n + 20, month: 'July – August 2026', period: 'Jul 1 – Aug 31, 2026', issued: 'Sep 1, 2026', status: 'Paid',
+              note: 'Includes RM 4.00 (20 parcels) from July, rolled over because July was below the RM 5.00 minimum.' });
+            return;
+          }
+          add(l, { im: im, mk: m, n: n, month: MONL[m - 1] + ' 2026', period: MON[m - 1] + ' 1–' + last(m) + ', 2026', issued: MON[im - 1] + ' 1, 2026', status: status });
+        });
+      });
+      var pill = function (s) { var t = s === 'Paid' ? 'background: var(--green-bg); color: var(--green);' : (s === 'Overdue' || s === 'Failed' ? 'background: var(--red-bg); color: var(--red);' : (s === 'Processing' ? 'background: var(--accent-soft); color: var(--link);' : 'background: var(--amber-bg); color: var(--amber);')); return 'display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; ' + t; };
+      var open = function (i) { return i.status !== 'Paid'; };
+      var api = {
+        RATE: RATE, MIN: MIN, list: list, money: money, pill: pill,
+        forLoc: function (li) { return list.filter(function (i) { return i.li === li; }); },
+        outstanding: function (rows) { return rows.filter(open).reduce(function (a, i) { return a + i.amount; }, 0); },
+        overdue: function (rows) { return rows.filter(function (i) { return i.status === 'Overdue'; }); },
+        unpaid: function (rows) { return rows.filter(open); },
+        find: function (id) { return list.filter(function (i) { return i.id === id; })[0]; },
+        // running (not yet invoiced) charges: Oct 1–28, 2026
+        running: function (l) { var n = Math.round(l.total * 0.9 * G[l.i]); return { parcels: n, amount: n * RATE }; },
+        row: function (i, openFn) { return { id: i.id, loc: i.loc, locShort: i.loc.replace('Kolej Matrikulasi', 'KM'), month: i.month, period: i.period, parcels: String(i.parcels), amount: money(i.amount), issued: i.issued, due: i.due, status: i.status, pill: pill(i.status), rowClass: i.status === 'Overdue' ? 'late' : '', viewLabel: 'View invoice ' + i.id, open: openFn(i.id) }; },
+        view: function (i) {
+          if (!i) return {};
+          return { id: i.id, loc: i.loc, month: i.month, period: i.period, parcels: String(i.parcels), rate: '0.20', amount: money(i.amount), issued: i.issued, due: i.due,
+            status: i.status, pill: pill(i.status), isPaid: i.status === 'Paid', isOpen: i.status !== 'Paid', isOverdue: i.status === 'Overdue', note: i.note, hasNote: !!i.note,
+            isProcessing: i.status === 'Processing', canPay: i.status === 'Unpaid' || i.status === 'Overdue' || i.status === 'Failed', canRemind: i.status === 'Unpaid' || i.status === 'Overdue' || i.status === 'Failed',
+            payLabel: (i.status === 'Failed' ? 'Try again · RM ' : 'Pay RM ') + money(i.amount) + ' with ChipPay',
+            hasStatusNote: i.status === 'Processing' || i.status === 'Failed',
+            statusNote: i.status === 'Processing' ? 'Payment in progress on ChipPay. This invoice updates automatically when ChipPay confirms the payment.' : (i.status === 'Failed' ? 'The last ChipPay payment attempt failed on Oct 27, 2026. No money was taken. The campus can try again.' : ''),
+            statusNoteStyle: 'display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; ' + (i.status === 'Failed' ? 'background: var(--red-bg); color: var(--red);' : 'background: var(--accent-soft); color: var(--link);'),
+            paidLine: i.status === 'Paid' ? 'Paid on ' + i.paidOn + ' · ' + i.method + ' · Ref ' + i.ref : '',
+            dueLine: i.status === 'Overdue' ? 'Overdue. Payment was due on ' + i.due + '.' : 'Due by ' + i.due + '.' };
+        }
+      };
+      return api;
+    })(sa.LOCS, this.state);
+    var ivSel = this.state.iv ? bill.find(this.state.iv) : null;
+    if (!this._ivEsc) { this._ivEsc = 1; var me2 = this; document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && me2.state.iv && !me2.state.mp) me2.setState({ iv: null }); }); }
+    var openInv = function (id) { return function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.setState({ iv: id, mp: false }); }; };
+    var LI = 0, L0 = sa.LOCS[LI];
+    var pf = (function () {
+      var V = sa.vol(L0), max = Math.max.apply(null, V.vals);
+      var plain = 'display: none;';
+      return {
+        tiles: [
+          { label: 'This month so far', value: String(V.oct), chip: '', chipStyle: plain, hint: 'Oct 1–28, 2026' },
+          { label: 'Last month', value: String(V.sep), chip: V.chgText, chipStyle: V.chgStyle, hint: 'September · vs August (' + V.aug + ')' },
+          { label: 'Monthly average', value: String(V.avg), chip: '', chipStyle: plain, hint: 'May–Sep 2026' },
+          { label: 'Share of all locations', value: Math.round(V.sep / sa.LOCS.reduce(function (a, l) { return a + sa.vol(l).sep; }, 0) * 100) + '%', chip: '', chipStyle: plain, hint: 'of parcels received in September' }
+        ],
+        aria: 'Parcels received per month: ' + V.months.map(function (m, i) { return m + ' ' + V.vals[i]; }).join(', ') + ' (October so far)',
+        bars: V.vals.map(function (v, i) { return { m: V.months[i], val: String(v), bar: 'width: 100%; max-width: 34px; height: ' + Math.max(3, Math.round(v / max * 96)) + 'px; border-radius: 5px 5px 2px 2px; background: ' + (i === 5 ? 'color-mix(in srgb, var(--accent) 35%, transparent)' : 'var(--accent)') + ';' }; })
+      };
+    })();
+    var lp = sa.PARCELS_ALL.filter(function (p) { return p.li === LI; }), lu = sa.USERS_ALL.filter(function (u) { return u.li === LI; });
+    var tdata = [
+      { n: 1, type: 'EXTRA SMALL', prefix: 'XS', maxBox: 30, maxItems: 20, price: '1.00', late: '1.00' },
+      { n: 2, type: 'SMALL', prefix: 'S', maxBox: 50, maxItems: 20, price: '1.50', late: '1.00' },
+      { n: 3, type: 'BIG', prefix: 'B', maxBox: 20, maxItems: 10, price: '2.00', late: '1.00' }
+    ];
+    var types = tdata.map(function (t) { return Object.assign({}, t, { editLabel: 'Edit category ' + t.type, delLabel: 'Delete category ' + t.type, edit: function () { self.setState({ form: 'edit', row: t, ac: false }); }, del: function () { self.setState({ delType: t.type }); } }); });
+    var form = this.state.form || null, row = this.state.row || {};
+    var num = function (key, def) {
+      var raw = self.state[key] !== undefined ? self.state[key] : String(def);
+      var cur = parseInt(raw, 10) || 0, put = function (v) { var x = {}; x[key] = String(Math.max(0, Math.min(999, v))); self.setState(x); };
+      return { val: raw, atMin: cur <= 0, inc: function () { put(cur + 1); }, dec: function () { put(cur - 1); },
+        input: function (e) { var v = e.target.value.replace(/[^0-9]/g, '').slice(0, 3); if (v !== e.target.value) e.target.value = v; var x = {}; x[key] = v; self.setState(x); },
+        key: function (e) { if (e.key === 'ArrowUp') { e.preventDefault(); put(cur + 1); } else if (e.key === 'ArrowDown') { e.preventDefault(); put(cur - 1); } },
+        blur: function () { if (raw === '') put(0); else if (String(cur) !== raw) put(cur); } };
+    };
+    var gr = num('graceDays', 3), cp = num('capDays', 14), bulk = this.state.bulk || null;
+    var LF = this.state.lf ? { name: L0.name, short: L0.name.replace('Kolej Matrikulasi', 'KM'), status: 'Active' } : {};
+    if (this.state.lf) setTimeout(function () { document.querySelectorAll('.drw select[data-val]').forEach(function (x) { if (!x.__init) { x.__init = 1; x.value = x.getAttribute('data-val'); } }); }, 0);
+    return Object.assign(sa.common(), {
+      lfOn: !!this.state.lf, lf: LF,
+      closeLf: function () { self.setState({ lf: null }); },
+      stopLf: function (e) { e.stopPropagation(); },
+      stopLfSubmit: function (e) { e.preventDefault(); },
+      editLocation: function () { self.setState({ lf: 'edit' }); },
+      saveLf: function () { self.setState({ lf: null }); window.pmsToast('success', 'Location updated', 'The campus details have been saved.'); },
+      ivOn: !!ivSel, iv: Object.assign(bill.view(ivSel), ivSel ? { amountRm: 'RM ' + bill.money(ivSel.amount) } : {}),
+      closeInv: function () { self.setState({ iv: null, mp: false }); },
+      stopInv: function (e) { e.stopPropagation(); },
+      mpOn: !!this.state.mp && !!ivSel,
+      openMarkPaid: function () { self.setState({ mp: true }); },
+      closeMarkPaid: function () { self.setState({ mp: false }); },
+      stopSubmitMp: function (e) { e.preventDefault(); },
+      confirmPaid: function () {
+        var d = (document.getElementById('mp-date') || {}).value || 'Oct 28, 2026', m = (document.getElementById('mp-method') || {}).value || 'Bank transfer', r = (document.getElementById('mp-ref') || {}).value || '';
+        var paid = Object.assign({}, self.state.paid || {}); paid[ivSel.id] = { date: d, method: m, ref: r };
+        self.setState({ paid: paid, mp: false });
+        window.pmsToast('success', 'Payment recorded', ivSel.id + ' is now marked as paid.');
+      },
+      pf: pf,
+      invRows: bill.forLoc(LI).map(function (i) { return bill.row(i, openInv); }),
+      bl: (function () { var inv = bill.forLoc(LI), op = bill.unpaid(inv), r = bill.running(L0); return { outstanding: bill.money(bill.outstanding(inv)), outSub: op.length ? op.length + ' unpaid invoice' + (op.length === 1 ? '' : 's') : 'All invoices paid', running: bill.money(r.amount), runSub: fmt(r.parcels) + ' parcels collected' }; })(),
+      dark: dark,
+      themeClass: dark ? 'dark' : '',
+      darkChecked: dark ? 'true' : 'false',
+      toggleTheme: function () { try { localStorage.setItem('pms-theme', dark ? 'light' : 'dark'); } catch (e) {} self.setState({ dark: !dark }); },
+      sideClass: (railed ? 'collapsed' : '') + (this.state.menuOpen ? ' menu-open' : ''),
+      menuLabel: this.state.menuOpen ? 'Close menu' : 'Open menu',
+      menuExpanded: this.state.menuOpen ? 'true' : 'false',
+      menuPath: this.state.menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16',
+      toggleMenu: function () { self.setState({ menuOpen: !self.state.menuOpen }); },
+      sideExpanded: railed ? 'false' : 'true',
+      sideLabel: railed ? 'Expand sidebar' : 'Collapse sidebar',
+      sideChev: railed ? 'M13 10l2 2-2 2' : 'M15 10l-2 2 2 2',
+      toggleSide: function () { var w = window.innerWidth; if (w > 760 && w <= 1024) self.setState({ openTab: !self.state.openTab }); else self.setState({ collapsed: !self.state.collapsed }); },
+      switchTrack: 'position: relative; width: 30px; height: 18px; flex-shrink: 0; border-radius: 999px; background: ' + (dark ? 'var(--accent)' : 'var(--border)') + ';',
+      switchKnob: 'position: absolute; top: 2px; left: ' + (dark ? '14px' : '2px') + '; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.3);',
+      acctOn: !!this.state.acct, acctName: 'Super Admin',
+      openAcct: function () { self.setState({ acct: true, menuOpen: false }); },
+      closeAcct: function () { self.setState({ acct: false }); },
+      stopAcct: function (e) { e.preventDefault(); },
+      saveAcct: function () { var n = document.getElementById('acct-new'), c = document.getElementById('acct-conf'); if (n && c && n.value !== c.value) { window.pmsToast('error', 'Passwords don\u2019t match', 'Type the same new password in both fields.'); return; } self.setState({ acct: false }); window.pmsToast('success', 'Password updated', 'Use your new password next time you sign in.'); },
+      loc: { name: L0.name, cap: String(L0.cap) },
+      kpis: sa.locDetailKpis(L0),
+      tiles: sa.tiles(L0),
+      parCount: String(L0.total), usrCount: String(lu.length),
+      parPreview: sa.parRows(lp).slice(0, 5),
+      usrPreview: sa.usrRows(lu).slice(0, 5),
+      grace: gr, cap: cp, types: types,
+      openAdd: function () { self.setState({ form: 'add', row: null, ac: false }); },
+      showForm: !!form, formTitle: form === 'edit' ? 'Edit Category: ' + row.type : 'Add New Category',
+      f: form === 'edit' ? row : { type: '', prefix: '', maxBox: '', maxItems: '', price: '', late: '' },
+      showDel: !!this.state.delType, delType: this.state.delType || '',
+      closeAll: function () { self.setState({ form: null, row: null, delType: null }); },
+      applyRules: !!this.state.ar, toggleApplyRules: function (e) { self.setState({ ar: e.target.checked }); },
+      applyCat: !!this.state.ac, toggleApplyCat: function (e) { self.setState({ ac: e.target.checked }); },
+      saveRules: function () {
+        if (self.state.ar) self.setState({ bulk: { kind: 'rules', msg: 'Free Storage Days will be set to ' + gr.val + ' and Max Late Days to ' + cp.val + ' at every location.' } });
+        else window.pmsToast('success', 'Storage rules saved', L0.name + ': free storage and max late days have been updated.');
+      },
+      saveCat: function () {
+        var t = form === 'edit' ? row.type : 'the new parcel type';
+        if (self.state.ac) self.setState({ bulk: { kind: 'cat', msg: 'Price and Late Charge for ' + t + ' will be copied to every location that has a parcel type with the same name.' } });
+        else { self.setState({ form: null, row: null }); window.pmsToast('success', 'Category saved', L0.name + ': parcel type and pricing have been updated.'); }
+      },
+      bulkOn: !!bulk, bulkMsg: bulk ? bulk.msg : '',
+      bulkCancel: function () { self.setState({ bulk: null }); },
+      bulkOk: function () { var k = bulk && bulk.kind; document.querySelectorAll('.apply-all input').forEach(function (i) { i.checked = false; }); self.setState({ bulk: null, form: null, row: null, ar: false, ac: false }); window.pmsToast('success', 'Updated 8 locations', k === 'cat' ? 'Price and late charge have been applied to all locations.' : 'Storage rules have been applied to all locations.'); }
+    });
+  }
+}
+</script>
+</body>
+</html>
