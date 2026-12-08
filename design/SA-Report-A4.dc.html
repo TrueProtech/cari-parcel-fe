@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Super Admin – Sales Report (A4) · all locations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 794px; height: 1123px; overflow: hidden;">
+<dc-import name="Report-A4" scope="All locations (super admin)" report-type="{{reportType}}" hint-size="794px,1123px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"reportType":{"editor":"enum","options":["Daily","Monthly","Yearly"],"default":"Daily"},"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() { return { reportType: this.props.reportType || 'Daily' }; }
+}
+</script>
+</body>
+</html>

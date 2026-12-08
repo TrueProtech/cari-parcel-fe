@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { endOfMonth, format, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { api, type Invoice, type LocationSummary } from '@/api';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, useToast } from '@/components/ui';
@@ -101,6 +101,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
   const cur = monthPerf(loc?.monthly).current;
   const curParcels = cur?.received ?? 0;
   const next = summary.data?.running.nextInvoiceDate;
+  const nextDue = summary.data?.running.nextDueDate;
   const columns = invoiceColumns((i) => setOpenId(i.id)).filter((c) => (c as { accessorKey?: string }).accessorKey !== 'issuedAt');
 
   return (
@@ -129,7 +130,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
           <div>
             <span className="kvl">Next invoice</span>
             <b className="num">{next ? format(parseISO(next), 'MMM d, yyyy') : '—'}</b>
-            <small>{next && cur ? `for ${monLong(cur.month)} · due ${format(endOfMonth(parseISO(next)), 'MMM d')}` : ''}</small>
+            <small>{next && cur ? `for ${monLong(cur.month)}${nextDue ? ` · due ${format(parseISO(nextDue), 'MMM d')}` : ''}` : ''}</small>
           </div>
         </div>
         <DataTable

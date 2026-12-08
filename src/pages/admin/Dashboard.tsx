@@ -112,7 +112,8 @@ export default function Dashboard() {
   );
 }
 
-/** "Amount due" bar above the KPIs: open invoice + Pay, running month, next invoice date (design Main). */
+/** "Amount due" bar above the KPIs: open invoice + Pay, running month, next invoice date (design Main).
+ *  Amber while the oldest open invoice is within its grace period; red "overdue since <date>" once it's past due. */
 function AmountDue() {
   const toast = useToast();
   const qc = useQueryClient();
@@ -133,6 +134,8 @@ function AmountDue() {
   const open = (invoices.data ?? []).filter(isOpen).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const inv = open[0];
   const due = sum(open);
+  // Past its due date (issue date + grace days): red value, "overdue since" (design Main).
+  const late = inv?.status === 'Overdue';
   const run = summary.data?.running;
   const rate = summary.data?.settings.rate ?? 0;
   const monthStart = run ? parseISO(run.periodStart) : null;
@@ -144,8 +147,8 @@ function AmountDue() {
       </span>
       <div className="due-col">
         <span className="due-lbl">Amount due</span>
-        <span className="due-val num" style={due > 0 ? { color: 'var(--amber)' } : undefined}><span className="rm">RM</span>{billMoney(due)}</span>
-        <span className="due-lbl">{inv ? `${inv.id} · due ${day(inv.dueAt)}` : 'No open invoices'}</span>
+        <span className={`due-val num${due > 0 ? (late ? ' is-overdue' : ' is-due') : ''}`}><span className="rm">RM</span>{billMoney(due)}</span>
+        <span className="due-lbl">{inv ? `${inv.id} · ${late ? 'overdue since' : 'due'} ${day(inv.dueAt)}` : 'No open invoices'}</span>
       </div>
       <span className="due-div" aria-hidden="true" />
       <div className="due-col">

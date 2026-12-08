@@ -227,7 +227,7 @@ export interface SuperAdminInput {
 
 /* ---------------- Billing (location invoices) ---------------- */
 
-/** Shown status. "Overdue" = still open after the due date; "Failed" = last ChipPay attempt failed. */
+/** Shown status. "Overdue" = still open after the due date (issue date + grace days); "Failed" = last ChipPay attempt failed. */
 export type InvoiceStatus = 'Unpaid' | 'Processing' | 'Failed' | 'Overdue' | 'Paid';
 
 export interface InvoicePayment {
@@ -265,12 +265,29 @@ export interface BillingSettings {
   rate: number;
   /** Months under this amount roll over to the next month-end invoice. */
   minimum: number;
+  /** Grace period: invoices are due this many days after the issue date (1–30, default 7). */
+  graceDays: number;
+  /** Last saved change (Super Admin only); null when the settings were never changed. */
+  lastChange: BillingSettingsChange | null;
+}
+
+/** Latest entry of the billing-settings change history. */
+export interface BillingSettingsChange {
+  at: string; // yyyy-MM-dd
+  /** Who saved it, e.g. "Super Admin". */
+  by: string;
+  /** Optional remarks typed with the change (max 200 characters). */
+  remarks: string | null;
 }
 
 /** Form payload; numbers stay strings until the server validates them. */
 export interface BillingSettingsInput {
   rate: string;
   minimum: string;
+  /** Whole number of days, 1–30. */
+  grace_days: string;
+  /** Optional, max 200 characters. */
+  remarks: string;
 }
 
 /** Charges for the current (not yet invoiced) month. */
@@ -282,6 +299,8 @@ export interface RunningCharges {
   /** Parcels rolled over from earlier months below the minimum (already in `parcels`). */
   carriedParcels: number;
   nextInvoiceDate: string; // yyyy-MM-dd
+  /** Due date of that next invoice (nextInvoiceDate + graceDays). */
+  nextDueDate: string; // yyyy-MM-dd
 }
 
 export interface BillingSummary {

@@ -1,7 +1,7 @@
 // A4 invoice / receipt PDF — design-source Invoice-A4.dc.html (794×1123 px sheet → A4 in points, ×0.75).
 // jsPDF + autotable are imported on demand so they stay out of the main bundle.
 import type { Invoice } from '@/api';
-import { day, money, periodLabel } from '@/components/billing/format';
+import { day, graceLabel, graceOf, money, periodLabel } from '@/components/billing/format';
 
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -37,9 +37,14 @@ async function loadImage(src: string): Promise<{ data: string; w: number; h: num
       fr.onerror = rej;
       fr.readAsDataURL(blob);
     });
+    // onload, not img.decode(): decode() can stay pending while the tab is in the background.
     const img = new Image();
-    img.src = data;
-    await img.decode();
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = rej;
+      img.src = data;
+      setTimeout(() => rej(new Error('image load timeout')), 5000);
+    });
     return { data, w: img.naturalWidth, h: img.naturalHeight };
   } catch {
     return null;
@@ -293,7 +298,7 @@ export async function downloadInvoicePdf(inv: Invoice, opts: { receipt?: boolean
           ...doc.splitTextToSize(safe(`Sign in to CariParcel and open Billing, then pay invoice ${inv.id}.`), inner).map((s: string) => ({ s, muted: true })),
         ];
   const calc = doc.splitTextToSize(
-    safe(`RM${money(inv.rate)} for every parcel received at your location during the billing period. Invoices are created on the 1st of each month. If a month comes to less than the minimum, it rolls over to the next month-end invoice.`),
+    safe(`RM${money(inv.rate)} for every parcel received at your location during the billing period. Invoices are created on the 1st of each month and are due ${graceLabel(graceOf(inv))} later. If a month comes to less than the minimum, it rolls over to the next month-end invoice.`),
     inner,
   ) as string[];
   const boxH = px(16 + 18 + 16) + Math.max(payLines.length, calc.length) * lh + px(8);

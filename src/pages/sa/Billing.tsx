@@ -10,12 +10,12 @@ import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { BillingSettingsModal, MarkPaidModal } from '@/components/billing/SaBillingModals';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
-import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
+import { day, dayShort, graceLabel, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { exportExcel } from '@/lib/exportTable';
 import '@/components/billing/billing.css';
 
-/** Overdue first, then other open invoices, then paid; newest month first; then location. */
-const PRI: Record<string, number> = { Overdue: 0, Failed: 1, Unpaid: 1, Processing: 1, Paid: 2 };
+/** Priority: Overdue, Failed, Unpaid, Processing, Paid; then newest month first; then location. */
+const PRI: Record<string, number> = { Overdue: 0, Failed: 1, Unpaid: 2, Processing: 3, Paid: 4 };
 const monthKey = (i: Invoice) => i.periodEnd.slice(0, 7);
 
 /** Super Admin Billing (design: SA-Billing.dc.html): network KPIs, all invoices, mark paid, reminders, settings. */
@@ -100,7 +100,7 @@ export default function SaBilling() {
         title="Billing"
         sub={
           s
-            ? `${rateTxt} per parcel received. Invoiced on the 1st for the previous month. If a month is under RM${money(s.settings.minimum)}, it rolls over to the next month-end invoice.`
+            ? `${rateTxt} per parcel received. Invoiced on the 1st for the previous month and due ${graceLabel(s.settings.graceDays)} later. If a month is under RM${money(s.settings.minimum)}, it rolls over to the next month-end invoice.`
             : 'Invoices for every location.'
         }
       >
@@ -213,9 +213,9 @@ export default function SaBilling() {
       <BillingSettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        onDone={() => {
+        onDone={(saved) => {
           setSettingsOpen(false);
-          toast.success('Billing settings saved', 'New rates apply from the next billing period.');
+          toast.success('Billing settings saved', saved);
           qc.invalidateQueries({ queryKey: ['billing'] });
         }}
       />

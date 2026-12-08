@@ -336,7 +336,7 @@ form[role=dialog] .ctl input:focus{border-color:var(--accent)!important;box-shad
 <div class="bill-stats" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 6px;">
 <div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0; box-shadow: inset 3px 0 0 #FFB020;"><span class="kvl">Outstanding</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;"><span style="font-size: .6em; color: var(--muted); margin-right: 3px;">RM</span>{{bl.outstanding}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{bl.outSub}}</span></div>
 <div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">October so far</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;"><span style="font-size: .6em; color: var(--muted); margin-right: 3px;">RM</span>{{bl.running}}</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">{{bl.runSub}}</span></div>
-<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">Next invoice</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;">Nov 1, 2026</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">for October · due Nov 30</span></div>
+<div style="padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span class="kvl">Next invoice</span><span style="font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;">Nov 1, 2026</span><span style="font-size: 12px; color: var(--muted); font-weight: 600;">for October · due Nov 8</span></div>
 </div>
 <div class="tfit" style="overflow-x: auto; padding: 6px 8px 8px;">
 <table class="zebra rt stk" style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12.5px;">
@@ -1212,7 +1212,7 @@ class Component extends DCLogic {
     };
 
     // ---- Billing sample data (mockup only) ----
-    // RM0.20 per parcel received (Total In). Invoiced on the 1st for the previous month, due at the end of the issue month.
+    // RM0.20 per parcel received (Total In). Invoiced on the 1st for the previous month, due 7 days later (grace period).
     // Minimum invoice RM5.00: invoices are only issued at month end; if the total is below RM5.00 the charges roll over to the next month end.
     var bill = (function (LOCS, st) {
       var RATE = 0.2, MIN = 5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1225,16 +1225,16 @@ class Component extends DCLogic {
       var add = function (l, o) {
         var id = 'INV-2026' + p2(o.im) + '-' + String(l.i + 1).padStart(3, '0');
         var rec = paidMap[id], status = rec ? 'Paid' : ((st.proc || {})[id] ? 'Processing' : o.status);
-        var pd = 3 + ((l.i * 5 + o.im) % 20);
+        var pd = 2 + ((l.i * 5 + o.im) % 6);
         list.push({ id: id, li: l.i, loc: l.name, month: o.month, monthKey: String(o.mk), period: o.period, parcels: o.n, amount: o.n * RATE,
-          issued: o.issued, due: MON[o.im - 1] + ' ' + last(o.im) + ', 2026', status: status, note: o.note || '',
+          issued: o.issued, due: MON[o.im - 1] + ' 8, 2026', status: status, note: o.note || '',
           paidOn: rec ? rec.date : (status === 'Paid' ? MON[o.im - 1] + ' ' + Math.max(pd, o.issueDay || 1) + ', 2026' : ''), method: rec ? rec.method : 'ChipPay',
           ref: rec ? rec.ref : 'CP' + (2600000 + l.i * 7919 + o.im * 131) });
       };
       LOCS.forEach(function (l) {
         [9, 8, 7].forEach(function (m) {
           var n = Math.round(l.total * F[m] * (m === 9 ? G[l.i] : 1)), im = m + 1;
-          var status = m === 9 ? (UNPAID_SEP[l.i] ? (SEP_STATE[l.i] || 'Unpaid') : 'Paid') : (m === 8 && OVERDUE_AUG[l.i] ? 'Overdue' : 'Paid');
+          var status = m === 9 ? (UNPAID_SEP[l.i] ? (SEP_STATE[l.i] || 'Overdue') : 'Paid') : (m === 8 && OVERDUE_AUG[l.i] ? 'Overdue' : 'Paid');
           if (l.i === 6 && m === 7) return; // KM Kedah: July was RM4.00 (below the minimum) and rolled over to August
           if (l.i === 6 && m === 8) {
             // July was only RM 4.00 (20 parcels), below the RM 5.00 minimum, so it rolled into August's month-end invoice

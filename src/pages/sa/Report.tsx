@@ -7,9 +7,9 @@ import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { KpiCard } from '@/components/KpiCard';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast } from '@/components/ui';
-import { initials } from '@/app/auth';
+import { initials, useAuth } from '@/app/auth';
 import { useFeeRate } from '@/components/sa/feeRate';
-import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
+import { exportExcel, type ExportSpec } from '@/lib/exportTable';
 import '@/pages/admin/report.css';
 import './sa-report.css';
 
@@ -122,9 +122,40 @@ export default function SaReport() {
     toast.success('Export started', 'The Excel file will download shortly.');
     exportExcel(spec()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
   };
-  const print = () => {
-    toast.success('Preparing print', 'The report is opening in the print dialog.');
-    printTable(spec());
+  // Print Report = the A4 Sales Report PDF (design SA-Report-A4 / Report-A4) for the generated config, with the search applied.
+  const { user } = useAuth();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const print = async () => {
+    if (!r || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const { downloadReportPdf } = await import('@/lib/reportPdf');
+      const all = !params.loc;
+      const site = all ? undefined : (locations.data ?? []).find((l) => String(l.id) === params.loc)?.name ?? sites[0]?.name;
+      const file = await downloadReportPdf({
+        type: params.type,
+        date: params.date,
+        scope: all ? 'all' : 'location',
+        sa: true,
+        locationName: all ? 'All locations' : (site ?? 'Location'),
+        locationSub: all ? `${locations.data?.length ?? sites.length} Kolej Matrikulasi campuses` : 'Parcel counter',
+        generatedBy: user?.name ?? 'Super Admin',
+        totalIn: r.totalIn,
+        totalOut: r.totalOut,
+        totalSales: r.totalSales,
+        feeRate: rate,
+        locations: sites.map((s) => ({ name: s.shortName || shortSite(s.name), in: s.in, out: s.out, sales: s.sales })),
+        processedBy: r.processedBy,
+        transactions: txFiltered.map((p) => ({ ...p, site: shortSite(p.locationName) })),
+        totalTransactions: tx.length,
+        search: txq,
+      });
+      toast.success('Report downloaded', `${file} has been saved.`);
+    } catch {
+      toast.error('Download failed', "We couldn't create the report PDF. Please try again.");
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   return (
@@ -214,8 +245,8 @@ export default function SaReport() {
             <button type="button" className="btn btn-sm" onClick={excel}>
               <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Export Excel
             </button>
-            <button type="button" className="btn btn-sm" onClick={print}>
-              <Icon name="print" size={14} strokeWidth={1.8} />Print Report
+            <button type="button" className="btn btn-sm" onClick={print} disabled={!r || pdfBusy} aria-busy={pdfBusy}>
+              <Icon name="print" size={14} strokeWidth={1.8} />{pdfBusy ? 'Preparing…' : 'Print Report'}
             </button>
           </div>
         }

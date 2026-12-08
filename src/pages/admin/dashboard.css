@@ -36,6 +36,8 @@
 .due-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
 .due-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
 .due-val .rm { margin-right: 3px; }
+.due-val.is-due { color: var(--amber); }
+.due-val.is-overdue { color: var(--red); }
 .due-div { width: 1px; align-self: stretch; background: var(--border); }
 .due-pay { margin-left: auto; }
 .due-cta { gap: 6px; font-size: 13px; padding: 0 14px; }

@@ -1,5 +1,5 @@
 // Billing display helpers shared by the Billing pages, the invoice drawer and the A4 PDF.
-import { format, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import type { Invoice, InvoiceStatus } from '@/api';
 import type { PillTone } from '@/components/ui';
 
@@ -46,10 +46,19 @@ export const STATUS_OPTIONS = [
   { value: 'Paid', label: 'Paid' },
 ];
 
+/** Grace period when the billing settings haven't loaded (server default). */
+export const DEFAULT_GRACE_DAYS = 7;
+
+/** "7 days" / "1 day". */
+export const graceLabel = (days: number) => `${days} day${days === 1 ? '' : 's'}`;
+
+/** Grace period an issued invoice was issued with: its due date minus its issue date. */
+export const graceOf = (i: Invoice) => differenceInCalendarDays(parseISO(i.dueAt), parseISO(i.issuedAt));
+
 export const isOpen = (i: Invoice) => i.status !== 'Paid';
 export const canPay = (i: Invoice) => i.status === 'Unpaid' || i.status === 'Overdue' || i.status === 'Failed';
 export const sum = (xs: Invoice[]) => xs.reduce((a, i) => a + i.amount, 0);
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** "Due by Oct 31, 2026." / "Overdue. Payment was due on Sep 30, 2026." */
+/** "Due by Oct 8, 2026." / "Overdue. Payment was due on Sep 8, 2026." */
 export const dueLine = (i: Invoice) => (i.status === 'Overdue' ? `Overdue. Payment was due on ${day(i.dueAt)}.` : `Due by ${day(i.dueAt)}.`);

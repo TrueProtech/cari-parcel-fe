@@ -7,7 +7,7 @@ import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
-import { dayShort, isOpen, money, monthLong, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
+import { dayShort, DEFAULT_GRACE_DAYS, graceLabel, isOpen, money, monthLong, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
 import '@/components/billing/billing.css';
 
@@ -46,6 +46,12 @@ export default function Billing() {
   // KPIs
   const open = all.filter(isOpen);
   const nextDue = [...open].sort((a, b) => a.dueAt.localeCompare(b.dueAt))[0];
+  const overdue = open.filter((i) => i.status === 'Overdue');
+  const dueCtx = !open.length
+    ? 'Nothing to pay'
+    : overdue.length
+      ? `${plural(overdue.length, 'overdue invoice')}${open.length > overdue.length ? ` · ${open.length - overdue.length} unpaid` : ''} · was due ${dayShort(nextDue.dueAt)}`
+      : `${plural(open.length, 'unpaid invoice')} · due ${dayShort(nextDue.dueAt)}`;
   const paid = all.filter((i) => i.status === 'Paid');
   const paidSpan = paid.length
     ? (() => {
@@ -58,6 +64,7 @@ export default function Billing() {
   const loading = summary.isPending || invoices.isPending;
   const rateTxt = s ? `RM${money(s.settings.rate)}` : 'RM0.20';
   const minTxt = s ? `RM${money(s.settings.minimum)}` : 'RM5.00';
+  const graceTxt = graceLabel(s?.settings.graceDays ?? DEFAULT_GRACE_DAYS);
 
   return (
     <>
@@ -66,7 +73,7 @@ export default function Billing() {
       <div role="note" className="hint bill-note">
         <BillIcon name="info" size={16} strokeWidth={1.8} />
         <span>
-          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due at the end of that month. Charges under {minTxt} roll over to the next invoice. Pay online with ChipPay.
+          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due {graceTxt} later. Charges under {minTxt} roll over to the next invoice. Pay online with ChipPay.
         </span>
       </div>
 
@@ -79,7 +86,7 @@ export default function Billing() {
           rm
           loading={loading}
           value={money(sum(open))}
-          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? ` · due ${dayShort(nextDue.dueAt)}` : ''}` : 'Nothing to pay'}
+          context={dueCtx}
         />
         <BillKpi
           label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}

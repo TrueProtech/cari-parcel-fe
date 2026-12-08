@@ -1,7 +1,8 @@
 // Billing mock: month-end invoices per location. MOCKUP DATA ONLY (design-source Billing / SA-Billing).
-// Rules: RM rate per parcel received; invoiced on the 1st for the previous month, due at the end of the
-// issue month; a month under the minimum rolls over to the next month-end invoice.
-import { addDays, addMonths, endOfMonth, format, getDaysInMonth, isAfter, startOfMonth, subMonths } from 'date-fns';
+// Rules: RM rate per parcel received; invoiced on the 1st for the previous month, due `graceDays` days after
+// the issue date (default 7); a month under the minimum rolls over to the next month-end invoice.
+// Settings changes only affect invoices not issued yet: issued invoices keep their rate and due date.
+import { addDays, addMonths, endOfMonth, format, getDaysInMonth, isAfter, parseISO, startOfMonth, subMonths } from 'date-fns';
 import type {
   ActionResult, BillingSettings, BillingSettingsInput, BillingSummary, Invoice, InvoiceStatus, MarkPaidInput, RunningCharges,
 } from '../types';
@@ -30,7 +31,19 @@ interface Row extends Omit<Invoice, 'status'> {
   state: State;
 }
 
-const settings: BillingSettings = { rate: 0.2, minimum: 5 };
+const DEFAULT_GRACE_DAYS = 7;
+const REMARKS_MAX = 200;
+
+const settings: BillingSettings = {
+  rate: 0.2,
+  minimum: 5,
+  graceDays: DEFAULT_GRACE_DAYS,
+  // Seeded history entry (design SA-Billing "Last change"), dated before the oldest mock invoice.
+  lastChange: { at: ymd(subMonths(startOfMonth(new Date()), MONTHS_OF_HISTORY)), by: 'Super Admin', remarks: `Set grace period to ${DEFAULT_GRACE_DAYS} days.` },
+};
+
+/** Due date for an invoice issued on `issued` under the current grace period. */
+const dueFor = (issued: Date) => addDays(issued, settings.graceDays);
 
 function contact(locationId: number) {
   if (locationId === ADMIN_LOCATION_ID) return { attn: 'Test User', email: 'test@example.com' };
@@ -62,7 +75,7 @@ function seed(): Row[] {
         continue;
       }
       const issued = addMonths(month, 1);
-      const due = endOfMonth(issued);
+      const due = dueFor(issued);
       const from = carriedFrom ?? month;
       const note = carried
         ? `Includes RM ${money(carried * settings.rate)} (${carried} parcels) from ${format(from, 'MMMM')}, rolled over because ${format(from, 'MMMM')} was below the RM ${money(settings.minimum)} minimum.`
@@ -81,7 +94,7 @@ function seed(): Row[] {
       } else if (k === 2 && l.id === 6) {
         state = 'open'; // past its due date → Overdue
       }
-      const paidOn = addDays(issued, 2 + ((l.id * 5 + k) % 20));
+      const paidOn = addDays(issued, 2 + ((l.id * 5 + k) % 6)); // paid within the grace period
       out.push({
         id: `INV-${format(issued, 'yyyyMM')}-${String(l.id).padStart(3, '0')}`,
         locationId: l.id,
@@ -120,6 +133,16 @@ function shown(row: Row): Invoice {
   return { ...rest, status };
 }
 
+/** Signed-in user's name for the change history (mock session, see ./index). */
+function currentUserName() {
+  try {
+    const raw = sessionStorage.getItem('pms-mock-session');
+    return (raw && (JSON.parse(raw) as { name?: string }).name) || 'Super Admin';
+  } catch {
+    return 'Super Admin';
+  }
+}
+
 const byNewest = (a: Row, b: Row) => b.issuedAt.localeCompare(a.issuedAt) || a.locationId - b.locationId;
 
 function receivedThisMonth(locationId: number) {
@@ -131,6 +154,7 @@ function receivedThisMonth(locationId: number) {
 
 function running(locationIds: number[]): RunningCharges {
   const today = new Date();
+  const nextInvoice = addMonths(startOfMonth(today), 1);
   const carried = locationIds.reduce((a, id) => a + (carry.get(id) ?? 0), 0);
   const parcels = locationIds.reduce((a, id) => a + receivedThisMonth(id), 0) + carried;
   return {
@@ -139,7 +163,8 @@ function running(locationIds: number[]): RunningCharges {
     parcels,
     amount: Math.round(parcels * settings.rate * 100) / 100,
     carriedParcels: carried,
-    nextInvoiceDate: ymd(addMonths(startOfMonth(today), 1)),
+    nextInvoiceDate: ymd(nextInvoice),
+    nextDueDate: ymd(dueFor(nextInvoice)),
   };
 }
 
@@ -156,7 +181,8 @@ const update = (id: string, patch: Partial<Row>) => {
 export const billingMock = {
   /** Admin: own location's summary (rate, running month). */
   async billingSummary(): Promise<BillingSummary> {
-    return delay({ settings: { ...settings }, running: running([ADMIN_LOCATION_ID]), locations: 1 });
+    // Admins don't see the change history (remarks are Super Admin only).
+    return delay({ settings: { ...settings, lastChange: null }, running: running([ADMIN_LOCATION_ID]), locations: 1 });
   },
 
   /** Admin: own location's invoices, newest first. */
@@ -211,13 +237,26 @@ export const billingMock = {
     validate(input as unknown as Record<string, unknown>, { rate: ['required', 'numeric'], minimum: ['required', 'numeric'] });
     const rate = Number(input.rate);
     const minimum = Number(input.minimum);
+    const grace = String(input.grace_days ?? '').trim();
+    const remarks = String(input.remarks ?? '').trim();
     const errors: Record<string, string> = {};
     if (rate <= 0) errors.rate = 'The rate field must be greater than 0.';
     if (minimum < 0) errors.minimum = 'The minimum field must be at least 0.';
+    // Server rules for grace_days: required|integer|between:1,30 (attribute name "grace period").
+    if (!grace) errors.grace_days = 'The grace period field is required.';
+    else if (!/^\d+$/.test(grace)) errors.grace_days = 'The grace period field must be a whole number.';
+    else if (+grace < 1 || +grace > 30) errors.grace_days = 'The grace period must be between 1 and 30.';
+    if (remarks.length > REMARKS_MAX) errors.remarks = `The remarks field must not be greater than ${REMARKS_MAX} characters.`;
     if (Object.keys(errors).length) throw new ApiError(422, Object.values(errors)[0], errors);
-    // Invoices already issued keep their rate; only new charges use the new values.
+
     settings.rate = rate;
     settings.minimum = minimum;
+    settings.graceDays = Number(grace);
+    settings.lastChange = { at: ymd(new Date()), by: currentUserName(), remarks: remarks || null };
+    // Invoices already issued keep the rate and due date they were issued with; only invoices not issued
+    // yet (the next one, and any future-dated row) use the new grace period. Their status is derived from dueAt.
+    const today = ymd(new Date());
+    rows = rows.map((x) => (x.issuedAt > today ? { ...x, dueAt: ymd(dueFor(parseISO(x.issuedAt))) } : x));
     return delay({ status: 'success', message: 'Billing settings saved' });
   },
 };

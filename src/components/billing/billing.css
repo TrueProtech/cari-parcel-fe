@@ -58,6 +58,15 @@
 .bs-facts span { color: var(--muted); font-weight: 600; }
 .bs-facts b { font-weight: 700; text-align: right; }
 .bs-hint { margin: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+/* Grace period / Overdue after / Remarks (design SA-Billing settings form) */
+.bs-fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bs-small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.bs-rmk-lbl { display: flex; justify-content: space-between; gap: 8px; }
+.bs-opt { font-weight: 500; }
+.bs-remarks { height: auto; min-height: 76px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+.bs-last { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 12.5px; }
+.bs-last span { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.bs-last b { font-weight: 600; min-width: 0; }
 .modal-lead { margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; }
 .modal-lead strong { color: var(--text); }
 .modal-stack { display: flex; flex-direction: column; gap: 14px; }

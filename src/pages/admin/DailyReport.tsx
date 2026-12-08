@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { startOfDay } from 'date-fns';
-import { api, type DailyReport as Report, type Parcel, type ReportType } from '@/api';
+import { api, type DailyReport as Report, type Parcel, type ReportType, type SaDailyReport } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { KpiCard } from '@/components/KpiCard';
 import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
-import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
-import { initials } from '@/app/auth';
+import { exportExcel, type ExportSpec } from '@/lib/exportTable';
+import { initials, useAuth } from '@/app/auth';
 import './report.css';
 
 type Loc = Report['locations'][number];
@@ -110,6 +110,46 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   });
   const run = (fn: () => Promise<void> | void) => Promise.resolve(fn()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
 
+  // Print Report = the A4 Sales Report PDF (design Report-A4) for the generated period, with the table search applied.
+  const { user } = useAuth();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const printPdf = async () => {
+    if (!r || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const { downloadReportPdf } = await import('@/lib/reportPdf');
+      const all = sa && !params.loc;
+      const site = sa && params.loc ? locations?.find((l) => String(l.id) === params.loc)?.name : undefined;
+      // The report API has no site name for the admin's own location: take it from their invoices.
+      const own = sa ? undefined : await api.invoices().then((xs) => xs[0]?.locationName, () => undefined);
+      const rows = (r.transactions as (Parcel & { locationName?: string })[]).filter(txMatches(txSearch.trim().toLowerCase()));
+      const sites = (r as Partial<SaDailyReport>).sites;
+      const file = await downloadReportPdf({
+        type: params.type,
+        date: params.date,
+        scope: all ? 'all' : 'location',
+        sa,
+        locationName: all ? 'All locations' : (site ?? own ?? 'Your location'),
+        locationSub: all ? `${locations?.length ?? sites?.length ?? 0} Kolej Matrikulasi campuses` : 'Parcel counter',
+        generatedBy: user?.name ?? (sa ? 'Super Admin' : 'Admin'),
+        totalIn: r.totalIn,
+        totalOut: r.totalOut,
+        totalSales: r.totalSales,
+        feeRate,
+        locations: sites?.map((s) => ({ name: s.shortName, in: s.in, out: s.out, sales: s.sales })),
+        processedBy: r.processedBy,
+        transactions: rows.map((p) => ({ ...p, site: p.locationName?.replace('Kolej Matrikulasi', 'KM') })),
+        totalTransactions: r.transactions.length,
+        search: txSearch,
+      });
+      toast.success('Report downloaded', `${file} has been saved.`);
+    } catch {
+      toast.error('Download failed', "We couldn't create the report PDF. Please try again.");
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   return (
     <>
       <PageHeader crumb={crumb} title="Daily Sales Report">
@@ -198,9 +238,9 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 12l4 5M13 12l-4 5" /></svg>
               Export Excel
             </button>
-            <button type="button" className="btn btn-sm" onClick={() => run(() => printTable(txSpec()))}>
+            <button type="button" className="btn btn-sm" onClick={printPdf} disabled={!r || pdfBusy} aria-busy={pdfBusy}>
               <Icon name="print" size={14} strokeWidth={1.8} />
-              Print Report
+              {pdfBusy ? 'Preparing…' : 'Print Report'}
             </button>
           </div>
         }

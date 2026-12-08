@@ -161,6 +161,8 @@ form[role=dialog] .ctl input:focus{border-color:var(--accent)!important;box-shad
 .dfield{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .dfield input,.dfield select{height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:13px;outline:0}
 .dfield input:disabled{opacity:.65}
+.dfield textarea{min-height:76px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:500;line-height:1.45;outline:0;resize:vertical}
+.dfield textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .dfield input:focus,.dfield select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .sbar{position:relative;width:72px;height:6px;border-radius:999px;background:var(--border);overflow:hidden;flex-shrink:0}
 .sbar>span{position:absolute;inset:0 auto 0 0;border-radius:999px}
@@ -221,7 +223,7 @@ form[role=dialog] .ctl input:focus{border-color:var(--accent)!important;box-shad
 <div style="flex: 1 1 220px; margin-right: auto; display: flex; flex-direction: column; gap: 2px; min-width: 0;">
 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">Super Admin / Billing</span>
 <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;">Billing</h1>
-<span style="font-size: 13px; color: var(--muted); font-weight: 500;">RM0.20 per parcel received. Invoiced on the 1st for the previous month. If a month is under RM5.00, it rolls over to the next month-end invoice.</span>
+<span style="font-size: 13px; color: var(--muted); font-weight: 500;">RM0.20 per parcel received. Invoiced on the 1st for the previous month and due {{graceDays}} days later. If a month is under RM5.00, it rolls over to the next month-end invoice.</span>
 </div>
 <button type="button" class="btn" onClick="{{openBs}}" style="align-self: center; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Billing settings</button>
 <button type="button" class="hamb rail-a" onClick="{{toggleMenu}}" aria-label="{{menuLabel}}" aria-expanded="{{menuExpanded}}" title="{{menuLabel}}" style="display: none; align-self: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); align-items: center; justify-content: center; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="{{menuPath}}"></path></svg></button>
@@ -494,9 +496,13 @@ form[role=dialog] .ctl input:focus{border-color:var(--accent)!important;box-shad
 <div class="drw-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
 <label class="dfield"><span>Rate per parcel (RM)<span class="rq" aria-hidden="true">*</span></span><input type="text" inputmode="decimal" value="0.20" data-name="rate per parcel" data-rules="required|number"></label>
 <label class="dfield"><span>Minimum invoice (RM)<span class="rq" aria-hidden="true">*</span></span><input type="text" inputmode="decimal" value="5.00" data-name="minimum invoice" data-rules="required|number"></label>
+<label class="dfield"><span>Grace period (days)<span class="rq" aria-hidden="true">*</span></span><input type="text" inputmode="numeric" value="{{graceDraft}}" onInput="{{onGrace}}" data-name="grace period" data-rules="required|int|range:1-30"><small style="font-size: 11.5px; color: var(--muted); font-weight: 500;">1–30 days · default 7</small></label>
+<label class="dfield">Overdue after<input type="text" value="{{overdueAfter}}" disabled><small style="font-size: 11.5px; color: var(--muted); font-weight: 500;">Next invoice Nov 1 → due {{nextDue}}</small></label>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--card-2);"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Applies to</span><span style="font-weight: 700; text-align: right;">All campuses</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Charged on</span><span style="font-weight: 700; text-align: right;">Each parcel received</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Invoice date</span><span style="font-weight: 700; text-align: right;">1st of the month, for the previous month</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Due date</span><span style="font-weight: 700; text-align: right;">End of the issue month</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Below the minimum</span><span style="font-weight: 700; text-align: right;">Rolls over to the next month end</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Payment</span><span style="font-weight: 700; text-align: right;">ChipPay</span></div></div>
-<p style="margin: 0; font-size: 12px; color: var(--muted);">Changes apply from the next billing period. Invoices already issued keep the rate they were issued with.</p>
+<label class="dfield"><span style="display: flex; justify-content: space-between; gap: 8px;"><span>Remarks <span style="font-weight: 500;">(optional)</span></span><span style="font-weight: 500;">{{remarkCount}}/200</span></span><textarea maxlength="200" placeholder="Why is this changing? e.g. Extended grace period for the semester break." onInput="{{onRemark}}"></textarea><small style="font-size: 11.5px; color: var(--muted); font-weight: 500;">Saved with the change history. Only super admins can see it.</small></label>
+<sc-if value="{{hasLastChange}}"><div style="display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600; white-space: nowrap;">Last change</span><span style="font-weight: 600; min-width: 0;">{{lastChange}}</span></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--card-2);"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Applies to</span><span style="font-weight: 700; text-align: right;">All campuses</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Charged on</span><span style="font-weight: 700; text-align: right;">Each parcel received</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Invoice date</span><span style="font-weight: 700; text-align: right;">1st of the month, for the previous month</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Due date</span><span style="font-weight: 700; text-align: right;">Invoice date + grace period</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Below the minimum</span><span style="font-weight: 700; text-align: right;">Rolls over to the next month end</span></div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px;"><span style="color: var(--muted); font-weight: 600;">Payment</span><span style="font-weight: 700; text-align: right;">ChipPay</span></div></div>
+<p style="margin: 0; font-size: 12px; color: var(--muted);">Changes apply from the next billing period. Invoices already issued keep the rate and due date they were issued with.</p>
 </div>
 <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border);">
 <button type="button" class="btn" onClick="{{closeBs}}" style="height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;">Cancel</button>
@@ -570,6 +576,8 @@ class Component extends DCLogic {
         if (!v) continue;
         if (r === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'The ' + name + ' field must be a valid email address.';
         if (r === 'number' && isNaN(+v)) return 'The ' + name + ' field must be a number.';
+        if (r === 'int' && !/^\d+$/.test(v)) return 'The ' + name + ' field must be a whole number.';
+        if (r.indexOf('range:') === 0) { var rg = r.slice(6).split('-'); if (+v < +rg[0] || +v > +rg[1]) return 'The ' + name + ' must be between ' + rg[0] + ' and ' + rg[1] + '.'; }
         if (r.indexOf('min:') === 0 && v.length < +r.slice(4)) return 'The ' + name + ' field must be at least ' + r.slice(4) + ' characters.';
       }
       return '';
@@ -1056,7 +1064,7 @@ class Component extends DCLogic {
       };
     };
     // ---- Billing sample data (mockup only) ----
-    // RM0.20 per parcel received (Total In). Invoiced on the 1st for the previous month, due at the end of the issue month.
+    // RM0.20 per parcel received (Total In). Invoiced on the 1st for the previous month, due 7 days later (grace period).
     // Minimum invoice RM5.00: invoices are only issued at month end; if the total is below RM5.00 the charges roll over to the next month end.
     var bill = (function (LOCS, st) {
       var RATE = 0.2, MIN = 5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1069,16 +1077,16 @@ class Component extends DCLogic {
       var add = function (l, o) {
         var id = 'INV-2026' + p2(o.im) + '-' + String(l.i + 1).padStart(3, '0');
         var rec = paidMap[id], status = rec ? 'Paid' : ((st.proc || {})[id] ? 'Processing' : o.status);
-        var pd = 3 + ((l.i * 5 + o.im) % 20);
+        var pd = 2 + ((l.i * 5 + o.im) % 6);
         list.push({ id: id, li: l.i, loc: l.name, month: o.month, monthKey: String(o.mk), period: o.period, parcels: o.n, amount: o.n * RATE,
-          issued: o.issued, due: MON[o.im - 1] + ' ' + last(o.im) + ', 2026', status: status, note: o.note || '',
+          issued: o.issued, due: MON[o.im - 1] + ' 8, 2026', status: status, note: o.note || '',
           paidOn: rec ? rec.date : (status === 'Paid' ? MON[o.im - 1] + ' ' + Math.max(pd, o.issueDay || 1) + ', 2026' : ''), method: rec ? rec.method : 'ChipPay',
           ref: rec ? rec.ref : 'CP' + (2600000 + l.i * 7919 + o.im * 131) });
       };
       LOCS.forEach(function (l) {
         [9, 8, 7].forEach(function (m) {
           var n = Math.round(l.total * F[m] * (m === 9 ? G[l.i] : 1)), im = m + 1;
-          var status = m === 9 ? (UNPAID_SEP[l.i] ? (SEP_STATE[l.i] || 'Unpaid') : 'Paid') : (m === 8 && OVERDUE_AUG[l.i] ? 'Overdue' : 'Paid');
+          var status = m === 9 ? (UNPAID_SEP[l.i] ? (SEP_STATE[l.i] || 'Overdue') : 'Paid') : (m === 8 && OVERDUE_AUG[l.i] ? 'Overdue' : 'Paid');
           if (l.i === 6 && m === 7) return; // KM Kedah: July was RM4.00 (below the minimum) and rolled over to August
           if (l.i === 6 && m === 8) {
             // July was only RM 4.00 (20 parcels), below the RM 5.00 minimum, so it rolled into August's month-end invoice
@@ -1122,7 +1130,9 @@ class Component extends DCLogic {
     IC.receipt = 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3';
     var bst = this.state.bst || 'All', bm = this.state.bm || 'All', bl = this.state.bl || 'All', bq = (this.state.bq || '').toLowerCase();
     var openInv = function (id) { return function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.setState({ iv: id, mp: false }); }; };
-    var PRI = { Overdue: 0, Unpaid: 1, Paid: 2 };
+    var grace = this.state.grace != null ? this.state.grace : (this.props.graceDays != null ? +this.props.graceDays : 7);
+    var gDraft = this.state.gd != null ? this.state.gd : String(grace), gN = +gDraft, gOk = /^\d+$/.test(gDraft) && gN >= 1 && gN <= 30;
+    var PRI = { Overdue: 0, Failed: 1, Unpaid: 2, Processing: 3, Paid: 4 };
     var blist = bill.list.filter(function (i) {
       if (bst !== 'All' && i.status !== bst) return false;
       if (bm !== 'All' && i.monthKey !== bm) return false;
@@ -1166,8 +1176,12 @@ class Component extends DCLogic {
       locOpts: sa.LOCS.map(function (l) { return { v: String(l.i), name: l.name }; }),
       onSearch: function (e) { self.setState({ bq: e.target.value }); },
       onStatus: function (e) { self.setState({ bst: e.target.value }); },
-      bsOn: !!this.state.bs, openBs: function () { self.setState({ bs: true }); }, closeBs: function () { self.setState({ bs: false }); }, stopBs: function (e) { e.preventDefault(); },
-      saveBs: function () { self.setState({ bs: false }); window.pmsToast('success', 'Billing settings saved', 'New rates apply from the next billing period.'); },
+      bsOn: !!this.state.bs, openBs: function () { self.setState({ bs: true, gd: String(grace), rmk: '' }); },
+      remarkDraft: this.state.rmk || '', remarkCount: String((this.state.rmk || '').length), onRemark: function (e) { self.setState({ rmk: e.target.value }); },
+      hasLastChange: true, lastChange: this.state.last || 'Oct 1, 2026 · Super Admin · “Set grace period to 7 days.”',
+      graceDays: String(grace), graceDraft: gDraft, overdueAfter: gOk ? 'Day ' + (gN + 1) + ' of the month' : '—', nextDue: gOk ? 'Nov ' + (gN + 1) + ', 2026' : '—',
+      onGrace: function (e) { self.setState({ gd: e.target.value }); }, closeBs: function () { self.setState({ bs: false }); }, stopBs: function (e) { e.preventDefault(); },
+      saveBs: function () { var g = +(self.state.gd != null ? self.state.gd : grace); var rm = (self.state.rmk || '').trim(); self.setState({ bs: false, grace: g, last: 'Today · Super Admin · ' + (rm ? '“' + rm + '”' : 'No remarks') }); window.pmsToast('success', 'Billing settings saved', 'Grace period ' + g + ' day' + (g === 1 ? '' : 's') + '. The Nov 1 invoice will be due Nov ' + (g + 1) + '.'); },
       onMonth: function (e) { self.setState({ bm: e.target.value }); },
       onLoc: function (e) { self.setState({ bl: e.target.value }); },
       info: blist.length ? 'Showing 1 to ' + Math.min(10, blist.length) + ' of ' + blist.length + ' invoices' : 'No invoices',

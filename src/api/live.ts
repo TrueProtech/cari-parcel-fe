@@ -9,6 +9,13 @@ import type {
 } from './types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** yyyy-MM-dd + n days → yyyy-MM-dd ('' stays ''). */
+const addDaysIso = (iso: string, n: number) => {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const INVOICE_STATUS: Record<string, InvoiceStatus> = { unpaid: 'Unpaid', processing: 'Processing', failed: 'Failed', overdue: 'Overdue', paid: 'Paid' };
 
 // TODO(backend): billing payload is a proposal (design-source Billing / SA-Billing); confirm field names.
@@ -33,8 +40,23 @@ const mapInvoice = (r: any): Invoice => ({
     : null,
 });
 
+// TODO(backend): proposal — settings carry grace_days (1–30, default 7) and the last change
+// ({ changed_at, changed_by, remarks }); due dates are issue date + grace_days, computed server-side at issue.
+const DEFAULT_GRACE_DAYS = 7;
+const mapBillingSettings = (r: any): BillingSettings => {
+  const lc = r?.last_change ?? null;
+  return {
+    rate: Number(r?.rate ?? 0),
+    minimum: Number(r?.minimum ?? 0),
+    graceDays: Number(r?.grace_days ?? DEFAULT_GRACE_DAYS),
+    lastChange: lc
+      ? { at: String(lc.changed_at ?? lc.at ?? '').slice(0, 10), by: lc.changed_by ?? lc.by ?? '', remarks: lc.remarks || null }
+      : null,
+  };
+};
+
 const mapBillingSummary = (r: any): BillingSummary => ({
-  settings: { rate: Number(r.rate ?? r.settings?.rate ?? 0), minimum: Number(r.minimum ?? r.settings?.minimum ?? 0) },
+  settings: mapBillingSettings(r.settings ?? r),
   running: {
     periodStart: String(r.running?.period_start ?? '').slice(0, 10),
     periodEnd: String(r.running?.period_end ?? '').slice(0, 10),
@@ -42,6 +64,10 @@ const mapBillingSummary = (r: any): BillingSummary => ({
     amount: Number(r.running?.amount ?? 0),
     carriedParcels: Number(r.running?.carried_parcels ?? 0),
     nextInvoiceDate: String(r.running?.next_invoice_date ?? '').slice(0, 10),
+    // TODO(backend): proposal — next_due_date; falls back to next invoice date + grace_days.
+    nextDueDate: r.running?.next_due_date
+      ? String(r.running.next_due_date).slice(0, 10)
+      : addDaysIso(String(r.running?.next_invoice_date ?? '').slice(0, 10), Number(r.grace_days ?? r.settings?.grace_days ?? DEFAULT_GRACE_DAYS)),
   },
   locations: Number(r.locations ?? 1),
 });
@@ -272,9 +298,10 @@ export const liveApi = {
   saSendInvoiceReminder: (id: string) => http.post<ActionResult>(`/super-admin/billing/invoices/${encodeURIComponent(id)}/remind`),
 
   async saBillingSettings(): Promise<BillingSettings> {
-    const r: any = await http.get('/super-admin/api/billing/settings');
-    return { rate: Number(r.rate ?? 0), minimum: Number(r.minimum ?? 0) };
+    return mapBillingSettings(await http.get('/super-admin/api/billing/settings'));
   },
 
+  // TODO(backend): proposal — also posts grace_days (required|integer|between:1,30) and remarks (nullable|max:200);
+  // the server should store remarks in the change history and recompute due dates of not-yet-issued invoices only.
   saSaveBillingSettings: (input: BillingSettingsInput) => http.post<ActionResult>('/super-admin/billing/settings', { ...input }),
 };

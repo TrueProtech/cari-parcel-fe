@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CariParcel – Sales Report (A4)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EAF0}
+@page{size:A4;margin:0}
+@media print{body{background:#FFFFFF}.sheet{box-shadow:none!important}}
+.sheet *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6274}
+.kpi{padding:10px 12px;border-radius:10px;border:1px solid #E5E5EB;display:flex;flex-direction:column;gap:6px}
+.kpi b{font-size:18px;font-weight:800;line-height:1}
+.kpi b small{font-size:.55em;margin-right:3px;color:#5E6274;font-weight:700}
+.kpi i{font-style:normal;font-size:10.5px;color:#5E6274;font-weight:600}
+.tb{width:100%;border-collapse:collapse;font-size:10px}
+.tb th{font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5E6274;text-align:left;padding:6px 5px;white-space:nowrap;border-bottom:1px solid #D9DAE2;background:#F5F5F9}
+.tb td{padding:5px 5px;border-bottom:1px solid #EEEEF3;vertical-align:top}
+.tb .r{text-align:right}
+.tb tfoot td{font-weight:800;border-bottom:0;border-top:1px solid #D9DAE2;padding-top:8px}
+.tb .nw{white-space:nowrap}
+.tb .dt span+span{color:#5E6274;margin-left:4px}
+.tb .trk{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.off{display:none}
+.tb.sm{font-size:9.5px}.tb.sm td,.tb.sm th{padding-left:4px;padding-right:4px}.tb.sm .pill{font-size:9px;padding:2px 5px}
+.pill.c{background:#E2F5EA;color:#0F6A3C}
+.pill.a{background:#FFF1D6;color:#7A4C00}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h2{margin:0;font-size:12.5px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+.sec h2 span{font-size:10.5px;font-weight:600;color:#5E6274}
+</style>
+</helmet>
+<div class="sheet" style="width: 794px; height: 1123px; margin: 0 auto; background: #FFFFFF; color: #141418; font-family: 'Manrope', system-ui, sans-serif; font-size: 11.5px; line-height: 1.45; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+
+<div aria-hidden="true" style="height: 8px; background: #160CE6;"></div>
+
+<div style="flex-grow: 1; padding: 30px 40px 0; display: flex; flex-direction: column; gap: 14px;">
+
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;">
+<div style="display: flex; align-items: center; gap: 12px;">
+<span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E5EB; display: flex; align-items: center; justify-content: center;"><img src="/_blob/63b2be19b1dd096c424ffa3367a3e330" alt="" style="width: 30px; height: 30px; display: block;"></span>
+<span style="display: flex; flex-direction: column; gap: 6px;">
+<img src="/_blob/af8fb61f30ca7585583148ac52e4bbec" alt="CariParcel" style="height: 17px; width: auto; display: block; align-self: flex-start;">
+<span style="font-size: 11px; color: #5E6274; font-weight: 600;">{{subtitle}}</span>
+</span>
+</div>
+<div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+<span style="font-size: 22px; font-weight: 800; letter-spacing: .06em; line-height: 1; text-transform: uppercase;">{{title}}</span>
+<span class="num" style="font-size: 13px; font-weight: 700; color: #160CE6;">{{period}}</span>
+</div>
+</header>
+
+<section style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; padding: 10px 0; border-top: 1px solid #E5E5EB; border-bottom: 1px solid #E5E5EB;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<span class="lbl">Location</span>
+<span style="font-weight: 800;">{{locName}}</span>
+<span style="color: #5E6274;">{{locSub}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<span class="lbl">Report</span>
+<span style="font-weight: 800;">{{typeLabel}}</span>
+<span class="num" style="color: #5E6274;">{{range}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<span class="lbl">Generated</span>
+<span class="num" style="font-weight: 800;">28 Oct 2026, 10:42</span>
+<span style="color: #5E6274;">by {{generatedBy}}</span>
+</div>
+</section>
+
+<section aria-label="Summary" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
+<div class="kpi"><span class="lbl">Total In (Received)</span><b class="num">{{k.in}}</b><i>parcels received</i></div>
+<div class="kpi"><span class="lbl">Total Out (Completed)</span><b class="num">{{k.out}}</b><i>parcels collected</i></div>
+<div class="kpi"><span class="lbl">Total Sales (Paid)</span><b class="num"><small>RM</small>{{k.sales}}</b><i>{{salesSub}}</i></div>
+<div class="kpi" style="background: #F2F1FF; border-color: #DCDAFD;"><span class="lbl" style="color: #160CE6;">{{feeLabel}}</span><b class="num" style="color: #160CE6;"><small style="color: #160CE6;">RM</small>{{k.fee}}</b><i>{{k.in}} in × RM0.20</i></div>
+</section>
+
+<section style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start;">
+<sc-if value="{{isAll}}" hint-placeholder-val="{{false}}">
+<div class="sec">
+<h2>Location Breakdown <span>{{locCount}} locations</span></h2>
+<table class="tb">
+<thead><tr><th>Location</th><th class="r">In</th><th class="r">Out</th><th class="r">Sales (RM)</th></tr></thead>
+<tbody><sc-for list="{{locations}}" as="l" hint-placeholder-count="8"><tr><td style="font-weight: 600;">{{l.short}}</td><td class="r num">{{l.in}}</td><td class="r num">{{l.out}}</td><td class="r num">{{l.sales}}</td></tr></sc-for></tbody>
+<tfoot><tr><td>Total</td><td class="r num">{{k.in}}</td><td class="r num">{{k.out}}</td><td class="r num">{{k.sales}}</td></tr></tfoot>
+</table>
+</div>
+</sc-if>
+<div class="sec">
+<h2>Processed By <span>person in charge</span></h2>
+<table class="tb">
+<thead><tr><th>Person in Charge</th><th class="r">Parcels</th><th class="r">Amount (RM)</th></tr></thead>
+<tbody><sc-for list="{{pics}}" as="u" hint-placeholder-count="3"><tr><td style="font-weight: 600;">{{u.name}}</td><td class="r num">{{u.parcels}}</td><td class="r num">{{u.amount}}</td></tr></sc-for></tbody>
+<tfoot><tr><td>Total</td><td class="r num">{{k.out}}</td><td class="r num">{{k.sales}}</td></tr></tfoot>
+</table>
+</div>
+<sc-if value="{{isCampus}}" hint-placeholder-val="{{true}}">
+<div style="padding: 12px 14px; border-radius: 10px; background: #F5F5F9; display: flex; flex-direction: column; gap: 6px;">
+<span class="lbl">How the figures are counted</span>
+<span style="color: #5E6274; font-size: 10.5px;"><strong style="color: #141418;">Total In</strong>: parcels received in the period. <strong style="color: #141418;">Total Out</strong>: parcels collected in the period. <strong style="color: #141418;">Total Sales</strong>: amount paid on collected parcels. <strong style="color: #141418;">System Fee</strong>: RM0.20 for each parcel received, billed on your monthly invoice (not collected at the counter).</span>
+</div>
+</sc-if>
+</section>
+
+<section class="sec">
+<h2>Transaction Details <span>{{txCaption}}</span></h2>
+<table class="{{txCls}}">
+<thead><tr><th>Tracking Number</th><th class="{{locCol}}">Location</th><th>Shelf</th><th>Added By</th><th>Processed By</th><th>Date Added</th><th>Date Received</th><th class="r">Amount (RM)</th><th>Status</th></tr></thead>
+<tbody><sc-for list="{{tx}}" as="t" hint-placeholder-count="10"><tr>
+<td class="trk num">{{t.tracking}}</td>
+<td class="{{locCol}}">{{t.site}}</td>
+<td class="num nw">{{t.shelf}}</td>
+<td>{{t.addedBy}}</td>
+<td>{{t.processedBy}}</td>
+<td class="num nw"><span class="dt"><span>{{t.addD}}</span><span>{{t.addT}}</span></span></td>
+<td class="num nw"><span class="dt"><span>{{t.recD}}</span><span>{{t.recT}}</span></span></td>
+<td class="r num" style="font-weight: 700;">{{t.amount}}</td>
+<td><span class="{{t.pillClass}}">{{t.status}}</span></td>
+</tr></sc-for></tbody>
+<tfoot class="{{footCls}}"><tr><td colspan="6">Total paid ({{k.out}} parcels collected)</td><td class="r num">{{k.sales}}</td><td></td></tr></tfoot>
+</table>
+<sc-if value="{{isAll}}" hint-placeholder-val="{{false}}"><span style="font-size: 10.5px; color: #5E6274; font-weight: 600; text-align: right;">Continued on page 2 →</span></sc-if>
+</section>
+
+<sc-if value="{{isCampus}}" hint-placeholder-val="{{true}}">
+<section style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: auto; padding-bottom: 6px;">
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="height: 30px; border-bottom: 1px solid #141418;"></span><span class="lbl">Prepared by</span><span style="color: #5E6274; font-size: 10.5px;">Name, signature and date</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="height: 30px; border-bottom: 1px solid #141418;"></span><span class="lbl">Verified by</span><span style="color: #5E6274; font-size: 10.5px;">Name, signature and date</span></div>
+</section>
+</sc-if>
+
+</div>
+
+<footer style="margin-top: auto; padding: 12px 40px 18px; display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: #8A8EA0; border-top: 1px solid #EEEEF3;">
+<span>Generated by CariParcel Parcel Management System. Amounts in Malaysian Ringgit (RM).</span>
+<span class="num">{{pageLabel}}</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"enum","options":["Campus (admin)","All locations (super admin)"],"default":"Campus (admin)"},"reportType":{"editor":"enum","options":["Daily","Monthly","Yearly"],"default":"Daily"},"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var all = (this.props.scope || '').indexOf('All') === 0;
+    var type = this.props.reportType || 'Daily';
+    var P = {
+      Daily: { period: 'Thursday, 8 Oct 2026', range: '8 Oct 2026, 00:00 – 23:59' },
+      Monthly: { period: 'October 2026', range: '1 – 31 Oct 2026' },
+      Yearly: { period: 'Year 2026', range: '1 Jan – 31 Dec 2026' }
+    }[type];
+    // Sample data: the same figures as the Daily Report screens (Report / SA-Report), Daily, 8 Oct 2026.
+    var ROWS = [
+      ['FLMY7728192004', 'S-1-002', 'Test User', '—', '2026-10-08 14:20:00', '—', '0.00', 'Collection', 0],
+      ['MY992381029305', 'B-1-001', 'Test User', '—', '2026-10-08 16:10:00', '—', '0.00', 'Collection', 3],
+      ['SPXMY3709859317', 'B-2-015', 'Test User', 'Test User', '2026-10-08 12:37:24', '2026-10-09 02:37:24', '2.00', 'Completed', 1],
+      ['SPXMY1775891783', 'S-1-007', 'Test User', '—', '2026-10-08 08:08:47', '—', '0.00', 'Collection', 5],
+      ['EN661771159MY', 'XS-1-003', 'Test User', '—', '2026-10-08 15:41:01', '—', '0.00', 'Collection', 2],
+      ['FLMY6627182910', 'S-1-004', 'Test User', 'Test User', '2026-10-08 09:30:00', '2026-10-09 11:15:00', '1.00', 'Completed', 7],
+      ['JT991827364511', 'S-1-005', 'Test User', 'Test User', '2026-10-08 10:00:00', '2026-10-09 12:45:00', '1.00', 'Completed', 3],
+      ['SPXMY0971234509', 'XS-1-003', 'Test User', 'Test User', '2026-10-07 09:00:00', '2026-10-08 15:30:00', '0.50', 'Completed', 0],
+      ['SPXMY0955432112', 'B-1-004', 'Test User', 'Test User', '2026-10-07 14:00:00', '2026-10-08 17:00:00', '2.00', 'Completed', 6],
+      ['JT859770348247', 'S-1-015', 'Test User', 'Test User', '2026-10-04 08:42:55', '2026-10-08 09:42:55', '1.50', 'Completed', 1],
+      ['JT900532931839', 'S-1-004', 'Test User', 'Test User', '2026-10-07 09:54:52', '2026-10-08 09:54:52', '1.00', 'Completed', 5]
+    ];
+    var SHORT = ['KM Selangor', 'KM Perak', 'KM Johor', 'KM Pulau Pinang', 'KM Melaka', 'KM Negeri Sembilan', 'KM Kedah', 'KM Pahang'];
+    var PEOPLE = ['Test User', 'Nurul Izzah Kamal', 'Daniel Lim Wei Jie', 'Aina Sofea Rahim', 'Kavitha Ramasamy', 'Hafiz Rahman', 'Azman Yusof', 'Siti Aminah Osman'];
+    var split = function (d) { return d === '—' ? ['—', ''] : [d.slice(0, 10), d.slice(11, 16)]; };
+    var tx = ROWS.slice(0, all ? 10 : 11).map(function (r) {
+      var who = all ? PEOPLE[r[8]] : r[2];
+      var a = split(r[4]), b = split(r[5]);
+      return { tracking: r[0], site: SHORT[r[8]], shelf: r[1], addedBy: who, processedBy: r[3] === '—' ? '—' : who,
+        addD: a[0], addT: a[1], recD: b[0], recT: b[1], amount: r[6], status: r[7], pillClass: 'pill ' + (r[7] === 'Completed' ? 'c' : 'a') };
+    });
+    var locations = [
+      { short: 'KM Selangor', in: 7, out: 4, sales: '5.00' }, { short: 'KM Perak', in: 12, out: 9, sales: '13.50' },
+      { short: 'KM Johor', in: 6, out: 5, sales: '6.00' }, { short: 'KM Pulau Pinang', in: 18, out: 14, sales: '19.50' },
+      { short: 'KM Melaka', in: 5, out: 4, sales: '4.50' }, { short: 'KM Negeri Sembilan', in: 13, out: 8, sales: '11.00' },
+      { short: 'KM Kedah', in: 3, out: 3, sales: '3.00' }, { short: 'KM Pahang', in: 9, out: 7, sales: '8.50' }
+    ];
+    var pics = all
+      ? [['Test User', 4, '5.00'], ['Nurul Izzah Kamal', 9, '13.50'], ['Daniel Lim Wei Jie', 5, '6.00'], ['Aina Sofea Rahim', 14, '19.50'], ['Kavitha Ramasamy', 4, '4.50'], ['Hafiz Rahman', 8, '11.00'], ['Azman Yusof', 3, '3.00'], ['Siti Aminah Osman', 7, '8.50']]
+      : [['Test User', 4, '5.00']];
+    var k = all ? { in: '73', out: '54', sales: '71.00', fee: '14.60' } : { in: '7', out: '4', sales: '5.00', fee: '1.40' };
+    var txTotal = all ? 127 : 11;
+    var pages = all ? 1 + Math.ceil((txTotal - tx.length) / 32) : 1;
+    return {
+      title: type + ' Sales Report', period: P.period, range: P.range, typeLabel: type + ' report',
+      subtitle: all ? 'Parcel Management System · Super Admin' : 'Parcel Management KM',
+      locName: all ? 'All locations' : 'Kolej Matrikulasi Selangor',
+      locSub: all ? '8 Kolej Matrikulasi campuses' : 'Parcel counter',
+      generatedBy: all ? 'Super Admin' : 'Test User (Manager)',
+      isAll: all, isCampus: !all, k: k,
+      feeLabel: all ? 'System Revenue' : 'System Fee',
+      salesSub: 'from ' + k.out + ' collected',
+      locCount: String(locations.length), locations: locations,
+      pics: pics.map(function (p) { return { name: p[0], parcels: String(p[1]), amount: p[2] }; }),
+      tx: tx, locCol: all ? '' : 'off', txCls: all ? 'tb sm' : 'tb', footCls: all ? 'off' : '',
+      txCaption: all ? 'showing 1–' + tx.length + ' of ' + txTotal : txTotal + ' transactions',
+      pageLabel: 'Page 1 of ' + pages
+    };
+  }
+}
+</script>
+</body>
+</html>

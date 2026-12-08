@@ -105,7 +105,7 @@ body{margin:0;background:#E9EAF0}
 </div>
 <div style="padding: 16px 18px; border-radius: 12px; background: #F5F5F9; display: flex; flex-direction: column; gap: 8px;">
 <span class="lbl">How this is calculated</span>
-<span style="color: #5E6274;">RM0.20 for every parcel received at your location during the billing period. Invoices are created on the 1st of each month. If a month comes to less than RM5.00, it rolls over to the next month-end invoice.</span>
+<span style="color: #5E6274;">RM0.20 for every parcel received at your location during the billing period. Invoices are created on the 1st of each month and are due 7 days later. If a month comes to less than RM5.00, it rolls over to the next month-end invoice.</span>
 </div>
 </section>
 
@@ -122,8 +122,8 @@ class Component extends DCLogic {
   renderVals() {
     var st = this.props.status || 'Unpaid';
     var inv = { id: 'INV-202610-001', loc: 'Kolej Matrikulasi Selangor', attn: 'Test User', email: 'test@kmselan.edu.my',
-      issued: 'Oct 1, 2026', due: 'Oct 31, 2026', period: 'Sep 1–30, 2026', parcels: '50', amount: '10.00',
-      paidOn: 'Oct 14, 2026', method: 'ChipPay', ref: 'CP2601441' };
+      issued: 'Oct 1, 2026', due: 'Oct 8, 2026', period: 'Sep 1–30, 2026', parcels: '50', amount: '10.00',
+      paidOn: 'Oct 6, 2026', method: 'ChipPay', ref: 'CP2601441' };
     var T = { Unpaid: ['#FFF1D6', '#7A4C00'], Paid: ['#E2F5EA', '#0F6A3C'], Overdue: ['#FDE8E8', '#A3221A'] }[st];
     return {
       inv: inv, status: st.toUpperCase(), isPaid: st === 'Paid', notPaid: st !== 'Paid',
