@@ -50,6 +50,11 @@
 .arr { transition: transform .2s; }
 .lfoot { position: relative; text-align: center; font-size: 12px; color: #5E6274; }
 .lfoot span { color: #E5484D; }
+.lpublic { margin: 18px 0 0; text-align: center; font-size: 12.5px; color: #5E6274; }
+.lpublic a { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; color: #160CE6; font-weight: 700; text-decoration: none; }
+.lpublic a:hover { text-decoration: underline; }
+.lpublic a svg { transition: transform .15s; }
+.lpublic a:hover svg { transform: translateX(2px); }
 .lhint { margin-top: 14px; font-size: 11.5px; color: #8E8E98; text-align: center; }
 
 /* Animations */

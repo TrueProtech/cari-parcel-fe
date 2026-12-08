@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { ApiError, USE_MOCK } from '@/api';
 import { homeFor, useAuth } from '@/app/auth';
@@ -110,6 +110,9 @@ export default function Login() {
                 </>
               )}
             </button>
+            <p className="lpublic rise" style={{ animationDelay: '.72s' }}>
+              Looking for your parcel? <Link to="/track">Track your parcel<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>
+            </p>
             {USE_MOCK && import.meta.env.DEV && (
               <p className="lhint">Mock login: admin / password · superadmin / password</p>
             )}
