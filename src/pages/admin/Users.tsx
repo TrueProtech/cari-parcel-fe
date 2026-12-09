@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
-import { api, type User, type UserInput, type UserLevel } from '@/api';
+import { api, ApiError, type User, type UserInput, type UserLevel } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 
+// Admins are created by CariParcel; an admin row keeps its level.
 export const LEVEL_OPTIONS: { value: UserLevel; label: string }[] = [
   { value: 'staff', label: 'Staff' },
   { value: 'manager', label: 'Manager' },
-  { value: 'admin', label: 'Admin' },
 ];
+const ADMIN_LEVEL: { value: UserLevel; label: string }[] = [{ value: 'admin', label: 'Admin' }];
 
 type Row = User & { n: number };
 const col = createColumnHelper<Row>();
@@ -36,7 +37,7 @@ export default function Users() {
       toast.success('User deleted', 'The user can no longer log in.');
       refresh();
     },
-    onError: () => toast.error(),
+    onError: (err) => toast.error(undefined, err instanceof ApiError && err.status === 403 ? err.message : undefined),
     onSettled: () => setDeleting(null),
   });
 
@@ -214,7 +215,7 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
         <Field
           label="Level"
           error={e.level}
-          control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={LEVEL_OPTIONS} invalid={!!e.level} />}
+          control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={v.level === 'admin' ? ADMIN_LEVEL : LEVEL_OPTIONS} invalid={!!e.level} />}
         />
         {isEdit && (
           <Field
