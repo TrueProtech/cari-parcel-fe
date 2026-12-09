@@ -52,6 +52,9 @@ const PARCEL_SORT: Record<string, string> = {
   dateProcessed: 'date_received',
 };
 
+/** Reports take YYYY-MM-DD (daily), YYYY-MM (monthly) or YYYY (yearly); anything else returns nothing. */
+export const reportDate = (type: ReportType, date: string) => (type === 'monthly' ? date.slice(0, 7) : type === 'yearly' ? date.slice(0, 4) : date);
+
 // Report "type" sorts by shelf location (it starts with the category prefix).
 const REPORT_SORT: Record<string, string> = { ...PARCEL_SORT, location: 'type', amount: 'total_paid' };
 const MERCHANT_SORT: Record<string, string> = { code: 'client_code', platformFee: 'platform_fee' };
@@ -334,13 +337,13 @@ export const liveApi = {
   },
 
   async dailyReport(type: ReportType, date: string): Promise<DailyReport> {
-    const [r, cfg] = await Promise.all([http.get<any>('/api/web/reports/sales', { type, date }), http.get<any>('/api/web/configs')]);
+    const [r, cfg] = await Promise.all([http.get<any>('/api/web/reports/sales', { type, date: reportDate(type, date) }), http.get<any>('/api/web/configs')]);
     return mapReport(r, prefixTypes(cfg.categories ?? []));
   },
 
   /** Report transactions, paged. Search matches tracking/matric no. and staff short names. */
   async reportParcels(type: ReportType, date: string, q: ListQuery): Promise<Paged<Parcel>> {
-    return toPaged(await http.get('/api/web/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date }), mapParcel);
+    return toPaged(await http.get('/api/web/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date: reportDate(type, date) }), mapParcel);
   },
 
   async users(q: ListQuery): Promise<Paged<User>> {
@@ -459,7 +462,7 @@ export const liveApi = {
 
   async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
     const [r, cfg, merchants] = await Promise.all([
-      http.get<any>('/api/super/reports/sales', { type, date, location_id: locationId }),
+      http.get<any>('/api/super/reports/sales', { type, date: reportDate(type, date), location_id: locationId }),
       locationId ? http.get<any>(`/api/super/locations/${locationId}/configs`) : null,
       getAll('/api/super/merchants'),
     ]);
@@ -479,7 +482,7 @@ export const liveApi = {
   },
 
   async saReportParcels(type: ReportType, date: string, locationId: number | undefined, q: ListQuery): Promise<Paged<SaParcel>> {
-    return toPaged(await http.get('/api/super/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date, location_id: locationId }), mapSaParcel);
+    return toPaged(await http.get('/api/super/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date: reportDate(type, date), location_id: locationId }), mapSaParcel);
   },
 
   async saUsers(locationId?: number): Promise<SaUser[]> {
