@@ -82,7 +82,7 @@ const scol = createColumnHelper<SuperAdminAccount>();
 
 const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
 
-/** Step 1 (design SA-Users): Super Admin accounts — access to all locations; Add Super Admin. */
+/** Step 1 (design SA-Users): Super Admin accounts — access to all locations. View/edit only: super admins cannot create super admins. */
 function SuperAdmins() {
   const toast = useToast();
   const [target, setTarget] = useState<UserDrawerTarget>(null);
@@ -142,9 +142,6 @@ function SuperAdmins() {
             </label>
             <span className="vsep" aria-hidden="true" />
             <ExportActions onExcel={excel} />
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'createSuper' })}>
-              <Icon name="plus" size={14} strokeWidth={2} />Add Super Admin
-            </button>
           </div>
         }
       >
