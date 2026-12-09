@@ -56,7 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSuspended(null);
   }, [qc]);
 
-  return <Ctx.Provider value={{ user, ready, suspended, login, logout }}>{children}</Ctx.Provider>;
+  const refresh = useCallback(async () => {
+    setUser(await api.me());
+  }, []);
+
+  return <Ctx.Provider value={{ user, ready, suspended, login, logout, refresh }}>{children}</Ctx.Provider>;
 }
 
 /** Route guard: signed in + correct role, else redirect. A suspended owner only gets Billing. */

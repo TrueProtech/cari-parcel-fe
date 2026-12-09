@@ -8,6 +8,8 @@ interface AuthApi {
   suspended: string | null;
   login: (username: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  /** Re-read the signed-in user, e.g. after a suspension is lifted. */
+  refresh: () => Promise<void>;
 }
 
 /** Only the admin who owns the bill sees Billing. */

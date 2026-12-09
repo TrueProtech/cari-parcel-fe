@@ -1,7 +1,8 @@
-import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
-import { ADMIN_NAV, SA_NAV } from '@/app/nav';
+import { useToast } from '@/components/ui';
+import { ADMIN_NAV, SA_NAV, type NavItem } from '@/app/nav';
 import { RequireRole, RootRedirect, initials, useAuth } from '@/app/auth';
 import { isBillingOwner } from '@/app/authContext';
 import { NotFound, RouteError } from '@/app/RouteError';
@@ -27,10 +28,17 @@ function useLogout() {
 
 function AdminLayout() {
   const { user } = useAuth();
+  const toast = useToast();
   const onLogout = useLogout();
   const name = user?.name ?? '';
   const nav = isBillingOwner(user) ? ADMIN_NAV : ADMIN_NAV.filter((n) => n.to !== '/billing');
-  return <AppShell nav={nav} subtitle="Parcel Management KM" homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} />;
+  // A suspended owner can only reach Billing.
+  const onNavClick = (item: NavItem, e: MouseEvent) => {
+    if (!user?.suspended || item.to === '/billing') return;
+    e.preventDefault();
+    toast.error('Account suspended', 'Only Billing is available until the suspension is lifted.');
+  };
+  return <AppShell nav={nav} subtitle="Parcel Management KM" homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} onNavClick={onNavClick} />;
 }
 
 function OwnerOnly({ children }: { children: ReactNode }) {

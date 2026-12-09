@@ -138,6 +138,7 @@ export const mapBilling = (b: any): BillingSummary => {
     onlinePayment: b.online_payment === true,
     paymentGraceDays: Number(b.payment_grace_days ?? 0),
     suspended: b.suspended === true,
+    suspendedManually: b.suspended_manually === true,
     suspendReason: b.suspend_reason ?? null,
   };
 };

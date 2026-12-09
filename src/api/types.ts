@@ -302,6 +302,8 @@ export interface BillingSummary {
   /** Live only. Days after month end an invoice is due. */
   paymentGraceDays?: number;
   suspended?: boolean;
+  /** Suspended by a super admin; paying does not lift it. */
+  suspendedManually?: boolean;
   suspendReason?: string | null;
 }
 

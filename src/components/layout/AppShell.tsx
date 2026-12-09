@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, SidePanelIcon } from '@/components/Icon';
 import { useTheme } from '@/theme/themeContext';
@@ -25,9 +25,11 @@ export interface AppShellProps {
   user: { name: string; initials: string; caption?: string };
   homeTo: string;
   onLogout: () => void;
+  /** Called on a nav click; call e.preventDefault() to stay put. */
+  onNavClick?: (item: NavItem, e: MouseEvent) => void;
 }
 
-export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProps) {
+export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: AppShellProps) {
   const { theme, toggle } = useTheme();
   const location = useLocation();
   // Desktop starts expanded; tablet starts as the 72px icon rail (§4).
@@ -89,7 +91,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
 
           <nav aria-label="Main" className="side-nav">
             {nav.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={item.label}>
+              <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={item.label} onClick={(e) => onNavClick?.(item, e)}>
                 <NavIcon name={item.icon} />
                 <span className="lbl">{item.label}</span>
               </NavLink>

@@ -13,6 +13,7 @@ import { MonthDrawer } from '@/components/billing/MonthBreakdown';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
+import { useAuth } from '@/app/authContext';
 import '@/components/billing/billing.css';
 
 /** Location admin Billing (design: Billing.dc.html): rules note, 4 KPIs, invoice list + drawer, ChipPay. */
@@ -24,7 +25,18 @@ export default function Billing() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
 
-  const summary = useQuery({ queryKey: ['billing', 'summary'], queryFn: () => api.billingSummary() });
+  const { user, refresh } = useAuth();
+  // While suspended, keep checking so the app unlocks once a super admin lifts it.
+  const summary = useQuery({
+    queryKey: ['billing', 'summary'],
+    queryFn: () => api.billingSummary(),
+    refetchInterval: user?.suspended ? 30_000 : false,
+    refetchOnWindowFocus: !!user?.suspended,
+  });
+  const lifted = user?.suspended && summary.data?.suspended === false;
+  useEffect(() => {
+    if (lifted) refresh();
+  }, [lifted, refresh]);
   const invoices = useQuery({
     queryKey: ['billing', 'invoices'],
     queryFn: () => api.invoices(),
@@ -136,7 +148,11 @@ export default function Billing() {
       {s?.suspended && (
         <div role="alert" className="inv-note red">
           <BillIcon name="info" size={16} strokeWidth={1.8} />
-          <span>{s.suspendReason ? `Account suspended: ${s.suspendReason}` : 'Your account is suspended because an invoice is overdue. Pay it to restore access for your team.'}</span>
+          <span>
+            {s.suspendedManually
+              ? `Your account was suspended by CariParcel${s.suspendReason ? `: ${s.suspendReason}` : ''}. Contact CariParcel to restore access for your team.`
+              : 'Your account is suspended because an invoice is overdue. Pay it to restore access for your team.'}
+          </span>
         </div>
       )}
       {confirming && (
