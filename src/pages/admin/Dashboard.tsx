@@ -123,9 +123,13 @@ function AmountDue() {
   const pay = useMutation({
     mutationFn: (id: string) => api.payInvoice(id),
     onSuccess: ({ checkoutUrl }) => {
-      if (checkoutUrl) window.location.assign(checkoutUrl);
-      toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
-      qc.invalidateQueries({ queryKey: ['billing'] });
+      if (checkoutUrl) {
+        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        window.location.assign(checkoutUrl);
+      } else {
+        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        qc.invalidateQueries({ queryKey: ['billing'] });
+      }
     },
     onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
   });

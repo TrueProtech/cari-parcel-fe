@@ -71,10 +71,14 @@ export default function Billing() {
   const pay = useMutation({
     mutationFn: (inv: Invoice) => api.payInvoice(inv.id),
     onSuccess: (r) => {
-      toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
-      // Live: ChipPay hosts the checkout page. The mock has none and just marks the invoice Processing.
-      if (r.checkoutUrl) window.location.assign(r.checkoutUrl);
-      else qc.invalidateQueries({ queryKey: ['billing'] });
+      // No checkout URL means the invoice is already paid (the mock pays at once).
+      if (r.checkoutUrl) {
+        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        window.location.assign(r.checkoutUrl);
+      } else {
+        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        qc.invalidateQueries({ queryKey: ['billing'] });
+      }
     },
     onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
   });
@@ -92,6 +96,7 @@ export default function Billing() {
     queryFn: () => api.invoicePayment(returnNo!),
     enabled: !!returnNo && returnState === 'success',
     refetchInterval: (q) => (q.state.data?.status === 'Paid' || Date.now() - startedAt.current > 60_000 ? false : 3000),
+    refetchIntervalInBackground: true,
   });
   const handled = useRef(false);
   useEffect(() => {

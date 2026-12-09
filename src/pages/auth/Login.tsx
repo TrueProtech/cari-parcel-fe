@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { ApiError, USE_MOCK } from '@/api';
 import { homeFor, useAuth } from '@/app/auth';
@@ -14,13 +14,15 @@ const PARCELS: [number, number, number, number, number, 1 | 2][] = [
 export default function Login() {
   const { user, ready, login } = useAuth();
   const navigate = useNavigate();
+  // Back to the page that sent us here (e.g. a payment return), else the role's home.
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (ready && user) return <Navigate to={homeFor(user)} replace />;
+  if (ready && user) return <Navigate to={from ?? homeFor(user)} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -28,7 +30,7 @@ export default function Login() {
     setError(null);
     try {
       const u = await login(username, password);
-      navigate(homeFor(u), { replace: true });
+      navigate(from ?? homeFor(u), { replace: true });
     } catch (err) {
       // Show the server's message. No client-side rules.
       const msg = err instanceof ApiError ? Object.values(err.fieldErrors)[0] ?? err.message : 'Something went wrong. Please try again.';

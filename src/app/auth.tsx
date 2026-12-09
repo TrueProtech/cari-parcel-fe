@@ -68,7 +68,7 @@ export function RequireRole({ role }: { role: Role }) {
   const { user, ready, suspended, logout } = useAuth();
   const location = useLocation();
   if (!ready) return null;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (user.role !== role) return <Navigate to={homeFor(user)} replace />;
   if (user.suspended && user.billingOwner) {
     if (location.pathname !== '/billing') return <Navigate to="/billing" replace />;
