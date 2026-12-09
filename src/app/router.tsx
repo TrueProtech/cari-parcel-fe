@@ -6,6 +6,8 @@ import { ADMIN_NAV, SA_NAV, type NavItem } from '@/app/nav';
 import { RequireRole, RootRedirect, initials, useAuth } from '@/app/auth';
 import { isBillingOwner } from '@/app/authContext';
 import { NotFound, RouteError } from '@/app/RouteError';
+import { EnglishOnly } from '@/i18n/EnglishOnly';
+import { useTranslation } from 'react-i18next';
 
 // Pages are code-split; charts and export libs stay out of the first load.
 const page = (load: () => Promise<{ default: ComponentType }>) => {
@@ -29,6 +31,7 @@ function useLogout() {
 function AdminLayout() {
   const { user } = useAuth();
   const toast = useToast();
+  const { t } = useTranslation();
   const onLogout = useLogout();
   const name = user?.name ?? '';
   const nav = isBillingOwner(user) ? ADMIN_NAV : ADMIN_NAV.filter((n) => n.to !== '/billing');
@@ -36,9 +39,9 @@ function AdminLayout() {
   const onNavClick = (item: NavItem, e: MouseEvent) => {
     if (!user?.suspended || item.to === '/billing') return;
     e.preventDefault();
-    toast.error('Account suspended', 'Only Billing is available until the suspension is lifted.');
+    toast.error(t('toast.suspendedTitle'), t('toast.suspendedBody'));
   };
-  return <AppShell nav={nav} subtitle="Parcel Management KM" homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} onNavClick={onNavClick} />;
+  return <AppShell nav={nav} subtitle={t('shell.subtitleAdmin')} homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} onNavClick={onNavClick} />;
 }
 
 function OwnerOnly({ children }: { children: ReactNode }) {
@@ -47,11 +50,12 @@ function OwnerOnly({ children }: { children: ReactNode }) {
 }
 
 function SuperAdminLayout() {
+  const { t } = useTranslation();
   const onLogout = useLogout();
   return (
     <AppShell
       nav={SA_NAV}
-      subtitle="Super Admin"
+      subtitle={t('shell.subtitleSa')}
       homeTo="/super-admin"
       user={{ name: 'Super Admin', initials: 'SA', caption: 'All locations' }}
       onLogout={onLogout}
@@ -71,7 +75,8 @@ export const router = createBrowserRouter([
         element: <RequireRole role="admin" />,
         children: [
           {
-            element: <AdminLayout />,
+            // ponytail: English until the merchant pages are translated (i18n phase 2)
+            element: <EnglishOnly><AdminLayout /></EnglishOnly>,
             children: [
               { path: '/dashboard', element: page(() => import('@/pages/admin/Dashboard')) },
               { path: '/parcels', element: page(() => import('@/pages/admin/Parcels')) },
@@ -89,7 +94,7 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/super-admin',
-            element: <SuperAdminLayout />,
+            element: <EnglishOnly><SuperAdminLayout /></EnglishOnly>,
             children: [
               { index: true, element: page(() => import('@/pages/sa/Home')) },
               { path: 'locations', element: page(() => import('@/pages/sa/Locations')) },

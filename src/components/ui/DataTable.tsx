@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   flexRender, getCoreRowModel, getPaginationRowModel, getSortedRowModel, getFilteredRowModel, useReactTable,
   type ColumnDef, type PaginationState, type SortingState, type Row,
@@ -64,6 +65,7 @@ export const ALL_ROWS = 100000;
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 
 export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
+  const { t } = useTranslation();
   const server = props.mode === 'server';
   const [localPage, setLocalPage] = useState<PaginationState>({
     pageIndex: 0,
@@ -104,7 +106,7 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
   const pageCount = Math.max(1, Math.ceil(total / pagination.pageSize));
 
   if (!props.loading && total === 0) {
-    return <div className="card-body"><EmptyBox message={props.emptyMessage ?? 'No data available in table'} /></div>;
+    return <div className="card-body"><EmptyBox message={props.emptyMessage ?? t('table.empty')} /></div>;
   }
 
   return (
@@ -172,8 +174,8 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
       <div className={`tbl-foot${props.ruledFoot ? ' ruled' : ''}`}>
         {props.footerLeft ?? <PageSizeSelect value={pagination.pageSize} onChange={(n) => table.setPagination({ pageIndex: 0, pageSize: n })} options={sizes} />}
         <span className="tbl-info num">
-          <span className="on-desk">Showing {from} to {to} of {total} entries</span>
-          <span className="on-phone">{from}–{to} of {total}</span>
+          <span className="on-desk">{t('table.showing', { from, to, total })}</span>
+          <span className="on-phone">{t('table.showingShort', { from, to, total })}</span>
         </span>
         <Pager page={pagination.pageIndex} pageCount={pageCount} onPage={(p) => table.setPageIndex(p)} />
       </div>
@@ -198,10 +200,11 @@ function cellLabel(def: { header?: unknown; meta?: { label?: string } }): string
 /** Previous · 1 2 3 … N · Next — active page is a filled accent square. */
 export function Pager({ page, pageCount, onPage }: { page: number; pageCount: number; onPage: (p: number) => void }) {
   const pages = pageWindow(page, pageCount);
+  const { t } = useTranslation();
   return (
-    <nav className="pager" aria-label="Pagination">
-      <button type="button" className="pg-step" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">
-        <span className="on-desk">Previous</span>
+    <nav className="pager" aria-label={t('table.pagination')}>
+      <button type="button" className="pg-step" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label={t('table.prevPage')}>
+        <span className="on-desk">{t('table.prev')}</span>
         <span className="on-phone"><Icon name="chevLeft" size={16} strokeWidth={2.2} /></span>
       </button>
       {pages.map((p, i) =>
@@ -213,8 +216,8 @@ export function Pager({ page, pageCount, onPage }: { page: number; pageCount: nu
           </button>
         ),
       )}
-      <button type="button" className="pg-step" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)} aria-label="Next page">
-        <span className="on-desk">Next</span>
+      <button type="button" className="pg-step" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)} aria-label={t('table.nextPage')}>
+        <span className="on-desk">{t('table.next')}</span>
         <span className="on-phone"><Icon name="chevRight" size={16} strokeWidth={2.2} /></span>
       </button>
     </nav>
@@ -238,18 +241,19 @@ function pageWindow(page: number, count: number): number[] {
 
 /** "Show [10] entries" selector. */
 export function PageSizeSelect({ value, onChange, options }: { value: number; onChange: (n: number) => void; options: number[] }) {
+  const { t } = useTranslation();
   return (
     <label className="page-size">
-      Show
+      {t('table.show')}
       <Select
         size="sm"
-        aria-label="Entries per page"
+        aria-label={t('table.perPage')}
         value={String(value)}
         onChange={(v) => onChange(Number(v))}
-        options={options.map((n) => ({ value: String(n), label: n === ALL_ROWS ? 'All' : String(n) }))}
+        options={options.map((n) => ({ value: String(n), label: n === ALL_ROWS ? t('table.all') : String(n) }))}
         style={{ width: 76 }}
       />
-      entries
+      {t('table.entries')}
     </label>
   );
 }
