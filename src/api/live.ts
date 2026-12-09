@@ -211,10 +211,20 @@ export const mapAccount = (a: any): BillingAccount => ({
   suspendReason: a.suspend_reason ?? null,
 });
 
-export const mapAccountBilling = (b: any): AccountBilling => ({
-  summary: mapBilling(b),
-  invoices: (b.invoices ?? []).map((r: any) => mapInvoice(r, b)),
-});
+export const mapAccountBilling = (b: any): AccountBilling => {
+  const over = (b.invoices ?? []).filter((i: any) => i.overdue);
+  return {
+    // The bill carries the account and suspension fields; the counts come from its invoices.
+    account: mapAccount({
+      ...b.account,
+      ...b,
+      overdue_invoices: over.length,
+      max_days_overdue: over.reduce((m: number, i: any) => Math.max(m, Number(i.days_overdue ?? 0)), 0),
+    }),
+    summary: mapBilling(b),
+    invoices: (b.invoices ?? []).map((r: any) => mapInvoice(r, b)),
+  };
+};
 
 const mapAuthUser = (u: any): AuthUser => ({
   id: Number(u.id),

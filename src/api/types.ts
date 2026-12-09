@@ -366,6 +366,7 @@ export interface BillingAccount {
 
 /** An account's bill: same body as the admin's own Billing page. */
 export interface AccountBilling {
+  account: BillingAccount;
   summary: BillingSummary;
   invoices: Invoice[];
 }

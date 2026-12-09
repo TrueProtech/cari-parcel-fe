@@ -89,7 +89,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
 
           <nav aria-label="Main" className="side-nav">
             {nav.map((item) => (
-              <NavLink key={item.to} to={item.to} end className="nav-a" title={item.label}>
+              <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={item.label}>
                 <NavIcon name={item.icon} />
                 <span className="lbl">{item.label}</span>
               </NavLink>

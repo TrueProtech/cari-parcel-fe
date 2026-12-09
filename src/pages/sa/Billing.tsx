@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, type BillingAccount } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -7,7 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Card, DataTable, ExportActions, Select, useToast } from '@/components/ui';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
-import { AccountDrawer, AccountStatusPill } from '@/components/billing/AccountDrawer';
+import { AccountStatusPill } from '@/components/billing/AccountStatusPill';
 import { accountStatus, money, plural } from '@/components/billing/format';
 import { exportExcel } from '@/lib/exportTable';
 import '@/components/billing/billing.css';
@@ -25,7 +26,6 @@ export default function SaBilling() {
   const toast = useToast();
   const [q, setQ] = useState('');
   const [show, setShow] = useState('all');
-  const [openId, setOpenId] = useState<number | null>(null);
 
   const accounts = useQuery({ queryKey: ['billing', 'sa', 'accounts', show], queryFn: () => api.saAccounts(show === 'flagged') });
   const all = useMemo(() => accounts.data ?? [], [accounts.data]);
@@ -33,7 +33,6 @@ export default function SaBilling() {
     const s = q.trim().toLowerCase();
     return s ? all.filter((a) => [a.fullName, a.username, a.email, ...a.locations.map((l) => l.name)].some((v) => v.toLowerCase().includes(s))) : all;
   }, [all, q]);
-  const selected = all.find((a) => a.id === openId) ?? null;
 
   const columns = useMemo(
     () => [
@@ -64,9 +63,9 @@ export default function SaBilling() {
         meta: { act: true, label: 'Action' },
         cell: ({ row }) => (
           <div style={{ textAlign: 'center' }}>
-            <button type="button" className="vbtn" onClick={() => setOpenId(row.original.id)} aria-label={`View ${row.original.fullName}`}>
+            <Link to={`/super-admin/billing/${row.original.id}`} className="vbtn" aria-label={`View ${row.original.fullName}`}>
               <Icon name="eye" size={14} strokeWidth={2} />View
-            </button>
+            </Link>
           </div>
         ),
       }),
@@ -160,7 +159,6 @@ export default function SaBilling() {
         />
       </Card>
 
-      <AccountDrawer key={selected?.id ?? 0} account={selected} onClose={() => setOpenId(null)} />
     </>
   );
 }

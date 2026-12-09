@@ -89,6 +89,7 @@ export const router = createBrowserRouter([
               { path: 'parcels', element: page(() => import('@/pages/sa/Parcels')) },
               { path: 'daily-report', element: page(() => import('@/pages/sa/Report')) },
               { path: 'billing', element: page(() => import('@/pages/sa/Billing')) },
+              { path: 'billing/:id', element: page(() => import('@/pages/sa/BillingAccount')) },
               { path: 'users', element: page(() => import('@/pages/sa/Users')) },
             ],
           },
