@@ -46,9 +46,9 @@ const baseMock = {
     return delay(acc.user, 500);
   },
 
-  async logout() {
+  async logout(): Promise<void> {
     sessionStorage.removeItem(SESSION_KEY);
-    return delay(undefined, 150);
+    await delay(undefined, 150);
   },
 
   async me(): Promise<AuthUser | null> {

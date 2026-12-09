@@ -1,10 +1,11 @@
 import { liveApi } from './live';
 import { mockApi } from './mock';
 
-/** VITE_USE_MOCK=false switches to the real Laravel endpoints. Mock is the default. */
+/** VITE_USE_MOCK=false switches to the real backend. Mock is the default. */
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 
-export const api: typeof mockApi = USE_MOCK ? mockApi : (liveApi as typeof mockApi);
+// Methods the backend does not serve yet fall back to mock data (shown with <SampleTag/>).
+export const api: typeof mockApi = USE_MOCK ? mockApi : { ...mockApi, ...liveApi };
 
 export * from './types';
 export { ApiError } from './http';

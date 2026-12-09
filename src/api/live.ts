@@ -2,49 +2,11 @@
 // backend payloads are confirmed — adjust the `map*` functions, not the pages.
 import { getToken, http, setToken } from './http';
 import type {
-  ActionResult, AuthUser, Category, CategoryInput, LocationSummary, PublicParcel, SaParcel, SaParcelQuery, SaUser, StorageRules, StorageType, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
+  ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type {
-  BillingSettings, BillingSettingsInput, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, MarkPaidInput,
-} from './types';
+import type { ChangePasswordInput } from './types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const INVOICE_STATUS: Record<string, InvoiceStatus> = { unpaid: 'Unpaid', processing: 'Processing', failed: 'Failed', overdue: 'Overdue', paid: 'Paid' };
-
-// TODO(backend): billing payload is a proposal (design-source Billing / SA-Billing); confirm field names.
-const mapInvoice = (r: any): Invoice => ({
-  id: String(r.invoice_no ?? r.id),
-  locationId: Number(r.client_id ?? r.location_id),
-  locationName: r.client_name ?? r.location_name ?? '',
-  attn: r.attn ?? r.admin_name ?? '',
-  email: r.email ?? r.admin_email ?? '',
-  periodStart: String(r.period_start).slice(0, 10),
-  periodEnd: String(r.period_end).slice(0, 10),
-  parcels: Number(r.parcels ?? r.quantity ?? 0),
-  rate: Number(r.rate ?? 0),
-  amount: Number(r.amount ?? 0),
-  issuedAt: String(r.issued_at ?? r.issue_date).slice(0, 10),
-  dueAt: String(r.due_at ?? r.due_date).slice(0, 10),
-  status: INVOICE_STATUS[String(r.status ?? '').toLowerCase()] ?? 'Unpaid',
-  note: r.note ?? null,
-  failedAt: r.failed_at ? String(r.failed_at).slice(0, 10) : null,
-  payment: r.paid_at
-    ? { paidAt: String(r.paid_at).slice(0, 10), method: r.payment_method ?? 'ChipPay', reference: r.payment_ref ?? r.reference ?? '' }
-    : null,
-});
-
-const mapBillingSummary = (r: any): BillingSummary => ({
-  settings: { rate: Number(r.rate ?? r.settings?.rate ?? 0), minimum: Number(r.minimum ?? r.settings?.minimum ?? 0) },
-  running: {
-    periodStart: String(r.running?.period_start ?? '').slice(0, 10),
-    periodEnd: String(r.running?.period_end ?? '').slice(0, 10),
-    parcels: Number(r.running?.parcels ?? 0),
-    amount: Number(r.running?.amount ?? 0),
-    carriedParcels: Number(r.running?.carried_parcels ?? 0),
-    nextInvoiceDate: String(r.running?.next_invoice_date ?? '').slice(0, 10),
-  },
-  locations: Number(r.locations ?? 1),
-});
 const mapParcel = (r: any): Parcel => ({
   id: Number(r.id),
   trackingNum: r.tracking_num ?? r.tracking_number,
@@ -212,83 +174,8 @@ export const liveApi = {
     }));
   },
 
-  /* ---------- Super Admin — TODO(backend §15.8): none of these exist yet; paths are proposals. ---------- */
-
-  async saLocations(startDate?: string, endDate?: string): Promise<LocationSummary[]> {
-    const r: any = await http.get('/super-admin/api/locations', { startDate, endDate });
-    return r.data ?? r;
-  },
-
-  async saParcels(q: SaParcelQuery): Promise<Paged<SaParcel>> {
-    const page = await liveApi.parcels(q);
-    // Expect the backend to add client_id + client_name to each row when called with client_id.
-    return page as Paged<SaParcel>;
-  },
-
-  async saLocationStorage(locationId: number): Promise<{ total: number; types: StorageType[] }> {
-    // The admin dashboard payload already carries storage; ask for it per client_id.
-    const r: any = await http.get('/parcel/dashboard', { client_id: locationId });
-    return r.storage;
-  },
-
-  /** Same report endpoint with a target client_id (omitted = all locations). */
-  async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<DailyReport> {
-    const r: any = await http.get('/parcel/daily-report', { type, date, client_id: locationId ?? 'all' });
-    return mapReport(r);
-  },
-
-  saDeleteParcel: (id: number) => http.post<ActionResult>('/parcel/parcels/delete', { id }),
-
-  async saUsers(locationId?: number): Promise<SaUser[]> {
-    const r: any = await http.get('/super-admin/api/users', { client_id: locationId });
-    return r.data ?? r;
-  },
-
-  saSaveUser: (input: UserInput & { location_id: number }) =>
-    http.post<ActionResult>(input.id !== undefined ? '/parcel/users/update' : '/parcel/users/create', { ...input, client_id: input.location_id }),
-
-  saDeleteUser: (id: number) => http.post<ActionResult>('/parcel/users/delete', { id }),
-
   deleteParcel: (id: number) => http.post<{ status: string; message: string }>('/parcel/parcels/delete', { id }),
 
   // TODO(backend): change-own-password endpoint is not in HANDOVER §7; path is a proposal (Laravel-style fields).
   changePassword: (input: ChangePasswordInput) => http.post<ActionResult>('/user/password', { ...input }),
-
-  /* ---------- Billing — TODO(backend): none of these exist yet; paths are proposals. ---------- */
-
-  async billingSummary(): Promise<BillingSummary> {
-    return mapBillingSummary(await http.get('/parcel/billing/summary'));
-  },
-
-  async invoices(): Promise<Invoice[]> {
-    const r: any = await http.get('/parcel/billing/invoices');
-    return (r.data ?? r).map(mapInvoice);
-  },
-
-  /** Starts a ChipPay payment; the UI redirects to the returned checkout URL (design: data-endpoint). */
-  async payInvoice(id: string): Promise<{ checkoutUrl: string | null }> {
-    const r: any = await http.post(`/parcel/billing/invoices/${encodeURIComponent(id)}/chippay`);
-    return { checkoutUrl: r?.checkout_url ?? r?.url ?? null };
-  },
-
-  async saBillingSummary(): Promise<BillingSummary> {
-    return mapBillingSummary(await http.get('/super-admin/api/billing/summary'));
-  },
-
-  async saInvoices(locationId?: number): Promise<Invoice[]> {
-    const r: any = await http.get('/super-admin/api/billing/invoices', { client_id: locationId });
-    return (r.data ?? r).map(mapInvoice);
-  },
-
-  saMarkInvoicePaid: (id: string, input: MarkPaidInput) =>
-    http.post<ActionResult>(`/super-admin/billing/invoices/${encodeURIComponent(id)}/mark-paid`, { ...input }),
-
-  saSendInvoiceReminder: (id: string) => http.post<ActionResult>(`/super-admin/billing/invoices/${encodeURIComponent(id)}/remind`),
-
-  async saBillingSettings(): Promise<BillingSettings> {
-    const r: any = await http.get('/super-admin/api/billing/settings');
-    return { rate: Number(r.rate ?? 0), minimum: Number(r.minimum ?? 0) };
-  },
-
-  saSaveBillingSettings: (input: BillingSettingsInput) => http.post<ActionResult>('/super-admin/billing/settings', { ...input }),
 };
