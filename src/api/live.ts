@@ -272,6 +272,8 @@ export const liveApi = {
     try {
       // Does nothing server-side; the token just stops being sent.
       if (localStorage.getItem(TOKEN_KIND_KEY) !== 'super') await http.post('/api/web/auth/logout');
+    } catch {
+      // A suspended or offline user must still be able to sign out.
     } finally {
       setToken(null);
       localStorage.removeItem(TOKEN_KIND_KEY);

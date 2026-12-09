@@ -42,9 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const u = await api.login(username, password);
+    // Drop the previous account's cached data and suspension.
+    qc.clear();
+    setSuspended(null);
     setUser(u);
     return u;
-  }, []);
+  }, [qc]);
 
   const logout = useCallback(async () => {
     await api.logout();
