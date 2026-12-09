@@ -41,7 +41,7 @@ Two environment variables control which API the app uses. Put them in `.env.loca
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VITE_USE_MOCK` | `true` | `false` switches to the real Laravel endpoints in `src/api/live.ts` |
+| `VITE_USE_MOCK` | `false` | `true` switches to local mock data (`src/api/mock`); live never mixes in mock data |
 | `VITE_API_BASE` | `''` (same origin) | Base URL of the Laravel app, e.g. `https://parcel.example.com` |
 
 The real client uses the Laravel session cookie and CSRF token (Sanctum style) and maps server validation errors (422) onto form fields. When the app and the API are on different origins, the backend must allow credentialed CORS.

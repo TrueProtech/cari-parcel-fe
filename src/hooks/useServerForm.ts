@@ -3,7 +3,7 @@ import { ApiError } from '@/api';
 import { focusFirstInvalid, useToast } from '@/components/ui';
 
 /**
- * Form state whose only validation is the server's (Laravel 422 → inline field errors, §5).
+ * Form state whose only validation is the server's (422 → inline field errors).
  * Editing a field clears its error; other failures show the error toast and keep the modal open.
  */
 export function useServerForm<T extends object>(initial: T) {
@@ -33,6 +33,8 @@ export function useServerForm<T extends object>(initial: T) {
       if (err instanceof ApiError && err.status === 422 && Object.keys(err.fieldErrors).length) {
         setErrors(err.fieldErrors);
         focusFirstInvalid(ref.current);
+      } else if (err instanceof ApiError && (err.status === 400 || err.status === 403)) {
+        toast.error(undefined, err.message);
       } else {
         toast.error();
       }

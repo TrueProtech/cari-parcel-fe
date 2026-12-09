@@ -8,7 +8,7 @@ import { KpiCard } from '@/components/KpiCard';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { initials } from '@/app/auth';
-import { useFeeRate } from '@/components/sa/feeRate';
+import { useServerList } from '@/hooks/useServerList';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
 import '@/pages/admin/report.css';
 import './sa-report.css';
@@ -35,6 +35,7 @@ const siteColumns = [
   sc.accessor('in', { header: 'In', meta: { align: 'right' } }),
   sc.accessor('out', { header: 'Out', meta: { align: 'right' } }),
   sc.accessor('sales', { header: 'Sales (RM)', meta: { align: 'right' }, cell: (c) => <span style={{ fontWeight: 600 }}>{money(c.getValue())}</span> }),
+  sc.accessor('charges', { header: 'System Revenue (RM)', meta: { align: 'right' }, cell: (c) => { const v = c.getValue(); return v === undefined ? 'N/A' : money(v); } }),
 ];
 
 const pc = createColumnHelper<Person>();
@@ -82,7 +83,6 @@ export default function SaReport() {
   const [draftDate, setDraftDate] = useState(() => startOfDay(new Date()));
   const [draftLoc, setDraftLoc] = useState(''); // '' = All Locations
   const [params, setParams] = useState({ type: draftType, date: toApiDate(draftDate), loc: draftLoc });
-  const [txq, setTxq] = useState('');
 
   const report = useQuery({
     queryKey: ['sa', 'daily-report', params],
@@ -91,21 +91,19 @@ export default function SaReport() {
   });
   const r = report.data;
   const loading = report.isPending || report.isFetching;
-  const settingsRate = useFeeRate();
-  const rate = r?.feeRate ?? settingsRate;
   const sites = r?.sites ?? [];
-  const tx = useMemo(() => r?.transactions ?? [], [r]);
+  // Transactions page on the server; totals above come from the report.
+  const tx = useServerList(
+    ['sa', 'report-tx'],
+    (q) => api.saReportParcels(q.type, q.date, q.loc ? Number(q.loc) : undefined, q),
+    params,
+    10,
+  );
 
-  const txFiltered = useMemo(() => {
-    const q = txq.trim().toLowerCase();
-    if (!q) return tx;
-    return tx.filter((p) => [p.trackingNum, shortSite(p.locationName), p.location, p.addedBy, p.processedBy ?? '', p.status].join(' ').toLowerCase().includes(q));
-  }, [tx, txq]);
-
-  const spec = (): ExportSpec<SaParcel> => ({
+  const spec = async (): Promise<ExportSpec<SaParcel>> => ({
     title: 'Daily Sales Report — Transaction Details',
     filename: `sa-daily-report-${params.date}`,
-    rows: txFiltered,
+    rows: await tx.allRows(),
     columns: [
       { header: 'Tracking Number', value: (p) => p.trackingNum },
       { header: 'Location', value: (p) => p.locationName },
@@ -120,11 +118,11 @@ export default function SaReport() {
   });
   const excel = () => {
     toast.success('Export started', 'The Excel file will download shortly.');
-    exportExcel(spec()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
+    spec().then(exportExcel).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
   };
   const print = () => {
     toast.success('Preparing print', 'The report is opening in the print dialog.');
-    printTable(spec());
+    spec().then(printTable).catch(() => toast.error('Print failed', 'Something went wrong. Please try again.'));
   };
 
   return (
@@ -171,8 +169,8 @@ export default function SaReport() {
               <span className="shimmer" style={{ display: 'block', width: '55%', height: 24 }} />
             ) : (
               <>
-                <span className="kpi-value num"><Money value={(r?.totalIn ?? 0) * rate} /></span>
-                {!!r?.totalIn && <span className="kctx num">{r.totalIn} in × RM{rate.toFixed(2)}</span>}
+                <span className="kpi-value num">{r?.charges === undefined ? 'N/A' : <Money value={r.charges} />}</span>
+                {r?.chargedParcels !== undefined && <span className="kctx num">{r.chargedParcels} parcels charged</span>}
               </>
             )}
           </div>
@@ -209,14 +207,14 @@ export default function SaReport() {
           <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
-              <input type="search" placeholder="Search" aria-label="Search transactions" value={txq} onChange={(e) => setTxq(e.target.value)} />
+              <input type="search" placeholder="Search" aria-label="Search transactions" value={tx.search} onChange={(e) => tx.setSearch(e.target.value)} />
             </label>
             <span className="vsep" aria-hidden="true" />
             <ExportActions onExcel={excel} onPrint={print} />
           </div>
         }
       >
-        <ClientTable columns={txColumns} data={txFiltered} initialSize={10} minWidth={1040} responsive />
+        <DataTable {...tx.table} columns={txColumns} minWidth={1040} pageSizes={SIZES} ruledFoot responsive />
       </Card>
     </>
   );

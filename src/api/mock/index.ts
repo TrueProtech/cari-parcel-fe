@@ -1,23 +1,29 @@
 // Mock implementation of the API contract in src/api/index.ts.
 import type {
-  ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType,
+  ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType,
   PublicParcel, StorageRules, User, UserInput, ChangePasswordInput,
 } from '../types';
-import { validate } from './laravel';
+import { validate } from './validate';
 import { net } from './network';
 import { saMock } from './sa';
 import { billingMock } from './billing';
 import { buildReport } from './report';
 import { ApiError } from '../http';
 import { daysSince, GRACE_DAYS } from '../dates';
-import { db, delay, STORAGE_TYPES } from './db';
+import { db, delay, pageRows, STORAGE_TYPES } from './db';
 
 const SESSION_KEY = 'pms-mock-session';
 
-/** Mock accounts. Real auth is the Laravel login (HANDOVER §7). */
+/** Mock accounts. Real auth is POST /api/web/auth/login. */
 const ACCOUNTS: Record<string, { password: string; user: AuthUser }> = {
-  admin: { password: 'password', user: { id: 1, name: 'Test User', username: 'admin', role: 'admin' } },
-  superadmin: { password: 'password', user: { id: 2, name: 'Super Admin', username: 'superadmin', role: 'super_admin' } },
+  admin: {
+    password: 'password',
+    user: { id: 1, name: 'Test User', username: 'admin', role: 'admin', level: 'admin', billingOwner: true, suspended: false },
+  },
+  superadmin: {
+    password: 'password',
+    user: { id: 2, name: 'Super Admin', username: 'superadmin', role: 'super_admin', level: 'superadmin', billingOwner: false, suspended: false },
+  },
 };
 
 const inRange = (ts: string | null, start?: string, end?: string) =>
@@ -36,19 +42,17 @@ const baseMock = {
   async login(username: string, password: string): Promise<AuthUser> {
     const acc = ACCOUNTS[username.trim().toLowerCase()];
     if (!acc || acc.password !== password) {
-      // Laravel default auth.failed wording (confirmed by product owner).
+      // Same status and wording as the backend.
       await delay(null, 500);
-      throw new ApiError(422, 'These credentials do not match our records.', {
-        username: 'These credentials do not match our records.',
-      });
+      throw new ApiError(401, 'Incorrect username or password!');
     }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(acc.user));
     return delay(acc.user, 500);
   },
 
-  async logout() {
+  async logout(): Promise<void> {
     sessionStorage.removeItem(SESSION_KEY);
-    return delay(undefined, 150);
+    await delay(undefined, 150);
   },
 
   async me(): Promise<AuthUser | null> {
@@ -116,8 +120,12 @@ const baseMock = {
     return delay(buildReport(db.parcels, type, date));
   },
 
-  async users(): Promise<User[]> {
-    return delay([...db.users]);
+  async reportParcels(type: ReportType, date: string, q: ListQuery): Promise<Paged<Parcel>> {
+    return delay(pageRows(buildReport(db.parcels, type, date).transactions, q, (p) => [p.trackingNum, p.matricNum, p.addedBy, p.processedBy]));
+  },
+
+  async users(q: ListQuery): Promise<Paged<User>> {
+    return delay(pageRows(db.users, q, (u) => [u.username, u.fullName, u.shortName, u.email]));
   },
 
   async saveUser(input: UserInput): Promise<ActionResult> {
@@ -226,7 +234,7 @@ const baseMock = {
     return delay(found, 900);
   },
 
-  /** Signed-in user's own password (sidebar "Change password"). Laravel wording for the 422s. */
+  /** Signed-in user's own password (sidebar "Change password"). */
   async changePassword(input: ChangePasswordInput): Promise<ActionResult> {
     validate(input as unknown as Record<string, unknown>, { current_password: ['required'], password: ['required', 'min:8'] });
     const raw = sessionStorage.getItem(SESSION_KEY);

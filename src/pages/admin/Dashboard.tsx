@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { addMonths, format, parseISO } from 'date-fns';
 import { canPay, day, isOpen, money as billMoney, sum } from '@/components/billing/format';
-import { api, fillDays, daysSince, GRACE_DAYS, type Parcel, type StorageType } from '@/api';
+import { isBillingOwner, useAuth } from '@/app/authContext';
+import { api, ApiError, fillDays, daysSince, GRACE_DAYS, type Parcel, type StorageType } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { KpiCard } from '@/components/KpiCard';
@@ -25,6 +26,7 @@ const ICON_STORAGE = svg14(<><rect x="3" y="4" width="18" height="5" rx="1" /><p
 const ICON_BARS = svg14(<path d="M4 20V11M10 20V5M16 20v-8M21 20H3" />);
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const { draft, setDraft, applied, apply, reset } = useAppliedRange(defaultRange());
   const startDate = toApiDate(applied.start);
   const endDate = toApiDate(applied.end);
@@ -57,7 +59,7 @@ export default function Dashboard() {
         </FilterBox>
       </PageHeader>
 
-      <AmountDue />
+      {isBillingOwner(user) && <AmountDue />}
 
       <section aria-label="Summary" className="grid-4">
         <KpiCard icon="total" label="Total Parcel" value={d?.totalParcel ?? 0} spark={tail.map((x) => x.collection + x.completed)} color="var(--accent)" to="/parcels" linkLabel="Open all parcels in Parcels" loading={loading} />
@@ -121,11 +123,15 @@ function AmountDue() {
   const pay = useMutation({
     mutationFn: (id: string) => api.payInvoice(id),
     onSuccess: ({ checkoutUrl }) => {
-      if (checkoutUrl) window.location.assign(checkoutUrl);
-      toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
-      qc.invalidateQueries({ queryKey: ['billing'] });
+      if (checkoutUrl) {
+        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        window.location.assign(checkoutUrl);
+      } else {
+        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        qc.invalidateQueries({ queryKey: ['billing'] });
+      }
     },
-    onError: () => toast.error('Couldn’t reach ChipPay', 'ChipPay didn’t respond. No money was taken. Please try again.'),
+    onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
   });
 
   const loading = summary.isPending || invoices.isPending;

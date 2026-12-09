@@ -35,7 +35,7 @@ export function Card({ title, icon, action, ruled, loading, empty, className = '
         </div>
       )}
       {/* Loading keeps the children's layout (hidden) under the shimmer so the card keeps its size. */}
-      {empty && !loading ? <div className="card-body"><EmptyBox message={empty} /></div> : children}
+      {empty && !loading ? <div className="card-body card-empty"><EmptyBox message={empty} /></div> : children}
       {loading && <div className="card-state shimmer" />}
     </section>
   );

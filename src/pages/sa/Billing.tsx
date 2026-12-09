@@ -1,219 +1,161 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, parseISO } from 'date-fns';
-import { api, type Invoice } from '@/api';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { createColumnHelper } from '@tanstack/react-table';
+import { api, type BillingAccount } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Select, useToast, ExportActions } from '@/components/ui';
+import { Card, DataTable, ExportActions, Select, useToast } from '@/components/ui';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
-import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
-import { BillingSettingsModal, MarkPaidModal } from '@/components/billing/SaBillingModals';
-import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
-import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
+import { AccountStatusPill } from '@/components/billing/AccountStatusPill';
+import { accountStatus, money, plural } from '@/components/billing/format';
 import { exportExcel } from '@/lib/exportTable';
+import { useServerList } from '@/hooks/useServerList';
 import '@/components/billing/billing.css';
 
-/** Overdue first, then other open invoices, then paid; newest month first; then location. */
-const PRI: Record<string, number> = { Overdue: 0, Failed: 1, Unpaid: 1, Processing: 1, Paid: 2 };
-const monthKey = (i: Invoice) => i.periodEnd.slice(0, 7);
+const SHOW = [
+  { value: 'all', label: 'All accounts' },
+  { value: 'flagged', label: 'Suspended only' },
+];
 
-/** Super Admin Billing (design: SA-Billing.dc.html): network KPIs, all invoices, mark paid, reminders, settings. */
+const col = createColumnHelper<BillingAccount>();
+const rm = (n: number) => <b className="num">{money(n)}</b>;
+
+/** Super Admin Billing: one row per billing owner (an admin); all their locations share one bill. */
 export default function SaBilling() {
   const toast = useToast();
-  const qc = useQueryClient();
-  const [q, setQ] = useState('');
-  const [status, setStatus] = useState('All');
-  const [month, setMonth] = useState('All');
-  const [loc, setLoc] = useState('All');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [markPaid, setMarkPaid] = useState<Invoice | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [show, setShow] = useState('all');
 
-  const summary = useQuery({ queryKey: ['billing', 'sa', 'summary'], queryFn: () => api.saBillingSummary() });
-  const invoices = useQuery({ queryKey: ['billing', 'sa', 'invoices'], queryFn: () => api.saInvoices() });
-  const all = useMemo(() => invoices.data ?? [], [invoices.data]);
-  const selected = all.find((i) => i.id === openId) ?? null;
+  // KPIs cover every account; the table pages on the server.
+  const accounts = useQuery({ queryKey: ['billing', 'sa', 'accounts'], queryFn: () => api.saAccounts() });
+  const all = useMemo(() => accounts.data ?? [], [accounts.data]);
+  const { table, search: q, setSearch: setQ, allRows } = useServerList(['billing', 'sa', 'account-list'], api.saAccountList, { flagged: show === 'flagged' });
 
-  const monthOpts = useMemo(() => {
-    const keys = [...new Set(all.map(monthKey))].sort().reverse();
-    return [{ value: 'All', label: 'All months' }, ...keys.map((k) => ({ value: k, label: monthLong(`${k}-01`) }))];
-  }, [all]);
-  const locOpts = useMemo(() => {
-    const m = new Map<number, string>();
-    all.forEach((i) => m.set(i.locationId, i.locationName));
-    return [{ value: 'All', label: 'All locations' }, ...[...m].sort((a, b) => a[0] - b[0]).map(([id, name]) => ({ value: String(id), label: name }))];
-  }, [all]);
-
-  const rows = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return all
-      .filter((i) => (status === 'All' || i.status === status) && (month === 'All' || monthKey(i) === month) && (loc === 'All' || String(i.locationId) === loc))
-      .filter((i) => !s || `${i.id} ${i.locationName}`.toLowerCase().includes(s))
-      .sort((a, b) => PRI[a.status] - PRI[b.status] || monthKey(b).localeCompare(monthKey(a)) || a.locationId - b.locationId);
-  }, [all, q, status, month, loc]);
-
-  const remind = useMutation({
-    mutationFn: (i: Invoice) => api.saSendInvoiceReminder(i.id),
-    onSuccess: () => toast.success('Reminder sent', 'Emailed to the campus admin.'),
-    onError: () => toast.error('Couldn’t send the reminder', 'Something went wrong. Please try again.'),
-  });
-
-  const columns = useMemo(() => invoiceColumns((i) => setOpenId(i.id), true), []);
+  const columns = useMemo(
+    () => [
+      col.accessor('fullName', {
+        header: 'Billing owner',
+        enableSorting: false,
+        meta: { pri: true },
+        cell: ({ row }) => (
+          <span className="nowrap">
+            <b>{row.original.fullName}</b>
+            <span className="nm-s" style={{ display: 'block', color: 'var(--muted)' }}>{row.original.username}</span>
+          </span>
+        ),
+      }),
+      col.display({
+        id: 'locations',
+        header: 'Locations',
+        cell: ({ row }) => <span title={row.original.locations.map((l) => l.name).join(', ')}>{row.original.locations.map((l) => l.code).join(', ') || '—'}</span>,
+      }),
+      col.accessor('outstanding', { header: 'Outstanding (RM)', enableSorting: false, meta: { align: 'right' }, cell: (c) => rm(c.getValue()) }),
+      col.accessor('overdue', { header: 'Overdue (RM)', enableSorting: false, meta: { align: 'right' }, cell: (c) => rm(c.getValue()) }),
+      col.accessor('maxDaysOverdue', { header: 'Days Overdue', enableSorting: false, meta: { align: 'right', lo: true }, cell: (c) => c.getValue() || '—' }),
+      col.accessor('paymentGraceDays', { header: 'Grace Days', enableSorting: false, meta: { align: 'right', lo: true } }),
+      col.display({ id: 'status', header: 'Status', cell: ({ row }) => <AccountStatusPill a={row.original} /> }),
+      col.display({
+        id: 'action',
+        header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
+        meta: { act: true, label: 'Action' },
+        cell: ({ row }) => (
+          <div style={{ textAlign: 'center' }}>
+            <Link to={`/super-admin/billing/${row.original.id}`} className="vbtn" aria-label={`View ${row.original.fullName}`}>
+              <Icon name="eye" size={14} strokeWidth={2} />View
+            </Link>
+          </div>
+        ),
+      }),
+    ],
+    [],
+  );
 
   const excel = () =>
-    exportExcel({
-      title: 'Invoices',
-      filename: 'invoices',
+    allRows().then((rows) => exportExcel({
+      title: 'Billing accounts',
+      filename: 'billing-accounts',
       rows,
       columns: [
-        { header: 'Invoice No.', value: (i) => i.id },
-        { header: 'Location', value: (i) => i.locationName },
-        { header: 'Billing Period', value: (i) => periodLabel(i.periodStart, i.periodEnd) },
-        { header: 'Parcels', value: (i) => i.parcels },
-        { header: 'Amount (RM)', value: (i) => money(i.amount) },
-        { header: 'Issued', value: (i) => day(i.issuedAt) },
-        { header: 'Due', value: (i) => day(i.dueAt) },
-        { header: 'Status', value: (i) => i.status },
-        { header: 'Paid On', value: (i) => (i.payment ? day(i.payment.paidAt) : '') },
-        { header: 'Payment Ref', value: (i) => i.payment?.reference ?? '' },
+        { header: 'Billing owner', value: (a) => a.fullName },
+        { header: 'Username', value: (a) => a.username },
+        { header: 'Locations', value: (a) => a.locations.map((l) => l.name).join(', ') },
+        { header: 'Outstanding (RM)', value: (a) => money(a.outstanding) },
+        { header: 'Overdue (RM)', value: (a) => money(a.overdue) },
+        { header: 'Days overdue', value: (a) => a.maxDaysOverdue },
+        { header: 'Grace days', value: (a) => a.paymentGraceDays },
+        { header: 'Status', value: accountStatus },
+        { header: 'Suspend reason', value: (a) => a.suspendReason ?? '' },
       ],
-    })
-      .then(() => toast.success('Export started', 'The Excel file will download shortly.'))
-      .catch(() => toast.error('Couldn’t export the file', 'Something went wrong. Please try again.'));
+    })).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
 
-  // KPIs
-  const s = summary.data;
-  const open = all.filter(isOpen);
-  const overdue = all.filter((i) => i.status === 'Overdue');
-  const latestIssue = all.map((i) => i.issuedAt).sort().slice(-1)[0];
-  const batch = all.filter((i) => i.issuedAt === latestIssue);
-  const batchPaid = batch.filter((i) => i.status === 'Paid');
-  const loading = summary.isPending || invoices.isPending;
-  const filtered = q || status !== 'All' || month !== 'All' || loc !== 'All';
-  const rateTxt = s ? `RM${money(s.settings.rate)}` : 'RM0.20';
+  const sumOf = (f: (a: BillingAccount) => number) => all.reduce((n, a) => n + f(a), 0);
+  const owing = all.filter((a) => a.outstanding > 0);
+  const late = all.filter((a) => a.overdue > 0);
+  const suspended = all.filter((a) => a.suspended);
+  const manual = suspended.filter((a) => a.suspendedManually).length;
+  const locations = sumOf((a) => a.locations.length);
+  const loading = accounts.isPending;
 
   return (
     <>
       <PageHeader
         crumb="Super Admin / Billing"
         title="Billing"
-        sub={
-          s
-            ? `${rateTxt} per parcel received. Invoiced on the 1st for the previous month. If a month is under RM${money(s.settings.minimum)}, it rolls over to the next month-end invoice.`
-            : 'Invoices for every location.'
-        }
-      >
-        <button type="button" className="btn btn-md" style={{ alignSelf: 'center' }} onClick={() => setSettingsOpen(true)}>
-          <BillIcon name="gear" size={16} strokeWidth={2} />
-          Billing settings
-        </button>
-      </PageHeader>
+        sub="One bill per billing owner, covering every location they own. Months under RM5.00 are carried forward. An overdue invoice suspends all of the owner's locations."
+      />
 
       <section aria-label="Summary" className="sa-kpis">
-        <BillKpi
-          label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}
-          icon="coins"
-          tone="accent"
-          highlight="accent"
-          rm
-          loading={loading}
-          value={s ? money(s.running.amount) : '0.00'}
-          context={s ? `${s.running.parcels.toLocaleString('en-MY')} parcels × ${rateTxt} · invoiced ${dayShort(s.running.nextInvoiceDate)}` : undefined}
-        />
-        <BillKpi label="Outstanding" icon="receipt" tone="amber" rm loading={loading} value={money(sum(open))} context={`${plural(open.length, 'invoice')} not yet paid`} />
+        <BillKpi label="Outstanding" icon="receipt" tone="amber" rm loading={loading} value={money(sumOf((a) => a.outstanding))} context={`${plural(owing.length, 'account')} with unpaid invoices`} />
         <BillKpi
           label="Overdue"
           icon="alert"
           tone="red"
-          highlight={overdue.length ? 'red' : undefined}
+          highlight={late.length ? 'red' : undefined}
           rm
           loading={loading}
-          value={money(sum(overdue))}
-          context={`${plural(overdue.length, 'invoice')} past due`}
+          value={money(sumOf((a) => a.overdue))}
+          context={`${plural(late.length, 'account')} past due`}
         />
-        <BillKpi
-          label={latestIssue ? `Paid in ${format(parseISO(latestIssue), 'MMMM')}` : 'Paid this month'}
-          icon="check"
-          tone="green"
-          rm
-          loading={loading}
-          value={money(sum(batchPaid))}
-          context={batch.length ? `${batchPaid.length} of ${batch.length} ${format(parseISO(batch[0].periodEnd), 'MMMM')} invoices` : undefined}
-        />
+        <BillKpi label="Suspended" icon="alert" tone="red" loading={loading} value={String(suspended.length)} context={`${suspended.length - manual} overdue · ${manual} manual`} />
+        <BillKpi label="Billing accounts" icon="coins" tone="accent" loading={loading} value={String(all.length)} context={plural(locations, 'location')} />
       </section>
 
       <Card
-        id="sa-inv"
+        id="sa-acc"
         ruled
         icon={<BillIcon name="receipt" size={14} strokeWidth={1.8} />}
         title={
           <>
-            <span style={{ color: 'var(--text)' }}>Invoices</span>
-            <span className="cnt num">{rows.length}</span>
+            <span style={{ color: 'var(--text)' }}>Billing accounts</span>
+            <span className="cnt num">{table.total}</span>
           </>
         }
-        empty={!invoices.isPending && all.length === 0 ? 'No invoices yet' : false}
         action={
           <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
-              <input type="search" placeholder="Search invoice or location" aria-label="Search invoice or location" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 200 }} />
+              <input type="search" placeholder="Search owner or location" aria-label="Search owner or location" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 200 }} />
             </label>
             <label className="filter-lbl" style={{ paddingLeft: 0 }}>
-              Status
-              <Select size="sm" aria-label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} style={{ minWidth: 130 }} />
-            </label>
-            <label className="filter-lbl" style={{ paddingLeft: 0 }}>
-              Month
-              <Select size="sm" aria-label="Billing month" value={month} onChange={setMonth} options={monthOpts} style={{ minWidth: 150 }} />
-            </label>
-            <label className="filter-lbl" style={{ paddingLeft: 0 }}>
-              Location
-              <Select size="sm" aria-label="Location" value={loc} onChange={setLoc} options={locOpts} style={{ minWidth: 150, maxWidth: 220 }} />
+              Show
+              <Select size="sm" aria-label="Show" value={show} onChange={setShow} options={SHOW} style={{ minWidth: 150 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onExcel={excel} disabled={!rows.length} />
+            <ExportActions onExcel={excel} disabled={!table.total} />
           </div>
         }
       >
         <DataTable
+          {...table}
           responsive
           columns={columns}
-          data={rows}
-          loading={invoices.isPending}
           minWidth={900}
-          emptyMessage={filtered ? 'No invoices match these filters' : 'No invoices yet'}
-          rowClassName={invoiceRowClass}
+          emptyMessage={show === 'flagged' ? 'No suspended accounts' : q ? 'No accounts match this search' : 'No billing accounts yet'}
+          rowClassName={(a) => (a.suspended ? 'overdue' : undefined)}
         />
       </Card>
 
-      <InvoiceDrawer
-        role="sa"
-        invoice={selected}
-        onClose={() => setOpenId(null)}
-        onRemind={(i) => remind.mutate(i)}
-        reminding={remind.isPending}
-        onMarkPaid={setMarkPaid}
-      />
-      <MarkPaidModal
-        invoice={markPaid}
-        onClose={() => setMarkPaid(null)}
-        onDone={(i) => {
-          setMarkPaid(null);
-          toast.success('Payment recorded', `${i.id} is now marked as paid.`);
-          qc.invalidateQueries({ queryKey: ['billing'] });
-        }}
-      />
-      <BillingSettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        onDone={() => {
-          setSettingsOpen(false);
-          toast.success('Billing settings saved', 'New rates apply from the next billing period.');
-          qc.invalidateQueries({ queryKey: ['billing'] });
-        }}
-      />
     </>
   );
 }

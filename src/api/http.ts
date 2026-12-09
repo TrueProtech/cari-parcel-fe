@@ -7,11 +7,14 @@ export class ApiError extends Error {
   status: number;
   /** First message per field from a 422 validation response. */
   fieldErrors: FieldErrors;
+  /** Machine-readable reason, e.g. ACCOUNT_SUSPENDED. */
+  code?: string;
 
-  constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
+  constructor(status: number, message: string, fieldErrors: FieldErrors = {}, code?: string) {
     super(message);
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.code = code;
   }
 }
 
@@ -72,7 +75,10 @@ async function request<T>(method: Method, path: string, opts: { params?: Params;
       setToken(null);
       window.dispatchEvent(new Event('pms:unauthenticated'));
     }
-    throw new ApiError(res.status, data?.message ?? res.statusText, toFieldErrors(data?.errors));
+    if (res.status === 403 && data?.code === 'ACCOUNT_SUSPENDED') {
+      window.dispatchEvent(new CustomEvent('pms:suspended', { detail: { message: data.message } }));
+    }
+    throw new ApiError(res.status, data?.message ?? res.statusText, toFieldErrors(data?.errors), data?.code);
   }
   return data as T;
 }
