@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 
-function ErrorScreen({ code, title, message, detail, children }: { code: string; title: string; message: string; detail?: ReactNode; children?: ReactNode }) {
+function ErrorScreen({ code, title, message, detail, children, home = true }: { code: string; title: string; message: string; detail?: ReactNode; children?: ReactNode; home?: boolean }) {
   return (
     <main className="error-page">
       <div className="error-card">
@@ -15,9 +15,11 @@ function ErrorScreen({ code, title, message, detail, children }: { code: string;
         {detail}
         <div className="error-actions">
           {children}
-          <Link to="/" className="btn btn-primary">
-            Go to home
-          </Link>
+          {home && (
+            <Link to="/" className="btn btn-primary">
+              Go to home
+            </Link>
+          )}
         </div>
       </div>
     </main>
@@ -26,6 +28,17 @@ function ErrorScreen({ code, title, message, detail, children }: { code: string;
 
 export function NotFound() {
   return <ErrorScreen code="404" title="Page not found" message="The page you're looking for doesn't exist or has been moved." />;
+}
+
+/** Shown to everyone but the billing owner while the location is suspended. */
+export function Suspended({ message, onSignOut }: { message: string; onSignOut: () => void }) {
+  return (
+    <ErrorScreen code="Suspended" title="Account suspended" message={message} home={false}>
+      <button type="button" className="btn btn-primary" onClick={onSignOut}>
+        Sign out
+      </button>
+    </ErrorScreen>
+  );
 }
 
 /** Router errorElement: catches render and lazy-load errors in any route. */

@@ -20,7 +20,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (ready && user) return <Navigate to={homeFor(user.role)} replace />;
+  if (ready && user) return <Navigate to={homeFor(user)} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ export default function Login() {
     setError(null);
     try {
       const u = await login(username, password);
-      navigate(homeFor(u.role), { replace: true });
+      navigate(homeFor(u), { replace: true });
     } catch (err) {
       // Show the server's message (Laravel auth.failed). No client-side rules.
       const msg = err instanceof ApiError ? Object.values(err.fieldErrors)[0] ?? err.message : 'Something went wrong. Please try again.';

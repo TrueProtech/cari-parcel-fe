@@ -4,6 +4,8 @@ import type { AuthUser } from '@/api';
 interface AuthApi {
   user: AuthUser | null;
   ready: boolean;
+  /** Suspension message for a user who is not the billing owner; null when not blocked. */
+  suspended: string | null;
   login: (username: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
