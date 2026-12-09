@@ -191,3 +191,15 @@ One task per row of the "Served" table for admin methods: rewrite method + mappe
 4. **Admin change own password:** backend has `PUT /api/web/users/:id/password` (no current-password check). Use it with own id, or keep mock + Sample chip?
 5. **Admin `/billing` rework** to the new data reuses current components but changes what's shown (no running rate/minimum, adds carried forward, periods). OK to proceed, and keep the Dashboard billing widget re-wired?
 6. **Test data:** is the Railway backend real production with real merchants, or a staging copy? If real, do we have test accounts/locations safe to write to and suspend? CHIP payment there may be live money — is test mode on (`payment.is_test`)?
+
+## Decisions (2026-12-09)
+
+- **Q1:** branches off `main`. Phases 1-2 (and onward) on `feat/live-auth` until told otherwise.
+- **Q2:** follow the backend. Creating a location = `POST /api/super/merchants`; add the admin fields the design lacks (username, password, full name, short name, email, platform fee) to the location drawer.
+- **Q4:** admin uses `PUT /api/web/users/:id/password` on their own id; super admin gets "not available yet".
+- **Q5:** admin billing follows the backend data, but keeps the design's columns and cards; any column or figure the backend does not provide shows `<SampleTag/>` instead of a value.
+- **Q3: ON HOLD.** Design and backend disagree:
+  - Design (current `pages/sa/Billing.tsx`): invoice-centric. One table of every invoice across locations (filters: month, location, status), Outstanding/Overdue KPIs, invoice drawer, mark paid with method + reference, send reminder, global rate/minimum settings modal.
+  - Backend (`/api/super/accounts`): account-centric. One row per billing owner (admin, may own several locations) with outstanding, overdue, overdue count, max days overdue, suspended (overdue/manual + reason), grace days. Actions: grace days, suspend(reason), unsuspend; invoices only per account via `/accounts/:id/billing`; mark paid takes no method/reference.
+  - Gaps: no cross-location invoice list endpoint, no reminder endpoint, no global settings (fee is per location on the merchant, minimum fixed RM5.00).
+  - Until decided, SA Billing stays on mock data with `<SampleTag/>`; Task 5.2 is not started.
