@@ -4,7 +4,7 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus } from './types';
+import type { BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -143,6 +143,56 @@ const mapBilling = (b: any): BillingSummary => {
   };
 };
 
+const mapStorage = (st: any): { total: number; types: StorageType[] } => ({
+  total: Number(st?.capacity ?? 0),
+  types: (st?.types ?? []).map((t: any) => ({ name: t.type, used: Number(t.used ?? 0), capacity: Number(t.capacity ?? 0) })),
+});
+
+const mapSaParcel = (r: any): SaParcel => ({
+  ...mapParcel(r),
+  locationId: Number(r.location_id),
+  locationName: r.location_name ?? '',
+  paid: Number(r.total_paid ?? 0),
+});
+
+/** /api/super/overview location row -> LocationSummary. Monthly history is not served (Sample). */
+const mapLocation = (l: any): LocationSummary => ({
+  id: Number(l.id),
+  name: l.name,
+  shortName: l.client_code,
+  code: l.client_code,
+  total: Number(l.kpis?.totalParcels ?? 0),
+  inCollection: Number(l.in_storage ?? 0),
+  overdue: Number(l.overdue ?? 0),
+  completed: Number(l.kpis?.completed ?? 0),
+  storageUsed: Number(l.in_storage ?? 0),
+  capacity: Number(l.capacity ?? 0),
+  users: Number(l.users?.total ?? 0),
+  admins: Number(l.users?.admin ?? 0),
+  managers: Number(l.users?.manager ?? 0),
+  staff: Number(l.users?.staff ?? 0),
+  sales: Number(l.kpis?.totalSales ?? 0),
+  last14: (l.trend ?? []).map(Number),
+  status: (l.suspended ? 'Suspended' : 'Active') as LocationStatus,
+});
+
+/** Merchant 422 keys -> LocationDrawer field names. */
+const MERCHANT_FIELDS: Record<string, string> = {
+  username: 'admin_username',
+  password: 'admin_password',
+  full_name: 'admin_full_name',
+  short_name: 'admin_short_name',
+  email: 'admin_email',
+};
+const renameFieldErrors = (err: unknown) => {
+  if (err instanceof ApiError) {
+    err.fieldErrors = Object.fromEntries(Object.entries(err.fieldErrors).map(([k, v]) => [MERCHANT_FIELDS[k] ?? k, v]));
+  }
+  return err;
+};
+
+const isSuper = () => localStorage.getItem(TOKEN_KIND_KEY) === 'super';
+
 const mapAuthUser = (u: any): AuthUser => ({
   id: Number(u.id),
   name: u.full_name ?? u.username,
@@ -236,7 +286,8 @@ export const liveApi = {
     return { status: 'success', message: 'User updated' };
   },
 
-  resetPassword: (id: number, password: string) => http.put<ActionResult>(`/api/web/users/${id}/password`, { password }).then(ok),
+  resetPassword: (id: number, password: string) =>
+    http.put<ActionResult>(`${isSuper() ? '/api/super' : '/api/web'}/users/${id}/password`, { password }).then(ok),
 
   deleteUser: (id: number) => http.delete<ActionResult>(`/api/web/users/${id}`).then(ok),
 
@@ -308,5 +359,78 @@ export const liveApi = {
   async invoicePayment(id: string): Promise<Invoice> {
     const [r, b]: any[] = await Promise.all([http.get(`/api/web/billing/invoices/${encodeURIComponent(id)}/payment`), http.get('/api/web/billing')]);
     return mapInvoice(r.invoice, b);
+  },
+
+  /* ---------- Super admin ---------- */
+
+  async saLocations(startDate?: string, endDate?: string): Promise<LocationSummary[]> {
+    const r: any = await http.get('/api/super/overview', { startDate, endDate });
+    return (r.locations ?? []).map(mapLocation);
+  },
+
+  async saLocationStorage(locationId: number): Promise<{ total: number; types: StorageType[] }> {
+    const r: any = await http.get(`/api/super/locations/${locationId}/dashboard`);
+    return mapStorage(r.storage);
+  },
+
+  async saParcels(q: SaParcelQuery): Promise<Paged<SaParcel>> {
+    const r: any = await http.get('/api/super/parcels', { ...parcelParams(q), location_id: q.locationId });
+    return { data: r.data.map(mapSaParcel), recordsTotal: Number(r.total), recordsFiltered: Number(r.total) };
+  },
+
+  saDeleteParcel: (id: number) => http.delete<ActionResult>(`/api/super/parcels/${id}`).then(ok),
+
+  async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
+    const [r, cfg, merchant] = await Promise.all([
+      http.get<any>('/api/super/reports/sales', { type, date, location_id: locationId }),
+      locationId ? http.get<any>(`/api/super/locations/${locationId}/configs`) : null,
+      locationId ? http.get<any>(`/api/super/merchants/${locationId}`) : null,
+    ]);
+    return {
+      ...mapReport(r, prefixTypes(cfg?.categories ?? [])),
+      feeRate: merchant ? Number(merchant.platform_fee) : undefined,
+      sites: (r.locationTotals ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, shortName: l.client_code, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0) })),
+      transactions: (r.parcels ?? []).map(mapSaParcel),
+    };
+  },
+
+  async saUsers(locationId?: number): Promise<SaUser[]> {
+    const r: any[] = await http.get('/api/super/users', { location_id: locationId });
+    return r.map((u) => ({ ...mapUser(u), locationId: Number(u.location_id), locationName: u.location_name ?? '' }));
+  },
+
+  async saSaveUser(input: UserInput & { location_id: number; status?: string }): Promise<ActionResult> {
+    const body = { full_name: input.full_name, short_name: input.short_name, email: input.email, level: input.level };
+    if (input.id === undefined) {
+      await http.post('/api/super/users', { ...body, location_id: Number(input.location_id), username: input.username, password: input.password });
+      return ok({ message: 'User created' });
+    }
+    await http.put(`/api/super/users/${input.id}`, body);
+    if (input.status === 'Inactive') await http.delete(`/api/super/users/${input.id}`);
+    return ok({ message: 'User updated' });
+  },
+
+  saDeleteUser: (id: number) => http.delete<ActionResult>(`/api/super/users/${id}`).then(ok),
+
+  /** A location is created as a merchant: the location plus its admin, who owns its bill. */
+  async saCreateLocation(input: LocationInput): Promise<ActionResult> {
+    await http
+      .post('/api/super/merchants', {
+        name: input.name,
+        client_code: input.client_code,
+        platform_fee: input.platform_fee || undefined,
+        username: input.admin_username,
+        password: input.admin_password,
+        full_name: input.admin_full_name,
+        short_name: input.admin_short_name,
+        email: input.admin_email,
+      })
+      .catch((e) => Promise.reject(renameFieldErrors(e)));
+    return ok({ message: 'Location created' });
+  },
+
+  async saUpdateLocation(id: number, input: { name: string; short_name: string; status: LocationStatus; platform_fee?: string }): Promise<ActionResult> {
+    await http.put(`/api/super/merchants/${id}`, { name: input.name, platform_fee: input.platform_fee || undefined });
+    return ok({ message: 'Location updated' });
   },
 };

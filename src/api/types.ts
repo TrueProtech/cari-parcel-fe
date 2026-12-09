@@ -336,4 +336,9 @@ export interface LocationInput {
   admin_username: string;
   admin_email: string;
   admin_password: string;
+  /** Backend location code: letters, numbers, - and _. */
+  client_code?: string;
+  /** RM per parcel, e.g. "0.20". */
+  platform_fee?: string;
+  admin_short_name?: string;
 }
