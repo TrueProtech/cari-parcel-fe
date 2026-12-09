@@ -478,6 +478,10 @@ export const liveApi = {
     };
   },
 
+  async saReportParcels(type: ReportType, date: string, locationId: number | undefined, q: ListQuery): Promise<Paged<SaParcel>> {
+    return toPaged(await http.get('/api/super/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date, location_id: locationId }), mapSaParcel);
+  },
+
   async saUsers(locationId?: number): Promise<SaUser[]> {
     const r = await getAll('/api/super/users', { location_id: locationId });
     return r.map((u) => ({ ...mapUser(u), locationId: Number(u.location_id), locationName: u.location_name ?? '' }));

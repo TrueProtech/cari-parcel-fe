@@ -192,6 +192,11 @@ export const saMock = {
   },
 
   /** Daily Report for one site, or every site when locationId is omitted (§15.7). */
+  async saReportParcels(type: ReportType, date: string, locationId: number | undefined, q: ListQuery): Promise<Paged<SaParcel>> {
+    const r = await saMock.saDailyReport(type, date, locationId);
+    return pageRows(r.transactions, q, (p) => [p.trackingNum, p.matricNum, p.addedBy, p.processedBy]);
+  },
+
   async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
     const ps = locationId ? net.parcels.filter((p) => p.locationId === locationId) : net.parcels;
     const base = buildReport(ps, type, date);
