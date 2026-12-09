@@ -176,7 +176,6 @@ html.dark { --overlay: rgba(0, 0, 0, .6); }
 .tbl tbody tr.clickable { cursor: pointer; }
 .tbl tbody tr.clickable:hover td { background: var(--hover); }
 .tbl .track { color: var(--link); font-weight: 700; text-decoration: none; }
-.tbl .empty-row td { padding: 24px 8px; text-align: center; color: var(--muted); }
 @media (max-width: 1024px) {
   .tbl-scroll.fade { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), rgba(0,0,0,.25)); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), rgba(0,0,0,.25)); }
 }
@@ -202,7 +201,7 @@ html.dark { --overlay: rgba(0, 0, 0, .6); }
   .tbl.stk tbody td.c-act > * { flex: 1 1 0; display: flex; gap: 8px; justify-content: center; }
   .tbl.stk tbody td.c-act .btn-icon { flex: 1 1 0; width: auto; }
   .tbl.stk tbody td[colspan] { grid-column: 1 / -1; align-items: stretch; }
-  .tbl.stk tbody tr.empty-row, .tbl.stk tbody tr:has(.shimmer) { display: block; border: 0; padding: 0; background: none; }
+  .tbl.stk tbody tr:has(.shimmer) { display: block; border: 0; padding: 0; background: none; }
   .tbl.stk tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding: 0 12px; }
   .tbl.stk tfoot th, .tbl.stk tfoot td { border-top: 0; }
   .tbl-scroll.tfit { padding: 6px 0 0; }

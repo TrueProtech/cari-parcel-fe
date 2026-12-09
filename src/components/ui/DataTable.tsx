@@ -4,6 +4,7 @@ import {
   type ColumnDef, type PaginationState, type SortingState, type Row,
 } from '@tanstack/react-table';
 import { Select } from './Select';
+import { EmptyBox } from './Card';
 
 /** Column meta: right-align numeric cells. */
 declare module '@tanstack/react-table' {
@@ -95,6 +96,10 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
   const to = Math.min(total, (pagination.pageIndex + 1) * pagination.pageSize);
   const pageCount = Math.max(1, Math.ceil(total / pagination.pageSize));
 
+  if (!props.loading && total === 0) {
+    return <div className="card-body"><EmptyBox message={props.emptyMessage ?? 'No data available in table'} /></div>;
+  }
+
   return (
     <>
       <div className={`tbl-scroll fade${props.responsive ? ' tfit' : ''}`}>
@@ -137,10 +142,6 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
                   </td>
                 </tr>
               ))
-            ) : rows.length === 0 ? (
-              <tr className="empty-row">
-                <td colSpan={props.columns.length}>{props.emptyMessage ?? 'No data available in table'}</td>
-              </tr>
             ) : (
               rows.map((row: Row<T>) => (
                 <tr

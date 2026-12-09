@@ -124,7 +124,7 @@ export function LocationPicker({ stats, sorts, actionLabel, loading, locations, 
         </div>
       }
     >
-      <DataTable columns={columns} data={rows} pageSize={10} loading={loading} minWidth={720} onRowClick={(l) => onPick(l.id)} responsive />
+      <DataTable columns={columns} data={rows} pageSize={10} loading={loading} emptyMessage="No locations match your search" minWidth={720} onRowClick={(l) => onPick(l.id)} responsive />
     </Card>
   );
 }
