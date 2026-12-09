@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, ApiError, type FieldErrors } from '@/api';
-import { Card, ConfirmDialog, DataTable, Field, FieldError, Select, useToast } from '@/components/ui';
+import { ConfirmDialog, DataTable, Field, FieldError, Select, useToast } from '@/components/ui';
+import { CreatePanel, Section } from './Section';
+import { Icon } from '@/components/Icon';
 import { testApi, type TestLocation } from './api';
 
 const col = createColumnHelper<TestLocation>();
@@ -78,7 +80,8 @@ export function ParcelsTab() {
         header: '',
         meta: { act: true },
         cell: ({ row }) => (
-          <button type="button" className="vbtn" aria-pressed={row.original.id === locationId} onClick={() => { setLocationId(row.original.id); setType(''); setErrors({}); }}>
+          <button type="button" className={`btn btn-sm${row.original.id === locationId ? ' btn-primary' : ''}`} aria-pressed={row.original.id === locationId} onClick={() => { setLocationId(row.original.id); setType(''); setErrors({}); }}>
+            {row.original.id === locationId && <Icon name="check" size={14} strokeWidth={2.2} />}
             {row.original.id === locationId ? 'Selected' : 'Select'}
           </button>
         ),
@@ -92,44 +95,62 @@ export function ParcelsTab() {
 
   return (
     <>
-      <Card ruled title="1. Location">
+      <Section title="Pick a location" desc="Choose where the test parcels go. In storage shows parcels on the shelf against the location's capacity.">
         <DataTable responsive columns={columns} data={locations.data ?? []} loading={locations.isPending} minWidth={640} emptyMessage="No locations" />
-      </Card>
+      </Section>
 
-      <Card ruled title={`2. Create test parcels${location ? ` at ${location.name}` : ''}`}>
-        <form className="modal-stack card-body" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          {errors.location_id && <FieldError>{errors.location_id}</FieldError>}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-            <Field label="Count (1-200)" type="number" min={1} max={200} value={form.count} onChange={set('count')} error={errors.count} />
+      <Section
+        title={`Create test parcels${location ? ` at ${location.name}` : ''}`}
+        desc="Adds fake parcels to the location. Use a preset for a common case, or set the details yourself."
+        locked={location ? undefined : 'Pick a location above to create parcels.'}
+      >
+        <CreatePanel
+          target={location?.name ?? ''}
+          busy={busy}
+          presets={[
+            { title: 'Overdue in storage', desc: '5 parcels that arrived 10 days ago and are still on the shelf.', run: () => submit({ count: '5', days_ago: '10' }) },
+            { title: 'Collected with late fee', desc: '5 parcels picked up 8 days after arrival.', run: () => submit({ count: '5', days_ago: '10', collected_after_days: '8' }) },
+            { title: 'Fill storage', desc: 'Adds parcels until the location is at capacity.', run: fillStorage },
+            { title: "This month's fees", desc: '30 parcels today with billing charges.', run: () => submit({ count: '30', charges: true }) },
+          ]}
+          custom={
+        <form className="tt-panel-body" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+          <div className="tt-form">
+            <Field label="How many" hint="1 to 200." type="number" min={1} max={200} value={form.count} onChange={set('count')} error={errors.count} />
             <Field
               label="Parcel type"
+              hint="From this location's parcel types."
               error={errors.parcel_type}
-              control={<Select aria-label="Parcel type" value={parcelType} onChange={setType} options={types} placeholder={locationId ? 'No categories' : 'Pick a location'} style={{ minWidth: 160 }} />}
+              control={<Select aria-label="Parcel type" value={parcelType} onChange={setType} options={types} placeholder={locationId ? 'No parcel types' : 'Pick a location'} />}
             />
-            <Field label="Days ago (0-400)" type="number" min={0} max={400} value={form.days_ago} onChange={set('days_ago')} error={errors.days_ago} />
-            <Field label="Collected after days (optional)" type="number" min={0} value={form.collected_after_days} onChange={set('collected_after_days')} error={errors.collected_after_days} />
-            <label style={{ display: 'flex', gap: 6, alignItems: 'center', height: 36 }}>
-              <input type="checkbox" checked={form.charges} onChange={(e) => setForm({ ...form, charges: e.target.checked })} /> Charges
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={busy}>Create</button>
+            <Field label="Arrived days ago" hint="0 is today, up to 400." type="number" min={0} max={400} value={form.days_ago} onChange={set('days_ago')} error={errors.days_ago} />
+            <Field label="Collected after (days)" hint="Empty keeps them on the shelf." type="number" min={0} placeholder="Not collected" value={form.collected_after_days} onChange={set('collected_after_days')} error={errors.collected_after_days} />
           </div>
+          <label className="tt-check">
+            <input type="checkbox" checked={form.charges} onChange={(e) => setForm({ ...form, charges: e.target.checked })} />
+            Add billing charges, so these parcels count toward the location's monthly invoice
+          </label>
           {errors.charges && <FieldError>{errors.charges}</FieldError>}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({ count: '5', days_ago: '10' })}>Overdue in storage</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({ count: '5', days_ago: '10', collected_after_days: '8' })}>Collected with late fee</button>
-            <button type="button" className="btn" disabled={busy} onClick={fillStorage}>Fill storage</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({ count: '30', charges: true })}>This month&apos;s fees</button>
-          </div>
+          <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy}>Create parcels</button>
         </form>
-      </Card>
+          }
+        />
+      </Section>
 
-      <Card ruled title="3. Clean up">
-        <div className="card-body">
-        <button type="button" className="btn" style={{ color: 'var(--red)' }} disabled={!location} onClick={() => setConfirmDelete(true)}>
-          Delete test parcels{location ? ` at ${location.name}` : ''}
-        </button>
+      <Section
+        title="Clean up"
+        desc="Deletes every test parcel at the selected location. Real parcels are not touched."
+        locked={location ? undefined : 'Pick a location above to clean up.'}
+      >
+        <div className="tt-body">
+          <div className="tt-row">
+            <button type="button" className="btn btn-danger" disabled={!location} onClick={() => setConfirmDelete(true)}>
+              <Icon name="trash" size={15} strokeWidth={1.8} />
+              Delete test parcels{location ? ` at ${location.name}` : ''}
+            </button>
+          </div>
         </div>
-      </Card>
+      </Section>
 
       <ConfirmDialog
         open={confirmDelete}

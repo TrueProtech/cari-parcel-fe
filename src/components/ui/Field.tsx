@@ -6,6 +6,8 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   required?: boolean;
   /** Server validation message — shown under the field (§5). */
   error?: string;
+  /** Short help under the input, hidden while an error shows. */
+  hint?: string;
   className?: string;
   /** Render something other than <input> (e.g. a Select) inside the label. */
   control?: ReactNode;
@@ -13,12 +15,13 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 /** Label + input + inline error. Red * for required; no client rules beyond what the server returns. */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { label, required, error, className = '', control, id, ...input },
+  { label, required, error, hint, className = '', control, id, ...input },
   ref,
 ) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const errId = `${inputId}-err`;
+  const hintId = `${inputId}-hint`;
   const isPw = input.type === 'password';
   const [showPw, setShowPw] = useState(false);
   const field = (
@@ -27,7 +30,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
       id={inputId}
       className={`input${error ? ' is-invalid' : ''}`}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? errId : undefined}
+      aria-describedby={error ? errId : hint ? hintId : undefined}
       aria-required={required || undefined}
       {...input}
       type={isPw && showPw ? 'text' : input.type}
@@ -54,7 +57,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         ) : (
           field
         ))}
-      {error && <FieldError id={errId}>{error}</FieldError>}
+      {error ? <FieldError id={errId}>{error}</FieldError> : hint && <span className="fhint" id={hintId}>{hint}</span>}
     </div>
   );
 });

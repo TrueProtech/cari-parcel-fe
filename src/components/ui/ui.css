@@ -83,6 +83,7 @@ html.dark { --overlay: rgba(0, 0, 0, .6); }
 
 /* ---------- Inputs ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); min-width: 0; }
+.fhint { font-size: 12px; font-weight: 500; color: var(--muted); }
 .rq { color: var(--red); margin-left: 3px; }
 .input, .select-trigger {
   height: 38px; padding: 0 12px; width: 100%;
