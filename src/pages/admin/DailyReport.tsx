@@ -9,6 +9,7 @@ import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select,
 import { Icon } from '@/components/Icon';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
 import { initials } from '@/app/auth';
+import { isBillingOwner, useAuth } from '@/app/authContext';
 import { useServerList } from '@/hooks/useServerList';
 import './report.css';
 
@@ -56,8 +57,24 @@ const txColumns = [
 
 /** Rows the Transaction Details search matches (DataTables-style "any column contains"). */
 
-/** Fallback system fee per parcel received (RM) until the live report sends `feeRate`. */
+/** Fallback system fee per parcel (RM) for admins who cannot read the bill. */
 const DEFAULT_FEE_RATE = 0.2;
+
+/** What the bill charged for the report period: fees are charged per check-in, so this reads the billing months. */
+async function billedFor(type: ReportType, date: string) {
+  const month = (m: string) => api.billingPeriod(m).catch(() => null);
+  if (type === 'yearly') {
+    const year = date.slice(0, 4);
+    const now = new Date();
+    const last = Number(year) === now.getFullYear() ? now.getMonth() + 1 : 12;
+    const ps = await Promise.all(Array.from({ length: last }, (_, i) => month(`${year}-${String(i + 1).padStart(2, '0')}`)));
+    return { parcels: ps.reduce((n, p) => n + (p?.parcels ?? 0), 0), amount: ps.reduce((n, p) => n + (p?.charges ?? 0), 0) };
+  }
+  const p = await month(date.slice(0, 7));
+  if (type === 'monthly') return { parcels: p?.parcels ?? 0, amount: p?.charges ?? 0 };
+  const d = p?.days.find((x) => x.date === date);
+  return { parcels: d?.parcels ?? 0, amount: d?.amount ?? 0 };
+}
 
 const TYPE_OPTIONS = [
   { value: 'daily', label: 'Daily' },
@@ -91,6 +108,10 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   // Transactions page on the server; totals above come from the report.
   const tx = useServerList(['admin', 'report-tx'], (q) => api.reportParcels(q.type, q.date, q), { type: params.type, date: params.date }, 10);
   const feeRate = r?.feeRate ?? DEFAULT_FEE_RATE;
+  // The billing owner sees the real charges; other admins get an estimate.
+  const { user } = useAuth();
+  const owner = !sa && isBillingOwner(user);
+  const billed = useQuery({ queryKey: ['billing', 'report-fee', params.type, params.date], queryFn: () => billedFor(params.type, params.date), enabled: owner });
   const totalIn = r?.totalIn ?? 0;
 
   const txSpec = async (): Promise<ExportSpec<Parcel>> => ({
@@ -150,10 +171,10 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
             icon="fee"
             label="System Fee"
             accent
-            value={<Money value={totalIn * feeRate} />}
-            context={totalIn > 0 ? `${totalIn} in × RM${feeRate.toFixed(2)}` : undefined}
+            value={<Money value={owner ? billed.data?.amount ?? 0 : totalIn * feeRate} />}
+            context={owner ? (billed.data?.parcels ? `${billed.data.parcels} checked in` : undefined) : totalIn > 0 ? `${totalIn} in × RM${feeRate.toFixed(2)}` : undefined}
             color=""
-            loading={loading}
+            loading={loading || (owner && billed.isPending)}
           />
         )}
       </section>
