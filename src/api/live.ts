@@ -188,7 +188,7 @@ const mapSaParcel = (r: any): SaParcel => ({
   paid: Number(r.total_paid ?? 0),
 });
 
-/** /api/super/overview location row -> LocationSummary. Monthly history is not served (Sample). */
+/** /api/super/overview location row -> LocationSummary. */
 const mapLocation = (l: any): LocationSummary => ({
   id: Number(l.id),
   name: l.name,
@@ -206,6 +206,7 @@ const mapLocation = (l: any): LocationSummary => ({
   staff: Number(l.users?.staff ?? 0),
   sales: Number(l.kpis?.totalSales ?? 0),
   last14: (l.trend ?? []).map(Number),
+  monthly: (l.monthly ?? []).map((m: any) => ({ month: String(m.month), received: Number(m.received ?? 0) })),
   status: (l.suspended ? 'Suspended' : 'Active') as LocationStatus,
 });
 

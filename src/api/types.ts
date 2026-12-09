@@ -195,7 +195,7 @@ export interface LocationSummary extends Location {
   sales: number;
   /** Parcels added per day, last 14 days (oldest → newest). */
   last14: number[];
-  /** Parcels received per calendar month, last 6 months (oldest → newest; the last is the current month so far). Independent of the date range. */
+  /** Parcels received per calendar month, last 12 months (oldest → newest; the last is the current month so far). Independent of the date range. */
   monthly?: { month: string /* yyyy-MM */; received: number }[];
   /** Campus status (design SA-Locations): Suspended campuses can't sign in and aren't billed. Defaults to Active. */
   status?: LocationStatus;
