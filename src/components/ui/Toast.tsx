@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
-import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { ToastCtx as Ctx, type ToastApi } from './toastContext';
 
 type Kind = 'ok' | 'err';
@@ -44,6 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function Toast({ item, onDone }: { item: ToastItem; onDone: () => void }) {
+  const { t } = useTranslation();
   // The CSS bar animation is the timer: it pauses on hover, and its end dismisses the toast.
   return (
     <div className={`toast ${item.kind}`} role={item.kind === 'err' ? 'alert' : 'status'}>
@@ -54,7 +55,7 @@ function Toast({ item, onDone }: { item: ToastItem; onDone: () => void }) {
         <b>{item.title}</b>
         {item.message && <p>{item.message}</p>}
       </div>
-      <button type="button" className="x" aria-label={i18n.t('actions.dismiss')} onClick={onDone}>
+      <button type="button" className="x" aria-label={t('actions.dismiss')} onClick={onDone}>
         <Icon name="close" size={14} strokeWidth={2} />
       </button>
       <span className="bar" style={{ animationDuration: `${DURATION}ms` }} onAnimationEnd={onDone} />

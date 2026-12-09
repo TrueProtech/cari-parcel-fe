@@ -1,4 +1,5 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -24,6 +25,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   const hintId = `${inputId}-hint`;
   const isPw = input.type === 'password';
   const [showPw, setShowPw] = useState(false);
+  const { t } = useTranslation();
   const field = (
     <input
       ref={ref}
@@ -50,7 +52,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         (isPw ? (
           <span className="pw-wrap">
             {field}
-            <button type="button" className="pw-eye" onClick={() => setShowPw((x) => !x)} aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}>
+            <button type="button" className="pw-eye" onClick={() => setShowPw((x) => !x)} aria-label={showPw ? t('actions.hidePassword') : t('actions.showPassword')} aria-pressed={showPw}>
               <Icon name={showPw ? 'eyeOff' : 'eye'} size={16} strokeWidth={1.8} />
             </button>
           </span>

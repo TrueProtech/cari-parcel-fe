@@ -5,6 +5,8 @@ export const common = {
     ok: 'OK',
     close: 'Close',
     dismiss: 'Dismiss',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     copy: 'Copy',
     print: 'Print',
     download: 'Download',

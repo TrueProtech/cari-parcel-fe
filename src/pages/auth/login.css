@@ -90,6 +90,9 @@
   .lmark { transform: scale(.72); }
   .lform { padding: 30px 18px 20px; }
 }
+@media (max-width: 560px) {
+  .lg { padding-top: 60px; }
+}
 @media (max-width: 480px) {
   .lg { padding: 60px 12px 16px; }
   .lcard { padding: 10px; border-radius: 20px; }

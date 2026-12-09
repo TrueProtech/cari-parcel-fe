@@ -8,6 +8,8 @@ export const common: Messages<typeof en> = {
     ok: 'OK',
     close: 'Tutup',
     dismiss: 'Tutup',
+    showPassword: 'Tunjuk kata laluan',
+    hidePassword: 'Sembunyi kata laluan',
     copy: 'Salin',
     print: 'Cetak',
     download: 'Muat turun',

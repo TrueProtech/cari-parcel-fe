@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type AuthUser, type Role } from '@/api';
 import { AuthCtx as Ctx, useAuth } from './authContext';
+import { EnglishOnly } from '@/i18n/EnglishOnly';
 import { Suspended } from './RouteError';
 
 export { useAuth };
@@ -73,7 +74,8 @@ export function RequireRole({ role }: { role: Role }) {
   if (user.suspended && user.billingOwner) {
     if (location.pathname !== '/billing') return <Navigate to="/billing" replace />;
   } else if (suspended) {
-    return <Suspended message={suspended} onSignOut={logout} />;
+    const screen = <Suspended message={suspended} onSignOut={logout} />;
+    return role === 'super_admin' ? <EnglishOnly>{screen}</EnglishOnly> : screen;
   }
   return <Outlet />;
 }
