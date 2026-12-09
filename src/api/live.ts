@@ -397,8 +397,9 @@ export const liveApi = {
   /* ---------- Super admin ---------- */
 
   async saLocations(startDate?: string, endDate?: string): Promise<LocationSummary[]> {
-    const r: any = await http.get('/api/super/overview', { startDate, endDate });
-    return (r.locations ?? []).map(mapLocation);
+    const [r, merchants] = await Promise.all([http.get<any>('/api/super/overview', { startDate, endDate }), http.get<any[]>('/api/super/merchants')]);
+    const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
+    return (r.locations ?? []).map((l: any) => ({ ...mapLocation(l), feeRate: fee.get(Number(l.id)) }));
   },
 
   async saLocationStorage(locationId: number): Promise<{ total: number; types: StorageType[] }> {
@@ -414,14 +415,21 @@ export const liveApi = {
   saDeleteParcel: (id: number) => http.delete<ActionResult>(`/api/super/parcels/${id}`).then(ok),
 
   async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
-    const [r, cfg, merchant] = await Promise.all([
+    const [r, cfg, merchants] = await Promise.all([
       http.get<any>('/api/super/reports/sales', { type, date, location_id: locationId }),
       locationId ? http.get<any>(`/api/super/locations/${locationId}/configs`) : null,
-      locationId ? http.get<any>(`/api/super/merchants/${locationId}`) : null,
+      http.get<any[]>('/api/super/merchants'),
     ]);
+    const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
+    // All locations: weighted average of each location's fee, so totalIn x feeRate is the real revenue.
+    const totals: any[] = r.locationTotals ?? [];
+    const totalIn = totals.reduce((n, l) => n + Number(l.in ?? 0), 0);
+    const feeRate = locationId
+      ? fee.get(locationId)
+      : totalIn > 0 ? totals.reduce((n, l) => n + Number(l.in ?? 0) * (fee.get(Number(l.id)) ?? 0), 0) / totalIn : undefined;
     return {
       ...mapReport(r, prefixTypes(cfg?.categories ?? [])),
-      feeRate: merchant ? Number(merchant.platform_fee) : undefined,
+      feeRate,
       sites: (r.locationTotals ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, shortName: l.client_code, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0) })),
       transactions: (r.parcels ?? []).map(mapSaParcel),
     };

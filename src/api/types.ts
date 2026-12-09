@@ -192,6 +192,8 @@ export interface LocationSummary extends Location {
   monthly?: { month: string /* yyyy-MM */; received: number }[];
   /** Campus status (design SA-Locations): Suspended campuses can't sign in and aren't billed. Defaults to Active. */
   status?: LocationStatus;
+  /** Platform fee per parcel for this location; mock leaves it unset (billing settings rate applies). */
+  feeRate?: number;
 }
 
 /** Parcel row with its site, for cross-location lists. */

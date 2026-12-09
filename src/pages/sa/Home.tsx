@@ -39,6 +39,8 @@ export default function SaHome() {
   const over = sum('overdue');
   const empty = !!locs.data && total === 0;
   const rate = useFeeRate();
+  const revenue = L.reduce((n, l) => n + l.total * (l.feeRate ?? rate), 0);
+  const rates = new Set(L.map((l) => l.feeRate ?? rate));
 
   // Top 8 by overdue parcels, then storage used % (§15.4).
   const attention = useMemo(
@@ -62,8 +64,8 @@ export default function SaHome() {
       <section aria-label="Summary" className="sa-kpis">
         <SaKpi
           highlight label="System Revenue" icon="coins" tone="accent" loading={loading}
-          value={<><span className="rm">RM</span>{fmtMoney(total * rate)}</>}
-          context={!empty && `${fmtInt(total)} received × RM${rate.toFixed(2)}`}
+          value={<><span className="rm">RM</span>{fmtMoney(revenue)}</>}
+          context={!empty && (rates.size === 1 ? `${fmtInt(total)} received × RM${[...rates][0].toFixed(2)}` : `${fmtInt(total)} received × each location's fee`)}
           to="/super-admin/billing" linkLabel="Open Billing"
         />
         <SaKpi

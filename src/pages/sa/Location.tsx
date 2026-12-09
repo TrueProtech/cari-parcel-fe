@@ -40,7 +40,7 @@ export default function LocationDetails() {
   const [bulk, setBulk] = useState<Bulk>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const rate = useFeeRate();
+  const settingsRate = useFeeRate();
 
   const locs = useQuery({ queryKey: ['sa', 'locations', startDate, endDate], queryFn: () => api.saLocations(startDate, endDate), placeholderData: keepPreviousData });
   // Same date range as the KPIs so the count badge matches Total Parcels.
@@ -54,6 +54,7 @@ export default function LocationDetails() {
 
   const all = locs.data ?? [];
   const loc = all.find((l) => l.id === locationId);
+  const rate = loc?.feeRate ?? settingsRate;
   const loading = locs.isPending || locs.isFetching;
   const allSales = all.reduce((s, l) => s + l.sales, 0);
   const empty = !!loc && loc.total === 0;
