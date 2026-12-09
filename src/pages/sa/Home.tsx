@@ -4,11 +4,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api, daysSince, GRACE_DAYS, type LocationSummary, type SaParcel } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DateField, EmptyBox, StatusPill, toApiDate, SampleTag } from '@/components/ui';
+import { Card, DateField, EmptyBox, StatusPill, toApiDate } from '@/components/ui';
 import { SaIconTile, SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
 import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
-import { useFeeRate } from '@/components/sa/feeRate';
 import { defaultRange, useAppliedRange } from '@/hooks/useDateRange';
 import './sa-home.css';
 
@@ -38,9 +37,6 @@ export default function SaHome() {
   const coll = sum('inCollection');
   const over = sum('overdue');
   const empty = !!locs.data && total === 0;
-  const rate = useFeeRate();
-  const revenue = L.reduce((n, l) => n + l.total * (l.feeRate ?? rate), 0);
-  const rates = new Set(L.map((l) => l.feeRate ?? rate));
 
   // Top 8 by overdue parcels, then storage used % (§15.4).
   const attention = useMemo(
@@ -64,8 +60,8 @@ export default function SaHome() {
       <section aria-label="Summary" className="sa-kpis">
         <SaKpi
           highlight label="System Revenue" icon="coins" tone="accent" loading={loading}
-          value={<><span className="rm">RM</span>{fmtMoney(revenue)}</>}
-          context={!empty && (rates.size === 1 ? `${fmtInt(total)} received × RM${[...rates][0].toFixed(2)}` : `${fmtInt(total)} received × each location's fee`)}
+          value="N/A"
+          context="Waiting on backend"
           to="/super-admin/billing" linkLabel="Open Billing"
         />
         <SaKpi
@@ -233,7 +229,6 @@ function LocationCard({ l }: { l: LocationSummary }) {
         <div className="loc-perf">
           <span>Received in {monShort(perf.last.month)} <strong className="num">{fmtInt(perf.last.received)}</strong></span>
           <span className={`chg ${perf.tone}`} title={`vs ${monLong(perf.prev.month)}`}>{perf.chgText} vs {monShort(perf.prev.month)}</span>
-          <SampleTag />
         </div>
       )}
     </Link>

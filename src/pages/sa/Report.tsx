@@ -9,7 +9,6 @@ import { Icon } from '@/components/Icon';
 import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { initials } from '@/app/auth';
 import { useServerList } from '@/hooks/useServerList';
-import { useFeeRate } from '@/components/sa/feeRate';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
 import '@/pages/admin/report.css';
 import './sa-report.css';
@@ -91,8 +90,6 @@ export default function SaReport() {
   });
   const r = report.data;
   const loading = report.isPending || report.isFetching;
-  const settingsRate = useFeeRate();
-  const rate = r?.feeRate ?? settingsRate;
   const sites = r?.sites ?? [];
   // Transactions page on the server; totals above come from the report.
   const tx = useServerList(
@@ -171,8 +168,8 @@ export default function SaReport() {
               <span className="shimmer" style={{ display: 'block', width: '55%', height: 24 }} />
             ) : (
               <>
-                <span className="kpi-value num"><Money value={(r?.totalIn ?? 0) * rate} /></span>
-                {!!r?.totalIn && <span className="kctx num">{r.totalIn} in × RM{rate.toFixed(2)}</span>}
+                <span className="kpi-value num">N/A</span>
+                <span className="kctx">Waiting on backend</span>
               </>
             )}
           </div>

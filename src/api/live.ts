@@ -1,7 +1,7 @@
 // Real backend endpoints (docs/API.md). Backend JSON is adapted in the `map*` functions, not in the pages.
 import { ApiError, getToken, http, setToken } from './http';
 import type {
-  ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
+  ActionResult, AuthUser, SuperAdminAccount, SuperAdminInput, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
 import type { AccountBilling, BillingAccount, BillingPeriod, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
@@ -461,21 +461,12 @@ export const liveApi = {
   saDeleteParcel: (id: number) => http.delete<ActionResult>(`/api/super/parcels/${id}`).then(ok),
 
   async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
-    const [r, cfg, merchants] = await Promise.all([
+    const [r, cfg] = await Promise.all([
       http.get<any>('/api/super/reports/sales', { type, date: reportDate(type, date), location_id: locationId }),
       locationId ? http.get<any>(`/api/super/locations/${locationId}/configs`) : null,
-      getAll('/api/super/merchants'),
     ]);
-    const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
-    // All locations: weighted average of each location's fee, so totalIn x feeRate is the real revenue.
-    const totals: any[] = r.locationTotals ?? [];
-    const totalIn = totals.reduce((n, l) => n + Number(l.in ?? 0), 0);
-    const feeRate = locationId
-      ? fee.get(locationId)
-      : totalIn > 0 ? totals.reduce((n, l) => n + Number(l.in ?? 0) * (fee.get(Number(l.id)) ?? 0), 0) / totalIn : undefined;
     return {
       ...mapReport(r, prefixTypes(cfg?.categories ?? [])),
-      feeRate,
       sites: (r.locationTotals ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, shortName: l.client_code, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0) })),
       transactions: (r.parcels ?? []).map(mapSaParcel),
     };
@@ -569,4 +560,9 @@ export const liveApi = {
     if (!owner) return [];
     return (await liveApi.saAccountBilling(Number(owner.id))).invoices;
   },
+
+  // ponytail: no super admin accounts endpoint yet; the list is empty and writes are refused.
+  saSuperAdmins: async (): Promise<SuperAdminAccount[]> => [],
+  saSaveSuperAdmin: (_: SuperAdminInput): Promise<ActionResult> => Promise.reject(new Error('Not available yet')),
+  saDeleteSuperAdmin: (_: number): Promise<ActionResult> => Promise.reject(new Error('Not available yet')),
 };

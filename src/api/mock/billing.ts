@@ -3,7 +3,7 @@
 // `payment_grace_days` after the month ends; an overdue Unpaid invoice suspends the account.
 // It builds the same JSON the backend returns and maps it with the live mappers, so both modes match.
 import { addDays, differenceInCalendarDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth, subMonths } from 'date-fns';
-import type { AccountBilling, ActionResult, BillingAccount, ListQuery, Paged, BillingPeriod, BillingSettings, BillingSummary, Invoice } from '../types';
+import type { AccountBilling, ActionResult, BillingAccount, ListQuery, Paged, BillingPeriod, BillingSummary, Invoice } from '../types';
 import { mapAccount, mapAccountBilling, mapBilling, mapInvoice, mapPeriod } from '../live';
 import { db, delay, pageRows } from './db';
 import { LOCATIONS, net } from './network';
@@ -348,20 +348,4 @@ export const billingMock = {
   /* ---------- Not served by the backend (Sample) ---------- */
 
   /** Network-wide running month; the backend has no such total. */
-  async saBillingSummary(): Promise<BillingSummary> {
-    const all = owners.map(billingBody);
-    const s = mapBilling(all[0]);
-    const parcels = all.reduce((a, b) => a + b.current.parcel_count, 0);
-    return delay({ ...s, running: { ...s.running, parcels, amount: round(parcels * RATE) }, locations: LOCATIONS.length });
-  },
-
-  /** Default fee + minimum; the backend sets the fee per location and fixes the minimum. */
-  async saBillingSettings(): Promise<BillingSettings> {
-    return delay({ rate: RATE, minimum: MINIMUM });
-  },
-
-  async saSendInvoiceReminder(id: string): Promise<ActionResult> {
-    findInvoice(id);
-    return delay(ok('Reminder sent'));
-  },
 };

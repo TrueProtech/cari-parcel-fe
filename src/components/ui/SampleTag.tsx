@@ -1,11 +1,11 @@
 import { Pill } from './Pill';
 
-/** Marks a section the backend does not serve yet; its data is sample (mock) data. */
+/** Marks a form field the backend does not save yet. */
 export function SampleTag() {
   return (
-    <span title="Sample data: the backend does not serve this yet">
+    <span title="Not saved by the backend yet">
       <Pill tone="accent" round>
-        Sample
+        Not saved
       </Pill>
     </span>
   );

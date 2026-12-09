@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { endOfMonth, format, parseISO } from 'date-fns';
-import { api, USE_MOCK, type Invoice, type LocationSummary } from '@/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, type Invoice, type LocationSummary } from '@/api';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, useToast, SampleTag } from '@/components/ui';
+import { Card, DataTable, useToast } from '@/components/ui';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { MarkPaidModal } from '@/components/billing/SaBillingModals';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { isOpen, money, plural, sum } from '@/components/billing/format';
-import { DEFAULT_FEE_RATE } from '@/components/sa/feeRate';
 import { fmtInt, monLong, monShort, monthPerf } from '@/components/sa/storage';
 import './sa-pages.css';
 
@@ -36,8 +34,8 @@ export function PerformanceCard({ loc, all, loading }: { loc?: LocationSummary; 
 
   return (
     <Card
-      title={<><span style={{ color: 'var(--text)' }}>Performance</span><span>· parcels received</span> <SampleTag /></>}
-      icon="report" ruled id="loc-perf" loading={loading && !loc} empty={empty && 'No parcels received yet'}
+      title={<><span style={{ color: 'var(--text)' }}>Performance</span><span>· parcels received</span></>}
+      icon="report" ruled id="loc-perf" loading={loading && !loc} empty={empty && (bars.length ? 'No parcels received yet' : 'No data yet')}
     >
       <div className="perf-grid">
         <div className="perf-tiles">
@@ -86,21 +84,10 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [markPaid, setMarkPaid] = useState<Invoice | null>(null);
   const invoices = useQuery({ queryKey: ['billing', 'sa', 'invoices', id], queryFn: () => api.saInvoices(id), enabled: !!id });
-  const summary = useQuery({ queryKey: ['billing', 'sa', 'summary'], queryFn: () => api.saBillingSummary() });
-  const remind = useMutation({
-    mutationFn: (i: Invoice) => api.saSendInvoiceReminder(i.id),
-    onSuccess: () => toast.success('Reminder sent', 'Emailed to the campus admin.'),
-    onError: () => toast.error('Couldn’t send the reminder', 'Something went wrong. Please try again.'),
-  });
-
   const rows = invoices.data ?? [];
   const selected = rows.find((i) => i.id === openId) ?? null;
   const open = rows.filter(isOpen);
-  const rate = loc?.feeRate ?? summary.data?.settings.rate ?? DEFAULT_FEE_RATE;
-  const minimum = summary.data?.settings.minimum;
-  const cur = monthPerf(loc?.monthly).current;
-  const curParcels = cur?.received ?? 0;
-  const next = summary.data?.running.nextInvoiceDate;
+  const rate = loc?.feeRate;
   const columns = invoiceColumns((i) => setOpenId(i.id)).filter((c) => (c as { accessorKey?: string }).accessorKey !== 'issuedAt');
 
   return (
@@ -108,8 +95,8 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
       <Card
         title={
           <>
-            <span style={{ color: 'var(--text)' }}>Billing</span> <SampleTag />
-            <span>· RM{rate.toFixed(2)} per parcel received{minimum !== undefined && ` · RM${minimum.toFixed(2)} minimum`}</span>
+            <span style={{ color: 'var(--text)' }}>Billing</span>
+            {rate !== undefined && <span>· RM{rate.toFixed(2)} per parcel received</span>}
           </>
         }
         icon="report" ruled id="loc-bill" loading={invoices.isPending}
@@ -122,14 +109,9 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
             <small>{open.length ? `${plural(open.length, 'unpaid invoice')}` : 'All invoices paid'}</small>
           </div>
           <div>
-            <span className="kvl">{cur ? `${monLong(cur.month)} so far` : 'This month so far'}</span>
-            <b className="num"><span className="rm">RM</span>{money(curParcels * rate)}</b>
-            <small>{fmtInt(curParcels)} parcels collected</small>
-          </div>
-          <div>
-            <span className="kvl">Next invoice</span>
-            <b className="num">{next ? format(parseISO(next), 'MMM d, yyyy') : '—'}</b>
-            <small>{next && cur ? `for ${monLong(cur.month)} · due ${format(endOfMonth(parseISO(next)), 'MMM d')}` : ''}</small>
+            <span className="kvl">This month so far</span>
+            <b className="num">N/A</b>
+            <small>Waiting on backend</small>
           </div>
         </div>
         <DataTable
@@ -142,7 +124,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
           rowClassName={invoiceRowClass}
         />
       </Card>
-      <InvoiceDrawer role="sa" invoice={selected} onClose={() => setOpenId(null)} onRemind={USE_MOCK ? (i) => remind.mutate(i) : undefined} reminding={remind.isPending} onMarkPaid={setMarkPaid} />
+      <InvoiceDrawer role="sa" invoice={selected} onClose={() => setOpenId(null)} onMarkPaid={setMarkPaid} />
       <MarkPaidModal
         invoice={markPaid}
         onClose={() => setMarkPaid(null)}

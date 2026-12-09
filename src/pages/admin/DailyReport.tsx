@@ -57,9 +57,6 @@ const txColumns = [
 
 /** Rows the Transaction Details search matches (DataTables-style "any column contains"). */
 
-/** Fallback system fee per parcel (RM) for admins who cannot read the bill. */
-const DEFAULT_FEE_RATE = 0.2;
-
 /** What the bill charged for the report period: fees are charged per check-in, so this reads the billing months. */
 async function billedFor(type: ReportType, date: string) {
   const month = (m: string) => api.billingPeriod(m).catch(() => null);
@@ -107,8 +104,7 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   const toast = useToast();
   // Transactions page on the server; totals above come from the report.
   const tx = useServerList(['admin', 'report-tx'], (q) => api.reportParcels(q.type, q.date, q), { type: params.type, date: params.date }, 10);
-  const feeRate = r?.feeRate ?? DEFAULT_FEE_RATE;
-  // The billing owner sees the real charges; other admins get an estimate.
+  // Only the billing owner can read the real charges; others see N/A until the backend serves them.
   const { user } = useAuth();
   const owner = !sa && isBillingOwner(user);
   const billed = useQuery({ queryKey: ['billing', 'report-fee', params.type, params.date], queryFn: () => billedFor(params.type, params.date), enabled: owner });
@@ -171,8 +167,8 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
             icon="fee"
             label="System Fee"
             accent
-            value={<Money value={owner ? billed.data?.amount ?? 0 : totalIn * feeRate} />}
-            context={owner ? (billed.data?.parcels ? `${billed.data.parcels} checked in` : undefined) : totalIn > 0 ? `${totalIn} in × RM${feeRate.toFixed(2)}` : undefined}
+            value={owner ? <Money value={billed.data?.amount ?? 0} /> : 'N/A'}
+            context={owner ? (billed.data?.parcels ? `${billed.data.parcels} checked in` : undefined) : 'Waiting on backend'}
             color=""
             loading={loading || (owner && billed.isPending)}
           />

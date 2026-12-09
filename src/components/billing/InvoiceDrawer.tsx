@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Invoice } from '@/api';
-import { Pill, useToast, SampleTag } from '@/components/ui';
+import { Pill, useToast } from '@/components/ui';
 import { Drawer, DrawerHead, Kv } from '@/components/sa/ParcelDrawer';
 import { downloadInvoicePdf } from '@/lib/invoicePdf';
 import { BillIcon } from './BillIcon';
@@ -11,17 +11,15 @@ import './billing.css';
 interface Props {
   invoice: Invoice | null;
   onClose: () => void;
-  /** admin = location admin (Pay with ChipPay); sa = Super Admin (Send reminder, Mark as paid). */
+  /** admin = location admin (Pay with ChipPay); sa = Super Admin (Mark as paid). */
   role: 'admin' | 'sa';
   onPay?: (inv: Invoice) => void;
   paying?: boolean;
-  onRemind?: (inv: Invoice) => void;
-  reminding?: boolean;
   onMarkPaid?: (inv: Invoice) => void;
 }
 
 /** Invoice drawer (design: Billing / SA-Billing `ivOn`): status notes, invoice preview card, actions. */
-export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemind, reminding, onMarkPaid }: Props) {
+export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onMarkPaid }: Props) {
   const toast = useToast();
   const [busy, setBusy] = useState<'' | 'pdf' | 'receipt'>('');
 
@@ -129,7 +127,7 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 <div className="inv-paid">
                   <BillIcon name="check" size={16} strokeWidth={2} />
                   <span>
-                    Paid on {day(i.payment.paidAt)} · {i.payment.method || <SampleTag />}{i.payment.reference && ` · Ref ${i.payment.reference}`}
+                    Paid on {day(i.payment.paidAt)}{i.payment.method && ` · ${i.payment.method}`}{i.payment.reference && ` · Ref ${i.payment.reference}`}
                   </span>
                 </div>
               ) : (
@@ -148,12 +146,6 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
               <button type="button" className="btn" onClick={() => download(true)} disabled={busy === 'receipt'}>
                 <BillIcon name="download" size={16} strokeWidth={2} />
                 Receipt
-              </button>
-            )}
-            {role === 'sa' && canPay(i) && onRemind && (
-              <button type="button" className="btn" onClick={() => onRemind(i)} disabled={reminding}>
-                <BillIcon name="bell" size={16} strokeWidth={2} />
-                Send reminder <SampleTag />
               </button>
             )}
 

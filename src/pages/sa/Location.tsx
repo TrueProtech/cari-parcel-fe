@@ -9,7 +9,6 @@ import { SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
 import { fmtInt, fmtMoney } from '@/components/sa/storage';
-import { useFeeRate } from '@/components/sa/feeRate';
 import { LocationDrawer } from '@/components/sa/LocationDrawer';
 import { LocationBillingCard, PerformanceCard } from './LocationPanels';
 import { StorageTiles } from '@/components/StorageTiles';
@@ -40,7 +39,6 @@ export default function LocationDetails() {
   const [bulk, setBulk] = useState<Bulk>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const settingsRate = useFeeRate();
 
   const locs = useQuery({ queryKey: ['sa', 'locations', startDate, endDate], queryFn: () => api.saLocations(startDate, endDate), placeholderData: keepPreviousData });
   // Same date range as the KPIs so the count badge matches Total Parcels.
@@ -54,7 +52,6 @@ export default function LocationDetails() {
 
   const all = locs.data ?? [];
   const loc = all.find((l) => l.id === locationId);
-  const rate = loc?.feeRate ?? settingsRate;
   const loading = locs.isPending || locs.isFetching;
   const allSales = all.reduce((s, l) => s + l.sales, 0);
   const empty = !!loc && loc.total === 0;
@@ -133,7 +130,7 @@ export default function LocationDetails() {
       </PageHeader>
 
       <section aria-label="Summary" className="sa-kpis">
-        <SaKpi highlight label="System Revenue" icon="coins" tone="accent" loading={loading} value={<><span className="rm">RM</span>{fmtMoney((loc?.total ?? 0) * rate)}</>} context={!empty && `${fmtInt(loc?.total ?? 0)} received × RM${rate.toFixed(2)}`} />
+        <SaKpi highlight label="System Revenue" icon="coins" tone="accent" loading={loading} value="N/A" context="Waiting on backend" />
         <SaKpi label="Location Sales" icon="sales" tone="violet" loading={loading} value={<><span className="rm">RM</span>{fmtMoney(loc?.sales ?? 0)}</>} context={!empty && `${pct(loc?.sales ?? 0, allSales)}% of all location sales`} />
         <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(loc?.total ?? 0)} context={!empty && `${fmtInt(loc?.inCollection ?? 0)} in collection`} />
         <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(loc?.overdue ?? 0)} context={!empty && `${GRACE_DAYS}+ days · ${pct(loc?.overdue ?? 0, loc?.total ?? 0)}% of parcels`} />

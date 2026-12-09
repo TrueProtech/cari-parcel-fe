@@ -4,7 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary, type SaUser, type SuperAdminAccount } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select, useToast, ExportActions, SampleTag } from '@/components/ui';
+import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
 import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
@@ -130,7 +130,7 @@ function SuperAdmins() {
   return (
     <>
       <Card
-        title={<><span style={{ color: 'var(--text)' }}>Super Admin accounts</span><span className="cnt num">{list.data?.length ?? 0}</span><span>· access to all locations</span> <SampleTag /></>}
+        title={<><span style={{ color: 'var(--text)' }}>Super Admin accounts</span><span className="cnt num">{list.data?.length ?? 0}</span><span>· access to all locations</span></>}
         icon="users"
         ruled
         id="sa-accounts"
