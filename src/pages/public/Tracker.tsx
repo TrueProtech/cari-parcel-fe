@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import { api, USE_MOCK, type PublicParcel } from '@/api';
-import { db } from '@/api/mock/db';
 import './tracker.css';
 
 type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'results'; items: PublicParcel[] } | { kind: 'empty' } | { kind: 'error' };
@@ -42,10 +41,15 @@ export default function Tracker() {
 
   // Dev-only: a real mock pair to try (sample data never ships, §10).
   // Picks a student with both a Collection and a Completed parcel so both card types show.
-  const sample = USE_MOCK && import.meta.env.DEV
-    ? db.parcels.find((p) => p.status === 'Collection' && db.parcels.some((q) => q.status === 'Completed' && q.matricNum === p.matricNum))
-    : undefined;
-  const sample2 = sample ? db.parcels.find((p) => p.status === 'Completed' && p.matricNum === sample.matricNum) : undefined;
+  const [sample, setSample] = useState<{ matric: string; tracking: string } | null>(null);
+  useEffect(() => {
+    if (!(USE_MOCK && import.meta.env.DEV)) return;
+    import('@/api/mock/db').then(({ db }) => {
+      const a = db.parcels.find((p) => p.status === 'Collection' && db.parcels.some((q) => q.status === 'Completed' && q.matricNum === p.matricNum));
+      const b = a && db.parcels.find((p) => p.status === 'Completed' && p.matricNum === a.matricNum);
+      if (a) setSample({ matric: a.matricNum ?? '', tracking: [a.trackingNum, b?.trackingNum].filter(Boolean).join(', ') });
+    });
+  }, []);
 
   return (
     <div className="tr">
@@ -94,8 +98,8 @@ export default function Tracker() {
             <button
               type="button"
               onClick={() => {
-                setMatric(sample.matricNum ?? '');
-                setTracking([sample.trackingNum, sample2?.trackingNum].filter(Boolean).join(', '));
+                setMatric(sample.matric);
+                setTracking(sample.tracking);
               }}
             >
               fill a sample

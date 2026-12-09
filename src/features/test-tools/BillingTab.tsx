@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { format, startOfMonth, subMonths } from 'date-fns';
 import { api, ApiError, type BillingAccount, type FieldErrors, type InvoiceStatus } from '@/api';
-import { Card, ConfirmDialog, DataTable, Field, FieldError, Modal, Pill, PeriodField, useToast } from '@/components/ui';
+import { ConfirmDialog, DataTable, Field, Modal, Pill, PeriodField, useToast } from '@/components/ui';
+import { Icon } from '@/components/Icon';
 import { AccountStatusPill } from '@/components/billing/AccountStatusPill';
 import { day, money, STATUS_TONE } from '@/components/billing/format';
 import '@/components/billing/billing.css';
+import { CreatePanel, Panel, Section } from './Section';
 import { testApi, type CreateTestInvoice, type TestInvoice } from './api';
 
 const acol = createColumnHelper<BillingAccount>();
@@ -80,7 +82,8 @@ export function BillingTab() {
         header: '',
         meta: { act: true },
         cell: ({ row }) => (
-          <button type="button" className="vbtn" aria-pressed={row.original.id === accountId} onClick={() => { setAccountId(row.original.id); setGrace(null); setErrors({}); }}>
+          <button type="button" className={`btn btn-sm${row.original.id === accountId ? ' btn-primary' : ''}`} aria-pressed={row.original.id === accountId} onClick={() => { setAccountId(row.original.id); setGrace(null); setErrors({}); }}>
+            {row.original.id === accountId && <Icon name="check" size={14} strokeWidth={2.2} />}
             {row.original.id === accountId ? 'Selected' : 'Select'}
           </button>
         ),
@@ -105,10 +108,12 @@ export function BillingTab() {
         cell: ({ row }) => {
           const i = row.original;
           return (
-            <div className="nowrap" style={{ display: 'flex', gap: 6 }}>
-              {i.status === 'Unpaid' && <button type="button" className="vbtn" disabled={pay.isPending} onClick={() => pay.mutate(i.invoice_no)}>Mark paid</button>}
-              {i.status === 'Paid' && <button type="button" className="vbtn" disabled={unpay.isPending} onClick={() => unpay.mutate(i.invoice_no)}>Make unpaid</button>}
-              <button type="button" className="vbtn" style={{ color: 'var(--red)' }} onClick={() => setToDelete(i)}>Delete</button>
+            <div className="row-actions">
+              {i.status === 'Unpaid' && <button type="button" className="btn btn-sm" disabled={pay.isPending} onClick={() => pay.mutate(i.invoice_no)}>Mark paid</button>}
+              {i.status === 'Paid' && <button type="button" className="btn btn-sm" disabled={unpay.isPending} onClick={() => unpay.mutate(i.invoice_no)}>Make unpaid</button>}
+              <button type="button" className="btn-icon danger" aria-label={`Delete ${i.invoice_no}`} title="Delete" onClick={() => setToDelete(i)}>
+                <Icon name="trash" size={15} strokeWidth={1.8} />
+              </button>
             </div>
           );
         },
@@ -124,61 +129,82 @@ export function BillingTab() {
 
   return (
     <>
-      <Card ruled title="1. Account">
+      <Section title="Pick an account" desc="Choose the billing account to test. Creating an invoice and the account controls both act on this account.">
         <DataTable responsive columns={accountCols} data={accounts.data ?? []} loading={accounts.isPending} minWidth={760} emptyMessage="No accounts" />
-      </Card>
+      </Section>
 
-      <Card ruled title={`2. Create test invoice${account ? ` for ${account.fullName}` : ''}`}>
-        <form
-          className="modal-stack card-body"
-          onSubmit={(e) => { e.preventDefault(); submit(); }}
-          noValidate
-        >
-          {errors.account_id && <FieldError>{errors.account_id}</FieldError>}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <Section
+        title={`Create a test invoice${account ? ` for ${account.fullName}` : ''}`}
+        desc="Adds a fake monthly invoice to the account. Use a preset for a common case, or set the period and parcel count yourself."
+        locked={account ? undefined : 'Pick an account above to create invoices.'}
+      >
+        <CreatePanel
+          target={account?.fullName ?? ''}
+          busy={busy}
+          presets={[
+            { title: 'Unpaid, not due', desc: 'Last month, 30 parcels. Waits for payment.', run: () => submit({}) },
+            { title: 'Overdue', desc: 'January 2025. Already past due, so the account gets suspended.', run: () => submit({ period: '2025-01' }) },
+            { title: 'Carried forward', desc: '3 parcels, under RM5. Rolls into the next invoice.', run: () => submit({ period: '2025-02', parcels: 3 }) },
+          ]}
+          custom={
+        <form className="tt-panel-body" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+          <div className="tt-form">
             <Field
-              label="Period (default last month)"
+              label="Period"
+              hint="Defaults to last month."
               error={errors.period}
               control={
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div className="tt-row" style={{ flexWrap: 'nowrap' }}>
                   <PeriodField mode="month" value={period ?? lastMonth()} onChange={setPeriod} />
-                  {period && <button type="button" className="btn" onClick={() => setPeriod(null)}>Default</button>}
+                  {period && <button type="button" className="btn btn-sm" onClick={() => setPeriod(null)}>Reset</button>}
                 </div>
               }
             />
-            <Field label="Parcels (default 30)" type="number" min={0} inputMode="numeric" value={parcels} onChange={(e) => setParcels(e.target.value)} error={errors.parcels} />
-            <button type="submit" className="btn btn-primary" disabled={busy}>Create</button>
+            <Field label="Parcels" hint="Billed per parcel. Defaults to 30." type="number" min={0} inputMode="numeric" placeholder="30" value={parcels} onChange={(e) => setParcels(e.target.value)} error={errors.parcels} />
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({})}>Unpaid (not due)</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({ period: '2025-01' })}>Overdue (suspends)</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => submit({ period: '2025-02', parcels: 3 })}>Carried forward (&lt;RM5)</button>
-          </div>
+          <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy}>Create invoice</button>
         </form>
-      </Card>
+          }
+        />
+      </Section>
 
-      <Card ruled title="3. Test invoices">
+      <Section title="Test invoices" desc="Test invoices for every account. Mark one paid or unpaid to test payment states, or delete it when done.">
         <DataTable responsive columns={invoiceCols} data={invoices.data ?? []} loading={invoices.isPending} minWidth={900} emptyMessage="No test invoices" />
-      </Card>
+      </Section>
 
-      <Card ruled title={`4. Account controls${account ? ` for ${account.fullName}` : ''}`}>
-        {!account ? (
-          <p className="card-body" style={{ color: 'var(--muted)' }}>Select an account above.</p>
-        ) : (
-          <div className="card-body" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-            <button type="button" className="btn" style={{ color: 'var(--red)' }} onClick={() => setSuspendOpen(true)} disabled={account.suspendedManually}>Suspend</button>
-            <button type="button" className="btn" onClick={() => unsuspend.mutate(account.id)} disabled={!account.suspendedManually || unsuspend.isPending}>Unsuspend</button>
+      <Section
+        title={`Account controls${account ? ` for ${account.fullName}` : ''}`}
+        desc="Suspend the account by hand, or change how many days it has to pay before an unpaid invoice counts as overdue."
+        locked={account ? undefined : 'Pick an account above to use these controls.'}
+      >
+        <div className="tt-split">
+          <Panel title="Suspension">
+            <div className="tt-panel-body">
+              <div className="tt-row">
+                <button type="button" className="btn btn-danger" onClick={() => setSuspendOpen(true)} disabled={!account || account.suspendedManually}>Suspend</button>
+                <button type="button" className="btn" onClick={() => account && unsuspend.mutate(account.id)} disabled={!account?.suspendedManually || unsuspend.isPending}>Unsuspend</button>
+              </div>
+            </div>
+          </Panel>
+          <Panel title="Grace days">
             <form
-              style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}
-              onSubmit={(e) => { e.preventDefault(); if (graceOk) saveGrace.mutate({ id: account.id, days: graceDays }); }}
+              className="tt-panel-body"
+              onSubmit={(e) => { e.preventDefault(); if (account && graceOk) saveGrace.mutate({ id: account.id, days: graceDays }); }}
               noValidate
             >
-              <Field label="Grace days (0-365)" inputMode="numeric" value={graceValue} onChange={(e) => setGrace(e.target.value)} error={grace !== null && !graceOk ? 'Enter 0 to 365.' : undefined} />
-              <button type="submit" className="btn" disabled={grace === null || !graceOk || saveGrace.isPending}>Save</button>
+              <Field
+                label="Days to pay"
+                hint="0 to 365."
+                inputMode="numeric"
+                value={graceValue}
+                onChange={(e) => setGrace(e.target.value)}
+                error={grace !== null && !graceOk ? 'Enter 0 to 365.' : undefined}
+              />
+              <button type="submit" className="btn" style={{ alignSelf: 'flex-start' }} disabled={grace === null || !graceOk || saveGrace.isPending}>Save</button>
             </form>
-          </div>
-        )}
-      </Card>
+          </Panel>
+        </div>
+      </Section>
 
       <ConfirmDialog
         open={!!toDelete}

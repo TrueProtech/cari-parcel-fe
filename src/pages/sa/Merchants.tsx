@@ -87,7 +87,7 @@ export default function Merchants() {
 
   return (
     <>
-      <PageHeader crumb="Super Admin / Merchants" title="Merchants" sub="Each location with its admin, who signs in to run it and owns its bill." />
+      <PageHeader title="Merchants" sub="Each location with its admin, who signs in to run it and owns its bill." />
 
       <Card
         ruled

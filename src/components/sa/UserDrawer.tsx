@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type SaUser, type SuperAdminAccount, type UserLevel } from '@/api';
 import { initials } from '@/app/auth';
 import { ConfirmDialog, Field, Pill, Select, useToast } from '@/components/ui';
-import { useServerForm } from '@/hooks/useServerForm';
+import { confirmMatch, useServerForm } from '@/hooks/useServerForm';
 import { Drawer, Kv } from './ParcelDrawer';
 import './sa.css';
 
@@ -35,14 +35,15 @@ type Values = {
   location_id: string;
   status: string;
   password: string;
+  password_confirmation: string;
 };
 
 const toValues = (t: UserDrawerTarget): Values => {
   if (t?.kind === 'view')
-    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: t.user.level, location_id: String(t.user.locationId), status: t.user.status, password: '' };
+    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: t.user.level, location_id: String(t.user.locationId), status: t.user.status, password: '', password_confirmation: '' };
   if (t?.kind === 'viewSuper')
-    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: 'admin', location_id: '', status: t.user.status, password: '' };
-  return { username: '', full_name: '', short_name: '', email: '', level: 'staff', location_id: String(t?.kind === 'create' ? t.locationId : ''), status: 'Active', password: '' };
+    return { id: t.user.id, username: t.user.username, full_name: t.user.fullName, short_name: t.user.shortName ?? '', email: t.user.email, level: 'admin', location_id: '', status: t.user.status, password: '', password_confirmation: '' };
+  return { username: '', full_name: '', short_name: '', email: '', level: 'staff', location_id: String(t?.kind === 'create' ? t.locationId : ''), status: 'Active', password: '', password_confirmation: '' };
 };
 
 const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
@@ -94,6 +95,7 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
   const save = async () => {
     const reset = !isNew && pwOpen;
     const ok = await form.submit(async (x) => {
+      if (isNew || reset) confirmMatch(x.password, x.password_confirmation);
       if (isSA) {
         await api.saSaveSuperAdmin({
           id: x.id,
@@ -206,13 +208,16 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
                     <small>{isNew ? 'Set the password this user will sign in with.' : 'Set a new password for this user.'}</small>
                   </span>
                   {!isNew && (
-                    <button type="button" className="btn btn-md" onClick={() => { setPwOpen((o) => !o); set('password', ''); }}>
+                    <button type="button" className="btn btn-md" onClick={() => { setPwOpen((o) => !o); set('password', ''); set('password_confirmation', ''); }}>
                       {pwOpen ? 'Cancel' : 'Reset Password'}
                     </button>
                   )}
                 </span>
                 {pwOpen && (
-                  <Field label={isNew ? 'Password' : 'New Password'} required type="password" autoComplete="new-password" placeholder="Minimum 8 characters" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} />
+                  <>
+                    <Field label={isNew ? 'Password' : 'New Password'} required type="password" autoComplete="new-password" placeholder="Minimum 8 characters" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} />
+                    <Field label={isNew ? 'Confirm Password' : 'Confirm New Password'} required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />
+                  </>
                 )}
               </div>
             </div>

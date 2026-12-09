@@ -122,7 +122,7 @@ export default function Parcels() {
 
   return (
     <>
-      <PageHeader crumb="Parcel / Parcel List" title="Parcel List">
+      <PageHeader title="Parcel List">
         <FilterBox label="Filter parcels" onSubmit={apply}>
           <DateField mode="range" value={draftRange} onChange={setDraftRange} aria-label="Date Added" />
           <label className="filter-lbl">

@@ -46,7 +46,7 @@ export default function UiGallery() {
 
   return (
     <>
-      <PageHeader crumb="Dev / Components" title="UI Gallery">
+      <PageHeader title="UI Gallery">
         <FilterBox label="Filter by Date Added">
           <DateField mode="range" value={range} onChange={setRange} />
           <button type="button" className="btn btn-ghost btn-md">Reset</button>

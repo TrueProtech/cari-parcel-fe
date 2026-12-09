@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
+import { Hint } from '@/components/ui';
 import './kpi.css';
 
 export type KpiIcon = 'total' | 'processed' | 'collection' | 'sales' | 'in' | 'out' | 'fee';
@@ -29,10 +30,12 @@ interface KpiCardProps {
   accent?: boolean;
   /** Small muted text after the value, e.g. "7 in × RM0.20". */
   context?: ReactNode;
+  /** What the card counts, shown from an (i) after the label. */
+  hint?: string;
 }
 
 /** Dashboard KPI card: icon + label + ↗ quick link, 22px value, mini bar sparkline (§6). */
-export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, loading, accent, context }: KpiCardProps) {
+export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, loading, accent, context, hint }: KpiCardProps) {
   const max = Math.max(1, ...spark);
   return (
     <div className={`card kpi${accent ? ' kpi-accent' : ''}`}>
@@ -41,6 +44,7 @@ export function KpiCard({ icon, label, value, spark = [], color, to, linkLabel, 
           {ICONS[icon]}
         </svg>
         <span className="klabel">{label}</span>
+        {hint && <Hint text={hint} />}
         {to && (
           <Link to={to} className="qicon" aria-label={linkLabel} title={linkLabel}>
             <Icon name="arrowUpRight" size={14} strokeWidth={2.2} />

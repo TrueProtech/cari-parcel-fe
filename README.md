@@ -4,6 +4,24 @@ React single-page app for the CariParcel UI rework. It covers the admin area, th
 
 It runs on a built-in **mock API** by default, so you can use every screen without a backend.
 
+## How it works
+
+A parcel counter, like a campus mailroom.
+
+1. **Parcel arrives.** Staff log it with its tracking number, shelf location and the recipient's matric number. Status: `Collection` (on the shelf, waiting to be picked up).
+2. **Recipient picks it up.** Staff hand it over and record the payment. Status: `Completed`. The system saves who processed it and when.
+
+Dashboard cards, for the selected date range:
+
+| Card | Meaning |
+| --- | --- |
+| Total Parcel | All parcels (Processed + Collection) |
+| Processed Parcel | Picked up and paid (`Completed`) |
+| Collection Parcel | Still on the shelf, waiting for pickup |
+| Total Sales | Amount paid for processed parcels |
+
+Billing is separate: the platform charges each location a fee per parcel received (e.g. RM0.25), invoiced monthly. The dashboard banner shows the amount due and this month's running total.
+
 ## Quick start
 
 Requires Node 20+.

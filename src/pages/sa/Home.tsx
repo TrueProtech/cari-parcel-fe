@@ -50,7 +50,7 @@ export default function SaHome() {
 
   return (
     <>
-      <PageHeader crumb="Super Admin / Home" title="Overview">
+      <PageHeader title="Overview">
         <FilterBox label="Filter overview" onSubmit={apply}>
           <DateField mode="range" value={draft} onChange={setDraft} aria-label="Date Added" />
           <button type="button" className="btn btn-ghost btn-md" onClick={reset}>Reset</button>
@@ -60,19 +60,19 @@ export default function SaHome() {
 
       <section aria-label="Summary" className="sa-kpis">
         <SaKpi
-          highlight label="System Revenue" icon="coins" tone="accent" loading={charges.isPending}
+          highlight label="System Revenue" hint="Platform fees charged to locations this month so far." icon="coins" tone="accent" loading={charges.isPending}
           value={charges.data ? <><span className="rm">RM</span>{fmtMoney(charges.data.charges)}</> : 'N/A'}
           context={charges.data && `${monLong(charges.month)} so far · ${fmtInt(charges.data.parcels)} parcels charged`}
           to="/super-admin/billing" linkLabel="Open Billing"
         />
         <SaKpi
-          label="Location Sales" icon="sales" tone="violet" loading={loading}
+          label="Location Sales" hint="What recipients paid at all locations for parcels collected in the selected dates." icon="sales" tone="violet" loading={loading}
           value={<><span className="rm">RM</span>{fmtMoney(sales)}</>}
           context={!empty && `all ${L.length} locations`}
           to="/super-admin/locations" linkLabel="Open sales by location in Locations"
         />
-        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context={!empty && `${fmtInt(coll)} in collection`} to="/super-admin/parcels" linkLabel="Open all parcels" />
-        <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={!empty && `${GRACE_DAYS}+ days · ${pct(over, total)}% of parcels`} to="/super-admin/parcels" linkLabel="Open overdue parcels" />
+        <SaKpi label="Total Parcels" hint="Parcels added or collected in the selected dates." icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context={!empty && `${fmtInt(coll)} in collection`} to="/super-admin/parcels" linkLabel="Open all parcels" />
+        <SaKpi alert label="Overdue" hint="Parcels on the shelf right now for more than the grace days." icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={!empty && `${GRACE_DAYS}+ days · ${pct(over, total)}% of parcels`} to="/super-admin/parcels" linkLabel="Open overdue parcels" />
       </section>
 
       <section aria-label="Locations needing attention" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -88,7 +88,19 @@ export default function SaHome() {
         ) : empty ? (
           <EmptyBox message="No parcels in this date range" minHeight={200} />
         ) : (
-          <div className="loc-grid">{attention.map((l) => <LocationCard key={l.id} l={l} />)}</div>
+          <div className="loc-grid">
+            {attention.map((l) => <LocationCard key={l.id} l={l} />)}
+            {attention.length % 4 > 0 && (
+              <div className="card loc-add" style={{ gridColumn: `span ${4 - (attention.length % 4)}` }}>
+                <SaIconTile icon="loc" tone="accent" size={36} />
+                <b>Add another location</b>
+                <span>Each new location gets its own admin, storage and billing.</span>
+                <Link to="/super-admin/locations?add=1" className="btn btn-primary btn-sm">
+                  <Icon name="plus" size={14} strokeWidth={2} />Add Location
+                </Link>
+              </div>
+            )}
+          </div>
         )}
       </section>
 

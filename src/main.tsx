@@ -9,7 +9,8 @@ import { ToastProvider, TooltipProvider } from '@/components/ui';
 import '@/styles/global.css';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
+  // staleTime: a second component mounting the same query reuses fresh data instead of refetching. Saves still invalidate.
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 30_000 } },
 });
 
 createRoot(document.getElementById('root')!).render(

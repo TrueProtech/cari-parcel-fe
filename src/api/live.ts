@@ -511,7 +511,7 @@ export const liveApi = {
 
   /** A location is created as a merchant: the location plus its admin, who owns its bill. */
   async saCreateLocation(input: LocationInput): Promise<ActionResult> {
-    await http
+    const created: any = await http
       .post('/api/super/merchants', {
         name: input.name,
         client_code: input.client_code,
@@ -524,6 +524,10 @@ export const liveApi = {
         email: input.admin_email,
       })
       .catch((e) => Promise.reject(renameFieldErrors(e)));
+    // POST's short_name is the admin's; the location's short name and status go through the same PUT as Edit.
+    if (input.short_name.trim() || input.status !== 'Active') {
+      await http.put(`/api/super/merchants/${created.id}`, { short_name: input.short_name.trim() || null, status: input.status });
+    }
     return ok({ message: 'Location created' });
   },
 
