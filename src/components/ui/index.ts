@@ -9,5 +9,5 @@ export { Modal, ConfirmDialog } from './Modal';
 export { ToastProvider } from './Toast';
 export { useToast } from './toastContext';
 export { ALL_ROWS, DataTable, Pager, PageSizeSelect } from './DataTable';
-export { Tooltip, TooltipProvider } from './Tooltip';
+export { Hint, Tooltip, TooltipProvider } from './Tooltip';
 export { ExportActions } from './ExportActions';

@@ -284,6 +284,8 @@ button.opt:hover, button.opt:focus-visible { background: var(--card-2); }
 /* ---------- Tooltip ---------- */
 .tip { z-index: 9999; max-width: 260px; padding: 8px 10px; border-radius: 8px; background: #141418; color: #FFFFFF; font-size: 12px; font-weight: 500; line-height: 1.4; animation: pmsIn .12s ease-out; }
 html.dark .tip { background: #F4F4F6; color: #111114; }
+.hint-i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .7; cursor: help; flex: none; }
+.hint-i:hover, .hint-i:focus-visible { opacity: 1; color: var(--accent); }
 
 /* ---------- Page bits ---------- */
 .nowrap { white-space: nowrap; }
