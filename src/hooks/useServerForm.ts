@@ -51,3 +51,8 @@ export function useServerForm<T extends object>(initial: T) {
 
   return { values, set, errors, busy, submit, reset, ref };
 }
+
+/** Throws a 422-style field error when a new password and its confirmation differ (checked before any request). */
+export function confirmMatch(password: string, confirmation: string, field = 'password_confirmation') {
+  if (password !== confirmation) throw new ApiError(422, 'Passwords do not match.', { [field]: 'Passwords do not match.' });
+}

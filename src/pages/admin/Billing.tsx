@@ -140,13 +140,13 @@ export default function Billing() {
 
   return (
     <>
-      <PageHeader crumb="Parcel / Billing" title="Billing" />
+      <PageHeader title="Billing" />
 
       <div role="note" className="hint bill-note">
         <BillIcon name="info" size={16} strokeWidth={1.8} />
         <span>
           <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due{' '}
-          {s?.paymentGraceDays !== undefined ? `${plural(s.paymentGraceDays, 'day')} after the month ends` : 'at the end of that month'}. Charges under {minTxt} roll over to the next
+          {s?.paymentGraceDays !== undefined ? `${plural(s.paymentGraceDays, 'day')} after that` : 'at the end of that month'}. Charges under {minTxt} roll over to the next
           invoice. Pay online with ChipPay.
         </span>
       </div>
@@ -171,6 +171,7 @@ export default function Billing() {
       <section aria-label="Summary" className="sa-kpis">
         <BillKpi
           label="Amount due"
+          hint="Unpaid invoices to pay now."
           icon="receipt"
           tone="amber"
           highlight={open.length ? 'amber' : undefined}
@@ -181,6 +182,7 @@ export default function Billing() {
         />
         <BillKpi
           label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}
+          hint="Platform fees for parcels checked in this month."
           icon="coins"
           tone="accent"
           rm
@@ -197,6 +199,7 @@ export default function Billing() {
         />
         <BillKpi
           label="Next invoice"
+          hint="When this month's fees are invoiced."
           icon="clock"
           tone="violet"
           loading={loading}
@@ -205,6 +208,7 @@ export default function Billing() {
         />
         <BillKpi
           label="Paid to date"
+          hint="Total of invoices you have paid."
           icon="check"
           tone="green"
           rm

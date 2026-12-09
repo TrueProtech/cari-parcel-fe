@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
@@ -126,15 +126,5 @@ export function LocationPicker({ stats, sorts, actionLabel, loading, locations, 
     >
       <DataTable columns={columns} data={rows} pageSize={10} loading={loading} emptyMessage="No locations match your search" minWidth={720} onRowClick={(l) => onPick(l.id)} responsive />
     </Card>
-  );
-}
-
-/** "← All locations" back button for step 2. */
-export function BackToLocations({ onClick, children = 'All locations' }: { onClick: () => void; children?: ReactNode }) {
-  return (
-    <button type="button" className="back" onClick={onClick}>
-      <Icon name="arrowLeft" size={14} strokeWidth={2.2} />
-      {children}
-    </button>
   );
 }

@@ -11,7 +11,7 @@ import { KpiCard } from '@/components/KpiCard';
 import { StorageTiles } from '@/components/StorageTiles';
 import { SalesChart } from '@/components/charts/SalesChart';
 import { ParcelChart } from '@/components/charts/ParcelChart';
-import { Card, DateField, EmptyBox, Money, StatusPill, toApiDate, useToast } from '@/components/ui';
+import { Card, Hint, DateField, EmptyBox, Money, StatusPill, toApiDate, useToast } from '@/components/ui';
 import { defaultRange, useAppliedRange } from '@/hooks/useDateRange';
 import './dashboard.css';
 
@@ -51,7 +51,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader crumb="Parcel / Dashboard" title="Dashboard">
+      <PageHeader title="Dashboard">
         <FilterBox label="Filter by Date Added" onSubmit={apply}>
           <DateField mode="range" value={draft} onChange={setDraft} aria-label="Date Added" />
           <button type="button" className="btn btn-ghost btn-md" onClick={reset}>Reset</button>
@@ -62,10 +62,10 @@ export default function Dashboard() {
       {isBillingOwner(user) && <AmountDue />}
 
       <section aria-label="Summary" className="grid-4">
-        <KpiCard icon="total" label="Total Parcel" value={d?.totalParcel ?? 0} spark={tail.map((x) => x.collection + x.completed)} color="var(--accent)" to="/parcels" linkLabel="Open all parcels in Parcels" loading={loading} />
-        <KpiCard icon="processed" label="Processed Parcel" value={d?.processedParcel ?? 0} spark={tail.map((x) => x.completed)} color="#2FB672" to="/parcels?status=Completed" linkLabel="Open processed parcels in Parcels" loading={loading} />
-        <KpiCard icon="collection" label="Collection Parcel" value={d?.collectionParcel ?? 0} spark={tail.map((x) => x.collection)} color="#FFB020" to="/parcels?status=Collection" linkLabel="Open Collection parcels in Parcels" loading={loading} />
-        <KpiCard icon="sales" label="Total Sales" value={<Money value={d?.totalSales ?? 0} />} spark={tail.map((x) => x.sales)} color="#7B74FF" to="/daily-report" linkLabel="Open Daily Report" loading={loading} />
+        <KpiCard icon="total" label="Total Parcel" hint="Parcels added or collected in the selected dates." value={d?.totalParcel ?? 0} spark={tail.map((x) => x.collection + x.completed)} color="var(--accent)" to="/parcels" linkLabel="Open all parcels in Parcels" loading={loading} />
+        <KpiCard icon="processed" label="Processed Parcel" hint="Parcels collected by recipients in the selected dates." value={d?.processedParcel ?? 0} spark={tail.map((x) => x.completed)} color="#2FB672" to="/parcels?status=Completed" linkLabel="Open processed parcels in Parcels" loading={loading} />
+        <KpiCard icon="collection" label="Collection Parcel" hint="Parcels from the selected dates still waiting for pickup." value={d?.collectionParcel ?? 0} spark={tail.map((x) => x.collection)} color="#FFB020" to="/parcels?status=Collection" linkLabel="Open Collection parcels in Parcels" loading={loading} />
+        <KpiCard icon="sales" label="Total Sales" hint="What recipients paid for parcels collected in the selected dates." value={<Money value={d?.totalSales ?? 0} />} spark={tail.map((x) => x.sales)} color="#7B74FF" to="/daily-report" linkLabel="Open Daily Report" loading={loading} />
       </section>
 
       <div className="dash-row1">
@@ -76,10 +76,10 @@ export default function Dashboard() {
           title="Storage Capacity"
           icon={ICON_STORAGE}
           loading={dash.isPending}
+          empty={d?.storage.types.length === 0 && 'No parcel types yet. Add them in Configuration.'}
           id="storage"
           action={<Link to="/configuration" className="qlink" aria-label="Manage storage in Configuration">Manage storage<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
         >
-          {/* Storage is current stock — never empty (§5). */}
           {d && <Storage total={d.storage.total} types={d.storage.types} />}
         </Card>
       </div>
@@ -149,19 +149,19 @@ function AmountDue() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
       </span>
       <div className="due-col">
-        <span className="due-lbl">Amount due</span>
+        <span className="due-lbl">Amount due <Hint text="Unpaid invoices to pay now." /></span>
         <span className="due-val num" style={due > 0 ? { color: 'var(--amber)' } : undefined}><span className="rm">RM</span>{billMoney(due)}</span>
         <span className="due-lbl">{inv ? `${inv.id} · due ${day(inv.dueAt)}` : 'No open invoices'}</span>
       </div>
       <span className="due-div" aria-hidden="true" />
       <div className="due-col">
-        <span className="due-lbl">{monthStart ? `${format(monthStart, 'MMMM')} so far` : 'This month so far'}</span>
+        <span className="due-lbl">{monthStart ? `${format(monthStart, 'MMMM')} so far` : 'This month so far'} <Hint text="Platform fees for parcels checked in this month." /></span>
         <span className="due-val num"><span className="rm">RM</span>{billMoney(run?.amount ?? 0)}</span>
         <span className="due-lbl">{run?.parcels ?? 0} parcels received × RM{rate.toFixed(2)}</span>
       </div>
       <span className="due-div" aria-hidden="true" />
       <div className="due-col">
-        <span className="due-lbl">Next invoice</span>
+        <span className="due-lbl">Next invoice <Hint text="When this month's fees are invoiced." /></span>
         <span className="due-val num">{monthStart ? day(format(addMonths(monthStart, 1), 'yyyy-MM-01')) : '—'}</span>
         <span className="due-lbl">{monthStart ? `for ${format(monthStart, 'MMMM')}` : ''}</span>
       </div>

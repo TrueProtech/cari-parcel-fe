@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type LocationStatus, type LocationSummary } from '@/api';
-import { Field, Select, useToast, SampleTag } from '@/components/ui';
-import { useServerForm } from '@/hooks/useServerForm';
+import { Field, Select, useToast } from '@/components/ui';
+import { confirmMatch, useServerForm } from '@/hooks/useServerForm';
 import { Drawer, DrawerHead } from './ParcelDrawer';
 import './sa.css';
 
@@ -18,6 +18,7 @@ type Values = {
   admin_username: string;
   admin_email: string;
   admin_password: string;
+  admin_password_confirmation: string;
 };
 
 const STATUS = [
@@ -38,6 +39,7 @@ const blank = (locations: LocationSummary[]): Values => ({
   admin_username: '',
   admin_email: '',
   admin_password: '',
+  admin_password_confirmation: '',
 });
 
 /**
@@ -57,9 +59,11 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
   const { values: v, set, errors: e } = form;
 
   const save = async () => {
-    const ok = await form.submit((x) =>
-      edit ? api.saUpdateLocation(edit.id, { name: x.name, short_name: x.short_name, status: x.status }) : api.saCreateLocation({ ...x, copy_from: Number(x.copy_from) }),
-    );
+    const ok = await form.submit((x) => {
+      if (edit) return api.saUpdateLocation(edit.id, { name: x.name, short_name: x.short_name, status: x.status });
+      confirmMatch(x.admin_password, x.admin_password_confirmation, 'admin_password_confirmation');
+      return api.saCreateLocation({ ...x, copy_from: Number(x.copy_from) });
+    });
     if (!ok) return;
     if (edit) toast.success('Location updated', 'The campus details have been saved.');
     else toast.success('Location added', 'The new campus is ready and its admin can now sign in.');
@@ -81,8 +85,8 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
         <div className="drw-body" style={{ gap: 14 }} ref={form.ref}>
           <Field label="Campus Name" required placeholder="e.g. Kolej Matrikulasi Kelantan" value={v.name} onChange={(x) => set('name', x.target.value)} error={e.name} />
           <div className="drw-pair">
-            <Field label={<>Short Name {!edit && <SampleTag />}</>} placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
-            <Field label={<>Status {!edit && <SampleTag />}</>} control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
+            <Field label="Short Name" placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+            <Field label="Status" control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
           </div>
           {!edit && (
             <div className="drw-pair">
@@ -120,6 +124,7 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
             <Field label="Short Name" required placeholder="Shown as Added By on parcels" value={v.admin_short_name} onChange={(x) => set('admin_short_name', x.target.value)} error={e.admin_short_name} />
             <Field label="Email" required type="email" value={v.admin_email} onChange={(x) => set('admin_email', x.target.value)} error={e.admin_email} />
             <Field label="Password" required type="password" autoComplete="new-password" placeholder="Minimum 8 characters" value={v.admin_password} onChange={(x) => set('admin_password', x.target.value)} error={e.admin_password} />
+            <Field label="Confirm Password" required type="password" autoComplete="new-password" value={v.admin_password_confirmation} onChange={(x) => set('admin_password_confirmation', x.target.value)} error={e.admin_password_confirmation} />
           </div>
           </>)}
         </div>

@@ -63,14 +63,14 @@ const TYPE_OPTIONS = [
 ];
 
 export default function DailyReport() {
-  return <ReportPage crumb="Parcel / Daily Report" />;
+  return <ReportPage />;
 }
 
 /**
  * Daily Sales Report. Super Admin passes `locations` to add a Location select
  * (All Locations / each site) before Report Type (§15.7).
  */
-export function ReportPage({ crumb, locations }: { crumb: string; locations?: { id: number; name: string }[] }) {
+export function ReportPage({ locations }: { locations?: { id: number; name: string }[] }) {
   const [draftType, setDraftType] = useState<ReportType>('daily');
   const [draftDate, setDraftDate] = useState(() => startOfDay(new Date()));
   const [draftLoc, setDraftLoc] = useState(''); // '' = All Locations
@@ -108,7 +108,7 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
 
   return (
     <>
-      <PageHeader crumb={crumb} title="Daily Sales Report">
+      <PageHeader title="Daily Sales Report">
         <FilterBox label="Report Configuration" onSubmit={() => setParams({ type: draftType, date: toApiDate(draftDate), loc: draftLoc })}>
           {locations && (
             <label className="filter-lbl">
@@ -137,14 +137,15 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
       </PageHeader>
 
       <section aria-label="Summary" className={sa ? 'grid-3' : 'grid-4'}>
-        <KpiCard icon="in" label="Total In (Received)" value={totalIn} color="" loading={loading} />
-        <KpiCard icon="out" label="Total Out (Completed)" value={r?.totalOut ?? 0} color="" loading={loading} />
-        <KpiCard icon="sales" label="Total Sales (Total Paid)" value={<Money value={r?.totalSales ?? 0} />} color="" loading={loading} />
+        <KpiCard icon="in" label="Total In (Received)" hint="Parcels collected by recipients in this period, counted the way the old report did." value={totalIn} color="" loading={loading} />
+        <KpiCard icon="out" label="Total Out (Completed)" hint="Parcels collected by recipients in this period." value={r?.totalOut ?? 0} color="" loading={loading} />
+        <KpiCard icon="sales" label="Total Sales (Total Paid)" hint="What recipients paid for parcels collected in this period." value={<Money value={r?.totalSales ?? 0} />} color="" loading={loading} />
         {/* Admin only: what this report period costs in system fees (billing). */}
         {!sa && (
           <KpiCard
             icon="fee"
             label="System Fee"
+            hint="Platform fees for parcels checked in during this period."
             accent
             value={r?.charges === undefined ? 'N/A' : <Money value={r.charges} />}
             context={r?.chargedParcels ? `${r.chargedParcels} checked in${r.feeRate !== undefined ? ` × RM${r.feeRate.toFixed(2)}` : ''}` : undefined}

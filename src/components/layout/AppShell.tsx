@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, SidePanelIcon } from '@/components/Icon';
 import { useTheme } from '@/theme/themeContext';
 import type { NavItem } from '@/app/nav';
@@ -37,6 +37,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
   const [collapsed, setCollapsed] = useState(() => window.matchMedia(TABLET).matches);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
   // Entering tablet width collapses to the icon rail; leaving it restores the expanded sidebar (§4).
   useEffect(() => {
@@ -150,15 +151,32 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
   );
 }
 
-/** Breadcrumb + title on the left, actions/filters on the right (§5). */
-export function PageHeader({ crumb, title, back, sub, children }: { crumb: string; title: ReactNode; back?: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+export type Crumb = { label: string; to?: string };
+
+/** Title on the left (with a clickable breadcrumb on sub-pages), actions/filters on the right (§5). */
+export function PageHeader({ crumbs, title, sub, children }: { crumbs?: Crumb[]; title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   const { menuOpen, toggleMenu } = useShell();
   const label = menuOpen ? 'Close menu' : 'Open menu';
   return (
     <header className="page-head">
       <div className="page-title">
-        {back}
-        <span className="crumb">{crumb}</span>
+        {crumbs && (
+          <nav aria-label="Breadcrumb" className="crumb">
+            {crumbs.map((c, i) => (
+              <span key={i} className="crumb-part">
+                {i > 0 && <span className="crumb-sep" aria-hidden="true">/</span>}
+                {c.to ? (
+                  <Link to={c.to}>
+                    {i === 0 && <Icon name="chevLeft" size={14} strokeWidth={2.2} />}
+                    {c.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page">{c.label}</span>
+                )}
+              </span>
+            ))}
+          </nav>
+        )}
         <h1>{title}</h1>
         {sub && <span className="page-sub">{sub}</span>}
       </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
+import { Hint } from '@/components/ui';
 import '@/components/kpi.css';
 import './sa.css';
 
@@ -47,15 +48,18 @@ interface Props {
   /** System Revenue: accent-tinted card with accent value. */
   highlight?: boolean;
   loading?: boolean;
+  /** What the card counts, shown from an (i) after the label. */
+  hint?: string;
 }
 
 /** Super Admin KPI card: icon tile, label, ↗ link, 24px value + context line (§15.3). */
-export function SaKpi({ label, value, icon, tone, context, contextTone, to, linkLabel, alert, highlight, loading }: Props) {
+export function SaKpi({ label, value, icon, tone, context, contextTone, to, linkLabel, alert, highlight, loading, hint }: Props) {
   return (
     <div className={`card sa-kpi${alert ? ' alert' : ''}${highlight ? ' hl' : ''}`}>
       <div className="sa-kpi-head">
         <SaIconTile icon={icon} tone={tone} />
         <span>{label}</span>
+        {hint && <Hint text={hint} />}
         {to && (
           <Link to={to} className="qicon" aria-label={linkLabel} title={linkLabel}>
             <Icon name="arrowUpRight" size={14} strokeWidth={2.2} />

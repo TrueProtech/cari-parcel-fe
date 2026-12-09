@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
-import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
+import { LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
 import { exportExcel } from '@/lib/exportTable';
 import './sa-pages.css';
 
@@ -35,10 +35,10 @@ function UserKpis({ ls, scope, loading }: { ls: LocationSummary[]; scope: string
   const t = s('users');
   return (
     <section aria-label="Summary" className="sa-kpis">
-      <SaKpi label="Total Users" icon="users" tone="accent" loading={loading} value={t} context={scope} />
-      <SaKpi label="Admins" icon="shield" tone="accent" loading={loading} value={s('admins')} context={share(s('admins'), t)} />
-      <SaKpi label="Managers" icon="user" tone="accent" loading={loading} value={s('managers')} context={share(s('managers'), t)} />
-      <SaKpi label="Staff" icon="user" tone="accent" loading={loading} value={s('staff')} context={share(s('staff'), t)} />
+      <SaKpi label="Total Users" hint="Active accounts that can sign in." icon="users" tone="accent" loading={loading} value={t} context={scope} />
+      <SaKpi label="Admins" hint="Active admin accounts." icon="shield" tone="accent" loading={loading} value={s('admins')} context={share(s('admins'), t)} />
+      <SaKpi label="Managers" hint="Active manager accounts." icon="user" tone="accent" loading={loading} value={s('managers')} context={share(s('managers'), t)} />
+      <SaKpi label="Staff" hint="Active staff accounts." icon="user" tone="accent" loading={loading} value={s('staff')} context={share(s('staff'), t)} />
     </section>
   );
 }
@@ -51,9 +51,8 @@ export default function SaUsers() {
   return (
     <>
       <PageHeader
-        crumb={location ? `Super Admin / Users / ${location.name}` : 'Super Admin / Users'}
+        crumbs={listOn ? [{ label: 'Users', to: '/super-admin/users' }, { label: location?.name ?? '…' }] : undefined}
         title={location?.name ?? (listOn ? '…' : 'Users')}
-        back={listOn ? <BackToLocations onClick={() => choose(null)} /> : undefined}
         sub={listOn ? 'Users who can sign in at this location' : 'Choose a location to see its users.'}
       >
         {listOn && all.length > 0 && (

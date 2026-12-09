@@ -27,6 +27,7 @@
 
 /* Location Details — design SA-Location.dc.html */
 .loc-h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.loc-h1 .pill { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding: 3px 10px; }
 .perf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; padding: 14px 16px 16px; }
 .perf-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
 .perf-tiles > div, .bill-stats > div { padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -43,12 +44,16 @@
 .perf-ms { display: flex; gap: 10px; }
 .perf-ms > span { flex: 1 1 0; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
 .bill-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 6px; }
-.bill-stats > div.warn { box-shadow: inset 3px 0 0 #FFB020; }
+.bill-stats > div.warn { background: color-mix(in srgb, #FFB020 12%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFB020 45%, var(--border)); }
+.bill-stats > div.warn b { color: var(--amber); }
 .bill-stats b { font-size: 18px; font-weight: 800; }
 .bill-stats b .rm { font-size: .6em; color: var(--muted); margin-right: 3px; }
 @media (max-width: 1024px) {
   .perf-grid, .loc-band { grid-template-columns: minmax(0, 1fr); }
 }
+.perf-bars > span, .perf-ms > span { min-width: 0; }
 @media (max-width: 760px) {
   .bill-stats { grid-template-columns: minmax(0, 1fr); }
+  .perf-bars, .perf-ms { gap: 3px; }
+  .perf-ms > span { font-size: 10px; }
 }

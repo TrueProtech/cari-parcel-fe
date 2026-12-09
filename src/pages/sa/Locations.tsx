@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary } from '@/api';
@@ -28,7 +28,9 @@ export default function Locations() {
   const toast = useToast();
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('name');
-  const [adding, setAdding] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // ?add=1 (from Home's empty slot) opens the Add Location drawer.
+  const [adding, setAdding] = useState(params.get('add') === '1');
   const list = useQuery({ queryKey: ['sa', 'locations', 'all'], queryFn: () => api.saLocations() });
   const L = list.data ?? [];
 
@@ -135,13 +137,13 @@ export default function Locations() {
 
   return (
     <>
-      <PageHeader crumb="Super Admin / Locations" title="Locations" />
+      <PageHeader title="Locations" />
 
       <section aria-label="Summary" className="sa-kpis">
-        <SaKpi label="Total Locations" icon="loc" tone="accent" loading={loading} value={L.length} context="sites" />
-        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context="all locations" />
-        <SaKpi label="Storage Used" icon="storage" tone="accent" loading={loading} value={`${pctOf(used, cap).toFixed(1)}%`} context={`${fmtInt(used)} / ${fmtInt(cap)} boxes`} />
-        <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={`at ${L.filter((l) => l.overdue > 0).length} of ${L.length} locations`} />
+        <SaKpi label="Total Locations" hint="Every location on the platform." icon="loc" tone="accent" loading={loading} value={L.length} context="sites" />
+        <SaKpi label="Total Parcels" hint="Parcels added or collected in the last 30 days." icon="parcel" tone="accent" loading={loading} value={fmtInt(total)} context="all locations" />
+        <SaKpi label="Storage Used" hint="Boxes in use right now out of total shelf capacity." icon="storage" tone="accent" loading={loading} value={`${pctOf(used, cap).toFixed(1)}%`} context={`${fmtInt(used)} / ${fmtInt(cap)} boxes`} />
+        <SaKpi alert label="Overdue" hint="Parcels on the shelf right now for more than the grace days." icon="alert" tone="red" loading={loading} value={fmtInt(over)} context={`at ${L.filter((l) => l.overdue > 0).length} of ${L.length} locations`} />
       </section>
 
       <Card
@@ -169,7 +171,10 @@ export default function Locations() {
       >
         <DataTable columns={columns} data={rows} pageSize={10} loading={loading} minWidth={1080} responsive />
       </Card>
-      <LocationDrawer open={adding} locations={L} onClose={() => setAdding(false)} />
+      <LocationDrawer open={adding && !!list.data} locations={L} onClose={() => {
+          setAdding(false);
+          if (params.has('add')) setParams({}, { replace: true });
+        }} />
     </>
   );
 }

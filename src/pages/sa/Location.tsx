@@ -65,7 +65,7 @@ export default function LocationDetails() {
   if (locs.data && !loc) {
     return (
       <>
-        <PageHeader crumb="Super Admin / Locations" title="Location not found" back={<Link to="/super-admin/locations" className="back"><Icon name="arrowLeft" size={14} strokeWidth={2.2} />Back to Locations</Link>} />
+        <PageHeader crumbs={[{ label: 'Locations', to: '/super-admin/locations' }, { label: 'Not found' }]} title="Location not found" />
       </>
     );
   }
@@ -113,7 +113,7 @@ export default function LocationDetails() {
   return (
     <>
       <PageHeader
-        crumb={`Super Admin / Locations / ${name}`}
+        crumbs={[{ label: 'Locations', to: '/super-admin/locations' }, { label: name }]}
         title={
           <span className="loc-h1">
             {name}
@@ -121,7 +121,6 @@ export default function LocationDetails() {
             {loc && <button type="button" className="vbtn" onClick={() => setEditOpen(true)}><Icon name="edit" size={14} strokeWidth={1.8} />Edit details</button>}
           </span>
         }
-        back={<Link to="/super-admin/locations" className="back"><Icon name="arrowLeft" size={14} strokeWidth={2.2} />Back to Locations</Link>}
       >
         <FilterBox label="Filter location dashboard" onSubmit={apply}>
           <DateField mode="range" value={draft} onChange={setDraft} aria-label="Date Added" />
@@ -131,10 +130,10 @@ export default function LocationDetails() {
       </PageHeader>
 
       <section aria-label="Summary" className="sa-kpis">
-        <SaKpi highlight label="System Revenue" icon="coins" tone="accent" loading={charges.isPending} value={charges.data ? <><span className="rm">RM</span>{fmtMoney(charges.data.charges)}</> : 'N/A'} context={charges.data && `${monLong(charges.month)} so far · ${fmtInt(charges.data.parcels)} parcels charged`} />
-        <SaKpi label="Location Sales" icon="sales" tone="violet" loading={loading} value={<><span className="rm">RM</span>{fmtMoney(loc?.sales ?? 0)}</>} context={!empty && `${pct(loc?.sales ?? 0, allSales)}% of all location sales`} />
-        <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(loc?.total ?? 0)} context={!empty && `${fmtInt(loc?.inCollection ?? 0)} in collection`} />
-        <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(loc?.overdue ?? 0)} context={!empty && `${GRACE_DAYS}+ days · ${pct(loc?.overdue ?? 0, loc?.total ?? 0)}% of parcels`} />
+        <SaKpi highlight label="System Revenue" hint="Platform fees charged to locations this month so far." icon="coins" tone="accent" loading={charges.isPending} value={charges.data ? <><span className="rm">RM</span>{fmtMoney(charges.data.charges)}</> : 'N/A'} context={charges.data && `${monLong(charges.month)} so far · ${fmtInt(charges.data.parcels)} parcels charged`} />
+        <SaKpi label="Location Sales" hint="What recipients paid at this location for parcels collected in the selected dates." icon="sales" tone="violet" loading={loading} value={<><span className="rm">RM</span>{fmtMoney(loc?.sales ?? 0)}</>} context={!empty && `${pct(loc?.sales ?? 0, allSales)}% of all location sales`} />
+        <SaKpi label="Total Parcels" hint="Parcels added or collected in the selected dates." icon="parcel" tone="accent" loading={loading} value={fmtInt(loc?.total ?? 0)} context={!empty && `${fmtInt(loc?.inCollection ?? 0)} in collection`} />
+        <SaKpi alert label="Overdue" hint="Parcels on the shelf right now for more than the grace days." icon="alert" tone="red" loading={loading} value={fmtInt(loc?.overdue ?? 0)} context={!empty && `${GRACE_DAYS}+ days · ${pct(loc?.overdue ?? 0, loc?.total ?? 0)}% of parcels`} />
       </section>
 
       <div className="loc-band">
@@ -197,6 +196,7 @@ export default function LocationDetails() {
 
       <Card
         title={<span style={{ color: 'var(--text)' }}>Storage Capacity</span>} icon="config" ruled id="loc-storage" loading={storage.isPending}
+        empty={storage.data?.types.length === 0 && 'No parcel types yet. Add a category below to set storage capacity.'}
         action={storage.data && <span className="st-head-total"><b className="num">{storage.data.total}</b>Total</span>}
       >
         {storage.data && <StorageTiles types={storage.data.types} />}

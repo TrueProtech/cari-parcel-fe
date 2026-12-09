@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Icon } from '@/components/Icon';
 import { Card, DataTable, Field, Modal, Select, useToast } from '@/components/ui';
 import { Kv } from '@/components/sa/ParcelDrawer';
 import { BillKpi } from '@/components/billing/BillKpi';
@@ -15,12 +14,7 @@ import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { money, plural, STATUS_OPTIONS } from '@/components/billing/format';
 import '@/components/billing/billing.css';
 
-const back = (
-  <Link to="/super-admin/billing" className="back">
-    <Icon name="arrowLeft" size={14} strokeWidth={2.2} />
-    Back to Billing
-  </Link>
-);
+const BILLING = { label: 'Billing', to: '/super-admin/billing' };
 
 /** One billing owner (an admin): their locations, suspension, grace days and invoices (one bill for all locations). */
 export default function BillingAccount() {
@@ -71,7 +65,7 @@ export default function BillingAccount() {
   const rows = useMemo(() => (status === 'All' ? invoices : invoices.filter((i) => i.status === status)), [invoices, status]);
 
   if (bill.isError) {
-    return <PageHeader crumb="Super Admin / Billing" title="Billing account not found" back={back} />;
+    return <PageHeader crumbs={[BILLING, { label: 'Not found' }]} title="Billing account not found" />;
   }
 
   const a = bill.data?.account;
@@ -84,9 +78,8 @@ export default function BillingAccount() {
   return (
     <>
       <PageHeader
-        crumb={`Super Admin / Billing / ${a?.fullName ?? '…'}`}
+        crumbs={[BILLING, { label: a?.fullName ?? '…' }]}
         title={a?.fullName ?? '…'}
-        back={back}
         sub={a && <AccountStatusPill a={a} />}
       >
         {a &&
@@ -113,9 +106,9 @@ export default function BillingAccount() {
       )}
 
       <section aria-label="Summary" className="sa-kpis">
-        <BillKpi label="Outstanding" icon="receipt" tone="amber" rm loading={loading} value={money(a?.outstanding ?? 0)} context={`${plural(invoices.filter((i) => i.status === 'Unpaid' || i.status === 'Overdue').length, 'unpaid invoice')}`} />
+        <BillKpi label="Outstanding" hint="This account's unpaid invoices." icon="receipt" tone="amber" rm loading={loading} value={money(a?.outstanding ?? 0)} context={`${plural(invoices.filter((i) => i.status === 'Unpaid' || i.status === 'Overdue').length, 'unpaid invoice')}`} />
         <BillKpi
-          label="Overdue"
+          label="Overdue" hint="This account's unpaid invoices past their due date."
           icon="alert"
           tone="red"
           highlight={a?.overdue ? 'red' : undefined}
@@ -124,8 +117,8 @@ export default function BillingAccount() {
           value={money(a?.overdue ?? 0)}
           context={a?.overdueInvoices ? `${plural(a.maxDaysOverdue, 'day')} late` : 'Nothing overdue'}
         />
-        <BillKpi label="This month so far" icon="coins" tone="accent" rm loading={loading} value={money(s?.running.amount ?? 0)} context={s ? plural(s.running.parcels, 'parcel') : undefined} />
-        <BillKpi label="Payment grace" icon="clock" tone="violet" loading={loading} value={a ? plural(a.paymentGraceDays, 'day') : '—'} context="after the month ends" />
+        <BillKpi label="This month so far" hint="Platform fees this account has run up this month; invoiced on the 1st." icon="coins" tone="accent" rm loading={loading} value={money(s?.running.amount ?? 0)} context={s ? plural(s.running.parcels, 'parcel') : undefined} />
+        <BillKpi label="Payment grace" hint="Days after the 1st of next month before an invoice is due." icon="clock" tone="violet" loading={loading} value={a ? plural(a.paymentGraceDays, 'day') : '—'} context="after the 1st of next month" />
       </section>
 
       <Card ruled icon={<BillIcon name="info" size={14} strokeWidth={1.8} />} title={<span style={{ color: 'var(--text)' }}>Account</span>} loading={loading}>

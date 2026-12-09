@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
     css: { postcss: { plugins: [hoverOnlyOnMouse()] } },
     // ApexCharts alone is ~500 kB and only loads with the Dashboard chunk.
     build: { chunkSizeWarningLimit: 700 },
+    // src/api/index.ts awaits the mock module; live builds fold that branch away, so only mock builds keep it.
+    esbuild: { supported: { 'top-level-await': true } },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

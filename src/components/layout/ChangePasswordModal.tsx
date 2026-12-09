@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, type ChangePasswordInput } from '@/api';
 import { Field, Modal, useToast } from '@/components/ui';
-import { useServerForm } from '@/hooks/useServerForm';
+import { confirmMatch, useServerForm } from '@/hooks/useServerForm';
 
 const BLANK: ChangePasswordInput = { current_password: '', password: '', password_confirmation: '' };
 
@@ -17,7 +17,10 @@ export function ChangePasswordModal({ open, name, onClose }: { open: boolean; na
   const { values: v, set, errors: e } = form;
 
   const save = async () => {
-    if (await form.submit((x) => api.changePassword(x))) {
+    if (await form.submit((x) => {
+      confirmMatch(x.password, x.password_confirmation);
+      return api.changePassword(x);
+    })) {
       onClose();
       toast.success('Password updated', 'Use your new password next time you sign in.');
     }

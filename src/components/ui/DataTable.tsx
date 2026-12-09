@@ -3,6 +3,7 @@ import {
   flexRender, getCoreRowModel, getPaginationRowModel, getSortedRowModel, getFilteredRowModel, useReactTable,
   type ColumnDef, type PaginationState, type SortingState, type Row,
 } from '@tanstack/react-table';
+import { Icon } from '@/components/Icon';
 import { Select } from './Select';
 import { EmptyBox } from './Card';
 
@@ -171,7 +172,8 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
       <div className={`tbl-foot${props.ruledFoot ? ' ruled' : ''}`}>
         {props.footerLeft ?? <PageSizeSelect value={pagination.pageSize} onChange={(n) => table.setPagination({ pageIndex: 0, pageSize: n })} options={sizes} />}
         <span className="tbl-info num">
-          Showing {from} to {to} of {total} entries
+          <span className="on-desk">Showing {from} to {to} of {total} entries</span>
+          <span className="on-phone">{from}–{to} of {total}</span>
         </span>
         <Pager page={pagination.pageIndex} pageCount={pageCount} onPage={(p) => table.setPageIndex(p)} />
       </div>
@@ -198,7 +200,10 @@ export function Pager({ page, pageCount, onPage }: { page: number; pageCount: nu
   const pages = pageWindow(page, pageCount);
   return (
     <nav className="pager" aria-label="Pagination">
-      <button type="button" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+      <button type="button" className="pg-step" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">
+        <span className="on-desk">Previous</span>
+        <span className="on-phone"><Icon name="chevLeft" size={16} strokeWidth={2.2} /></span>
+      </button>
       {pages.map((p, i) =>
         p === -1 ? (
           <span key={`g${i}`} className="gap">…</span>
@@ -208,7 +213,10 @@ export function Pager({ page, pageCount, onPage }: { page: number; pageCount: nu
           </button>
         ),
       )}
-      <button type="button" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)}>Next</button>
+      <button type="button" className="pg-step" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)} aria-label="Next page">
+        <span className="on-desk">Next</span>
+        <span className="on-phone"><Icon name="chevRight" size={16} strokeWidth={2.2} /></span>
+      </button>
     </nav>
   );
 }
