@@ -67,6 +67,12 @@ const parcelParams = (q: ParcelQuery) => ({
   order: q.orderColumn ? q.orderDir : undefined,
 });
 
+/** Every row of a paged list ({ data, total, page, limit }). */
+const getAll = async (path: string, params?: Record<string, unknown>): Promise<any[]> => {
+  const r: any = await http.get(path, { ...params, limit: 'all' });
+  return Array.isArray(r) ? r : r.data ?? [];
+};
+
 const mapUser = (u: any): User => ({
   id: Number(u.id),
   username: u.username,
@@ -325,7 +331,7 @@ export const liveApi = {
   },
 
   async users(): Promise<User[]> {
-    const r: any[] = await http.get('/api/web/users');
+    const r = await getAll('/api/web/users');
     return r.map(mapUser);
   },
 
@@ -423,7 +429,7 @@ export const liveApi = {
   /* ---------- Super admin ---------- */
 
   async saLocations(startDate?: string, endDate?: string): Promise<LocationSummary[]> {
-    const [r, merchants] = await Promise.all([http.get<any>('/api/super/overview', { startDate, endDate }), http.get<any[]>('/api/super/merchants')]);
+    const [r, merchants] = await Promise.all([http.get<any>('/api/super/overview', { startDate, endDate }), getAll('/api/super/merchants')]);
     const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
     return (r.locations ?? []).map((l: any) => ({ ...mapLocation(l), feeRate: fee.get(Number(l.id)) }));
   },
@@ -444,7 +450,7 @@ export const liveApi = {
     const [r, cfg, merchants] = await Promise.all([
       http.get<any>('/api/super/reports/sales', { type, date, location_id: locationId }),
       locationId ? http.get<any>(`/api/super/locations/${locationId}/configs`) : null,
-      http.get<any[]>('/api/super/merchants'),
+      getAll('/api/super/merchants'),
     ]);
     const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
     // All locations: weighted average of each location's fee, so totalIn x feeRate is the real revenue.
@@ -462,7 +468,7 @@ export const liveApi = {
   },
 
   async saUsers(locationId?: number): Promise<SaUser[]> {
-    const r: any[] = await http.get('/api/super/users', { location_id: locationId });
+    const r = await getAll('/api/super/users', { location_id: locationId });
     return r.map((u) => ({ ...mapUser(u), locationId: Number(u.location_id), locationName: u.location_name ?? '' }));
   },
 
@@ -504,7 +510,7 @@ export const liveApi = {
   /* ---------- Merchants (a location plus its owner admin) ---------- */
 
   async saMerchants(): Promise<Merchant[]> {
-    return (await http.get<any[]>('/api/super/merchants')).map(mapMerchant);
+    return (await getAll('/api/super/merchants')).map(mapMerchant);
   },
 
   saUpdateMerchant: (id: number, patch: MerchantPatch) =>
@@ -516,7 +522,7 @@ export const liveApi = {
   /* ---------- Billing accounts (one bill per owner admin) ---------- */
 
   async saAccounts(flagged?: boolean): Promise<BillingAccount[]> {
-    const r: any[] = await http.get('/api/super/accounts', { flagged: flagged ? 'true' : undefined });
+    const r = await getAll('/api/super/accounts', { flagged: flagged ? 'true' : undefined });
     return r.map(mapAccount);
   },
 
