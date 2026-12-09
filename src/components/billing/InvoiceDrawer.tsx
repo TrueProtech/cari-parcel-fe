@@ -4,23 +4,22 @@ import { Pill, useToast } from '@/components/ui';
 import { Drawer, DrawerHead, Kv } from '@/components/sa/ParcelDrawer';
 import { downloadInvoicePdf } from '@/lib/invoicePdf';
 import { BillIcon } from './BillIcon';
+import { MonthBreakdown } from './MonthBreakdown';
 import { canPay, day, dueLine, money, monthLabel, periodLabel, STATUS_TONE } from './format';
 import './billing.css';
 
 interface Props {
   invoice: Invoice | null;
   onClose: () => void;
-  /** admin = location admin (Pay with ChipPay); sa = Super Admin (Send reminder, Mark as paid). */
+  /** admin = location admin (Pay with ChipPay); sa = Super Admin (Mark as paid). */
   role: 'admin' | 'sa';
   onPay?: (inv: Invoice) => void;
   paying?: boolean;
-  onRemind?: (inv: Invoice) => void;
-  reminding?: boolean;
   onMarkPaid?: (inv: Invoice) => void;
 }
 
 /** Invoice drawer (design: Billing / SA-Billing `ivOn`): status notes, invoice preview card, actions. */
-export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemind, reminding, onMarkPaid }: Props) {
+export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onMarkPaid }: Props) {
   const toast = useToast();
   const [busy, setBusy] = useState<'' | 'pdf' | 'receipt'>('');
 
@@ -128,13 +127,14 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 <div className="inv-paid">
                   <BillIcon name="check" size={16} strokeWidth={2} />
                   <span>
-                    Paid on {day(i.payment.paidAt)} · {i.payment.method} · Ref {i.payment.reference}
+                    Paid on {day(i.payment.paidAt)}{i.payment.method && ` · ${i.payment.method}`}{i.payment.reference && ` · Ref ${i.payment.reference}`}
                   </span>
                 </div>
               ) : (
                 <div className="inv-due">{dueLine(i)}</div>
               )}
             </div>
+            {role === 'admin' && <MonthBreakdown period={i.periodStart.slice(0, 7)} />}
           </div>
 
           <div className="drw-foot inv-actions">
@@ -146,12 +146,6 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
               <button type="button" className="btn" onClick={() => download(true)} disabled={busy === 'receipt'}>
                 <BillIcon name="download" size={16} strokeWidth={2} />
                 Receipt
-              </button>
-            )}
-            {role === 'sa' && canPay(i) && (
-              <button type="button" className="btn" onClick={() => onRemind?.(i)} disabled={reminding}>
-                <BillIcon name="bell" size={16} strokeWidth={2} />
-                Send reminder
               </button>
             )}
 
@@ -166,7 +160,7 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 Payment processing…
               </button>
             )}
-            {role === 'sa' && !paid && (
+            {role === 'sa' && !paid && i.status !== 'Carried forward' && (
               <button type="button" className="btn btn-primary push" onClick={() => onMarkPaid?.(i)}>
                 Mark as paid
               </button>

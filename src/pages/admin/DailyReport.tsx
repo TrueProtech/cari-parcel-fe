@@ -9,6 +9,7 @@ import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select,
 import { Icon } from '@/components/Icon';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
 import { initials } from '@/app/auth';
+import { useServerList } from '@/hooks/useServerList';
 import './report.css';
 
 type Loc = Report['locations'][number];
@@ -54,11 +55,6 @@ const txColumns = [
 ];
 
 /** Rows the Transaction Details search matches (DataTables-style "any column contains"). */
-const txMatches = (q: string) => (p: Parcel) =>
-  !q || [p.trackingNum, p.location, p.addedBy, p.processedBy ?? '', p.dateAdded, p.dateProcessed ?? '', money(p.amount), p.status].some((v) => v.toLowerCase().includes(q));
-
-/** Fallback system fee per parcel received (RM) until the live report sends `feeRate`. */
-const DEFAULT_FEE_RATE = 0.2;
 
 const TYPE_OPTIONS = [
   { value: 'daily', label: 'Daily' },
@@ -89,14 +85,14 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
   const r = report.data;
   const loading = report.isPending || report.isFetching;
   const toast = useToast();
-  const [txSearch, setTxSearch] = useState('');
-  const feeRate = r?.feeRate ?? DEFAULT_FEE_RATE;
+  // Transactions page on the server; totals above come from the report.
+  const tx = useServerList(['admin', 'report-tx'], (q) => api.reportParcels(q.type, q.date, q), { type: params.type, date: params.date }, 10);
   const totalIn = r?.totalIn ?? 0;
 
-  const txSpec = (): ExportSpec<Parcel> => ({
+  const txSpec = async (): Promise<ExportSpec<Parcel>> => ({
     title: 'Daily Sales Report — Transaction Details',
     filename: `daily-report-${params.type}-${params.date}`,
-    rows: (r?.transactions ?? []).filter(txMatches(txSearch.trim().toLowerCase())),
+    rows: await tx.allRows(),
     columns: [
       { header: 'Tracking Number', value: (p) => p.trackingNum },
       { header: 'Shelf', value: (p) => p.location },
@@ -150,8 +146,8 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
             icon="fee"
             label="System Fee"
             accent
-            value={<Money value={totalIn * feeRate} />}
-            context={totalIn > 0 ? `${totalIn} in × RM${feeRate.toFixed(2)}` : undefined}
+            value={r?.charges === undefined ? 'N/A' : <Money value={r.charges} />}
+            context={r?.chargedParcels ? `${r.chargedParcels} checked in${r.feeRate !== undefined ? ` × RM${r.feeRate.toFixed(2)}` : ''}` : undefined}
             color=""
             loading={loading}
           />
@@ -192,14 +188,14 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
             <label className="search">
               <Icon name="search" size={15} strokeWidth={2} />
               <span className="sr-only">Search</span>
-              <input type="search" placeholder="Search" aria-label="Search transactions" value={txSearch} onChange={(e) => setTxSearch(e.target.value)} />
+              <input type="search" placeholder="Search" aria-label="Search transactions" value={tx.search} onChange={(e) => tx.setSearch(e.target.value)} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onExcel={() => run(() => exportExcel(txSpec()))} onPrint={() => run(() => printTable(txSpec()))} />
+            <ExportActions onExcel={() => run(async () => exportExcel(await txSpec()))} onPrint={() => run(async () => printTable(await txSpec()))} />
           </div>
         }
       >
-        <ClientTable columns={txColumns} data={r?.transactions ?? []} initialSize={10} minWidth={900} globalFilter={txSearch} responsive />
+        <DataTable {...tx.table} columns={txColumns} minWidth={900} pageSizes={SIZES} ruledFoot responsive />
       </Card>
     </>
   );

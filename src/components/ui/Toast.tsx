@@ -11,6 +11,7 @@ interface ToastItem {
 }
 
 const DURATION = 4500;
+const MAX = 3;
 
 /** Top-right toasts with a countdown bar; auto-dismiss after 4.5s, paused on hover (§5). */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -20,7 +21,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((id: number) => setItems((xs) => xs.filter((t) => t.id !== id)), []);
   const push = useCallback((kind: Kind, title: string, message?: string) => {
     const id = ++seq.current;
-    setItems((xs) => [...xs, { id, kind, title, message }]);
+    // Newest wins; the oldest drop off past MAX.
+    setItems((xs) => [...xs, { id, kind, title, message }].slice(-MAX));
   }, []);
 
   const api: ToastApi = {

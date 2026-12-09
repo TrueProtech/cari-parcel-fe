@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type Invoice } from '@/api';
+import { api, ApiError, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, ExportActions, Select, useToast } from '@/components/ui';
@@ -8,9 +9,11 @@ import { exportExcel } from '@/lib/exportTable';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
+import { MonthDrawer } from '@/components/billing/MonthBreakdown';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
+import { useAuth } from '@/app/authContext';
 import '@/components/billing/billing.css';
 
 /** Location admin Billing (design: Billing.dc.html): rules note, 4 KPIs, invoice list + drawer, ChipPay. */
@@ -20,8 +23,20 @@ export default function Billing() {
   const [status, setStatus] = useState('All');
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
 
-  const summary = useQuery({ queryKey: ['billing', 'summary'], queryFn: () => api.billingSummary() });
+  const { user, refresh } = useAuth();
+  // While suspended, keep checking so the app unlocks once a super admin lifts it.
+  const summary = useQuery({
+    queryKey: ['billing', 'summary'],
+    queryFn: () => api.billingSummary(),
+    refetchInterval: user?.suspended ? 30_000 : false,
+    refetchOnWindowFocus: !!user?.suspended,
+  });
+  const lifted = user?.suspended && summary.data?.suspended === false;
+  useEffect(() => {
+    if (lifted) refresh();
+  }, [lifted, refresh]);
   const invoices = useQuery({
     queryKey: ['billing', 'invoices'],
     queryFn: () => api.invoices(),
@@ -56,15 +71,55 @@ export default function Billing() {
   const pay = useMutation({
     mutationFn: (inv: Invoice) => api.payInvoice(inv.id),
     onSuccess: (r) => {
-      toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
-      // Live: ChipPay hosts the checkout page. The mock has none and just marks the invoice Processing.
-      if (r.checkoutUrl) window.location.assign(r.checkoutUrl);
-      else qc.invalidateQueries({ queryKey: ['billing'] });
+      // No checkout URL means the invoice is already paid (the mock pays at once).
+      if (r.checkoutUrl) {
+        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        window.location.assign(r.checkoutUrl);
+      } else {
+        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        qc.invalidateQueries({ queryKey: ['billing'] });
+      }
     },
-    onError: () => toast.error('Couldn’t reach ChipPay', 'ChipPay didn’t respond. No money was taken. Please try again.'),
+    onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
   });
 
   const columns = useMemo(() => invoiceColumns((i) => setOpenId(i.id)), []);
+
+  // Back from the payment page with ?invoice=&payment=success|failed|cancelled.
+  // "success" only means CHIP accepted it; poll every 3s for up to 60s until the invoice is Paid.
+  const [params, setParams] = useSearchParams();
+  const returnNo = params.get('invoice');
+  const returnState = params.get('payment');
+  const startedAt = useRef(Date.now());
+  const confirm = useQuery({
+    queryKey: ['billing', 'return', returnNo],
+    queryFn: () => api.invoicePayment(returnNo!),
+    enabled: !!returnNo && returnState === 'success',
+    refetchInterval: (q) => (q.state.data?.status === 'Paid' || Date.now() - startedAt.current > 60_000 ? false : 3000),
+    refetchIntervalInBackground: true,
+  });
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!returnNo || handled.current) return;
+    // Clearing the params re-renders before the URL changes; handle each return once.
+    const done = () => {
+      handled.current = true;
+      setParams({}, { replace: true });
+    };
+    if (returnState !== 'success') {
+      toast.error(returnState === 'cancelled' ? 'Payment cancelled' : 'Payment failed', 'No money was taken. You can try again.');
+      done();
+    } else if (confirm.data?.status === 'Paid') {
+      handled.current = true;
+      toast.success('Payment received', `Invoice ${returnNo} is paid.`);
+      // Reload so a lifted suspension and fresh invoices are picked up.
+      window.location.replace('/billing');
+    } else if (confirm.isError || (confirm.dataUpdatedAt && Date.now() - startedAt.current > 60_000)) {
+      toast.error('Payment not confirmed yet', 'The invoice updates once CHIP confirms. Check again in a few minutes.');
+      done();
+    }
+  }, [returnNo, returnState, confirm.data, confirm.dataUpdatedAt, confirm.isError, setParams, toast]);
+  const confirming = !!returnNo && returnState === 'success';
 
   // KPIs
   const open = all.filter(isOpen);
@@ -74,6 +129,7 @@ export default function Billing() {
     ? (() => {
         const a = parseISO(paid.map((i) => i.periodStart).sort()[0]);
         const b = parseISO(paid.map((i) => i.periodEnd).sort().slice(-1)[0]);
+        if (format(a, 'yyyy-MM') === format(b, 'yyyy-MM')) return format(a, 'MMM yyyy');
         return format(a, 'yyyy') === format(b, 'yyyy') ? `${format(a, 'MMM')}–${format(b, 'MMM yyyy')}` : `${format(a, 'MMM yyyy')}–${format(b, 'MMM yyyy')}`;
       })()
     : '';
@@ -89,9 +145,28 @@ export default function Billing() {
       <div role="note" className="hint bill-note">
         <BillIcon name="info" size={16} strokeWidth={1.8} />
         <span>
-          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due at the end of that month. Charges under {minTxt} roll over to the next invoice. Pay online with ChipPay.
+          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due{' '}
+          {s?.paymentGraceDays !== undefined ? `${plural(s.paymentGraceDays, 'day')} after the month ends` : 'at the end of that month'}. Charges under {minTxt} roll over to the next
+          invoice. Pay online with ChipPay.
         </span>
       </div>
+
+      {s?.suspended && (
+        <div role="alert" className="inv-note red">
+          <BillIcon name="info" size={16} strokeWidth={1.8} />
+          <span>
+            {s.suspendedManually
+              ? `Your account was suspended by CariParcel${s.suspendReason ? `: ${s.suspendReason}` : ''}. Contact CariParcel to restore access for your team.`
+              : 'Your account is suspended because an invoice is overdue. Pay it to restore access for your team.'}
+          </span>
+        </div>
+      )}
+      {confirming && (
+        <div role="status" className="inv-note accent">
+          <BillIcon name="clock" size={16} strokeWidth={1.8} />
+          <span>Confirming your payment for {returnNo}…</span>
+        </div>
+      )}
 
       <section aria-label="Summary" className="sa-kpis">
         <BillKpi
@@ -102,7 +177,7 @@ export default function Billing() {
           rm
           loading={loading}
           value={money(sum(open))}
-          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? ` · due ${dayShort(nextDue.dueAt)}` : ''}` : 'Nothing to pay'}
+          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? (nextDue.status === 'Overdue' ? ` · overdue since ${day(nextDue.dueAt)}` : ` · due ${dayShort(nextDue.dueAt)}`) : ''}` : 'Nothing to pay'}
         />
         <BillKpi
           label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}
@@ -111,7 +186,14 @@ export default function Billing() {
           rm
           loading={loading}
           value={s ? money(s.running.amount) : '0.00'}
-          context={s ? `${s.running.parcels} parcels × RM${money(s.settings.rate)}` : undefined}
+          context={
+            s && (
+              <>
+                {s.running.parcels} parcels × RM{money(s.settings.rate)} ·{' '}
+                <button type="button" className="link-btn" onClick={() => setMonth(s.running.periodStart.slice(0, 7))}>Breakdown</button>
+              </>
+            )
+          }
         />
         <BillKpi
           label="Next invoice"
@@ -164,6 +246,7 @@ export default function Billing() {
         />
       </Card>
 
+      <MonthDrawer period={month} onClose={() => setMonth(null)} />
       <InvoiceDrawer role="admin" invoice={selected} onClose={() => setOpenId(null)} onPay={(i) => pay.mutate(i)} paying={pay.isPending} />
     </>
   );

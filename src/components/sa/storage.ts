@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { api } from '@/api';
+
 /** Storage-used colour bands (§15.4): ≤60% accent, 61–85% amber, >85% red. */
 export const storageColor = (pct: number) => (pct > 85 ? 'var(--red)' : pct > 60 ? '#FFB020' : 'var(--accent)');
 export const pctOf = (used: number, cap: number) => (cap ? (used / cap) * 100 : 0);
@@ -29,4 +33,15 @@ export function monthPerf(monthly: { month: string; received: number }[] | undef
     chgText: `${chg > 0 ? '▲ ' : chg < 0 ? '▼ ' : ''}${Math.abs(chg)}%`,
     tone: (chg > 0 ? 'up' : chg < 0 ? 'down' : 'flat') as 'up' | 'down' | 'flat',
   };
+}
+
+/** This month's real charges so far, for one location or 'all'. Waits while the location is unknown. */
+export function useMonthCharges(scope: number | 'all' | undefined) {
+  const month = format(new Date(), 'yyyy-MM');
+  const q = useQuery({
+    queryKey: ['sa', 'charges', month, scope],
+    queryFn: () => api.saCharges(month, scope === 'all' ? undefined : scope),
+    enabled: scope === 'all' || Number.isInteger(scope),
+  });
+  return { month, ...q };
 }

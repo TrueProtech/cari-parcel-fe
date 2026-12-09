@@ -23,7 +23,6 @@ export type UserDrawerTarget =
   | { kind: 'create'; locationId: number }
   /** Super Admin account (access to all locations) — design SA-Users step 1. */
   | { kind: 'viewSuper'; user: SuperAdminAccount }
-  | { kind: 'createSuper' }
   | null;
 
 type Values = {
@@ -49,7 +48,7 @@ const toValues = (t: UserDrawerTarget): Values => {
 const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
 
 /**
- * User drawer (§15.3): details → "Edit user" switches to a form; create mode for "Add User" / "Add Super Admin".
+ * User drawer (§15.3): details → "Edit user" switches to a form; create mode for "Add User". Super admins cannot create super admins.
  * Username is locked when editing; Reset Password is inline in the Password section; Status Active / Inactive.
  */
 export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onClose: () => void }) {
@@ -66,11 +65,11 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
   if (target !== seeded) {
     setSeeded(target);
     form.reset(toValues(target));
-    setEditing(target?.kind === 'create' || target?.kind === 'createSuper');
-    setPwOpen(target?.kind === 'create' || target?.kind === 'createSuper');
+    setEditing(target?.kind === 'create');
+    setPwOpen(target?.kind === 'create');
   }
 
-  const isSA = target?.kind === 'viewSuper' || target?.kind === 'createSuper';
+  const isSA = target?.kind === 'viewSuper';
   const del = useMutation({
     mutationFn: (id: number) => (isSA ? api.saDeleteSuperAdmin(id) : api.saDeleteUser(id)),
     onSuccess: () => {
@@ -84,7 +83,7 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
 
   if (!target) return <Drawer open={false} onClose={onClose} labelledBy="du-title">{null}</Drawer>;
 
-  const isNew = target.kind === 'create' || target.kind === 'createSuper';
+  const isNew = target.kind === 'create';
   const user = target.kind === 'view' || target.kind === 'viewSuper' ? target.user : null;
   const locUser = target.kind === 'view' ? target.user : null;
   const { values: v, set, errors: e } = form;
@@ -97,13 +96,12 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
     const ok = await form.submit(async (x) => {
       if (isSA) {
         await api.saSaveSuperAdmin({
-          id: isNew ? undefined : x.id,
-          username: isNew ? x.username : undefined,
+          id: x.id,
           full_name: x.full_name,
           short_name: x.short_name,
           email: x.email,
           status: x.status,
-          password: isNew || reset ? x.password : undefined,
+          password: reset ? x.password : undefined,
         });
         return;
       }
@@ -123,7 +121,7 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
     if (!ok) return;
     if (isNew) {
       const at = locations.data?.find((l) => String(l.id) === v.location_id)?.name;
-      toast.success('User created', isSA ? 'The new super admin can now sign in.' : `The new user can now sign in${at ? ` at ${at}` : ''}.`);
+      toast.success('User created', `The new user can now sign in${at ? ` at ${at}` : ''}.`);
     } else {
       toast.success('User updated', reset ? 'Details saved and the password was reset.' : 'The user details have been saved.');
     }
@@ -131,7 +129,7 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
     onClose();
   };
 
-  const name = isNew ? (isSA ? 'New super admin' : 'New user') : user!.fullName;
+  const name = isNew ? 'New user' : user!.fullName;
 
   return (
     <>
@@ -139,7 +137,7 @@ export function UserDrawer({ target, onClose }: { target: UserDrawerTarget; onCl
         <div className="drw-head" style={{ alignItems: 'center' }}>
           <span className="drw-avatar" aria-hidden="true">{isNew ? '+' : initials(user!.fullName)}</span>
           <div style={{ gap: 4 }}>
-            <span className="kvl">{isNew ? (isSA ? 'Add super admin' : 'Add new user') : editing ? 'Edit user details' : 'User details'}</span>
+            <span className="kvl">{isNew ? 'Add new user' : editing ? 'Edit user details' : 'User details'}</span>
             <h2 id="du-title">{name}</h2>
             {!isNew && (
               <span className="drw-sub">

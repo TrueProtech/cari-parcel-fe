@@ -1,6 +1,6 @@
 // In-memory mock backend. MOCKUP DATA ONLY — never ships to production (HANDOVER §10).
 import { format, subDays, addHours, addMinutes } from 'date-fns';
-import type { Category, Parcel, StorageRules, User } from '../types';
+import type { Category, ListQuery, Paged, Parcel, StorageRules, User } from '../types';
 
 /** Deterministic PRNG so the mock looks the same on every reload. */
 function rng(seed: number) {
@@ -81,3 +81,16 @@ export const db = {
 
 /** Simulated network latency. */
 export const delay = <T,>(value: T, ms = 350 + Math.random() * 300) => new Promise<T>((res) => setTimeout(() => res(value), ms));
+
+/** Search, sort and page rows like the backend lists do. */
+export function pageRows<T>(rows: T[], q: ListQuery, text: (r: T) => (string | null | undefined)[]): Paged<T> {
+  const total = rows.length;
+  const s = q.search?.trim().toLowerCase();
+  if (s) rows = rows.filter((r) => text(r).some((v) => (v ?? '').toLowerCase().includes(s)));
+  if (q.orderColumn) {
+    const k = q.orderColumn as keyof T;
+    const dir = q.orderDir === 'desc' ? -1 : 1;
+    rows = [...rows].sort((a, b) => String(a[k] ?? '').localeCompare(String(b[k] ?? ''), undefined, { numeric: true }) * dir);
+  }
+  return { data: rows.slice(q.start, q.start + q.length), recordsTotal: total, recordsFiltered: rows.length };
+}
