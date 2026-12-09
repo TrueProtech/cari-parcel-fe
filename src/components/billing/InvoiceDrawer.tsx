@@ -148,10 +148,10 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 Receipt
               </button>
             )}
-            {role === 'sa' && canPay(i) && (
-              <button type="button" className="btn" onClick={() => onRemind?.(i)} disabled={reminding}>
+            {role === 'sa' && canPay(i) && onRemind && (
+              <button type="button" className="btn" onClick={() => onRemind(i)} disabled={reminding}>
                 <BillIcon name="bell" size={16} strokeWidth={2} />
-                Send reminder
+                Send reminder <SampleTag />
               </button>
             )}
 

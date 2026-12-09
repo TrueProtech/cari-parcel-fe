@@ -342,3 +342,30 @@ export interface LocationInput {
   platform_fee?: string;
   admin_short_name?: string;
 }
+
+/* ---------------- Billing accounts (Super Admin) ---------------- */
+
+/** One billing owner (an admin). All their locations go on one bill. */
+export interface BillingAccount {
+  id: number;
+  username: string;
+  fullName: string;
+  email: string;
+  locations: { id: number; name: string; code: string; rate: number }[];
+  paymentGraceDays: number;
+  outstanding: number;
+  overdue: number;
+  overdueInvoices: number;
+  maxDaysOverdue: number;
+  suspended: boolean;
+  suspendedForOverdue: boolean;
+  suspendedManually: boolean;
+  suspendedAt: string | null;
+  suspendReason: string | null;
+}
+
+/** An account's bill: same body as the admin's own Billing page. */
+export interface AccountBilling {
+  summary: BillingSummary;
+  invoices: Invoice[];
+}

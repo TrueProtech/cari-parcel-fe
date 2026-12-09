@@ -33,7 +33,7 @@ export function useServerForm<T extends object>(initial: T) {
       if (err instanceof ApiError && err.status === 422 && Object.keys(err.fieldErrors).length) {
         setErrors(err.fieldErrors);
         focusFirstInvalid(ref.current);
-      } else if (err instanceof ApiError && err.status === 403) {
+      } else if (err instanceof ApiError && (err.status === 400 || err.status === 403)) {
         toast.error(undefined, err.message);
       } else {
         toast.error();

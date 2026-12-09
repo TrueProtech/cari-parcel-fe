@@ -4,7 +4,7 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
+import type { AccountBilling, BillingAccount, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -98,7 +98,7 @@ const monthStart = (period: string) => `${period}-01`;
 const monthEnd = (period: string) => format(endOfMonth(parseISO(monthStart(period))), 'yyyy-MM-dd');
 
 /** Backend invoice (one bill per owner, money as "6.00" strings) -> UI Invoice. */
-const mapInvoice = (r: any, bill: any): Invoice => {
+export const mapInvoice = (r: any, bill: any): Invoice => {
   const locs: any[] = bill.account?.locations ?? [];
   const status: InvoiceStatus = r.status === 'Unpaid' && r.overdue ? 'Overdue' : r.status;
   const carried = Number(r.carried_in ?? 0);
@@ -123,7 +123,7 @@ const mapInvoice = (r: any, bill: any): Invoice => {
   };
 };
 
-const mapBilling = (b: any): BillingSummary => {
+export const mapBilling = (b: any): BillingSummary => {
   const period: string = b.current?.period ?? format(new Date(), 'yyyy-MM');
   return {
     settings: { rate: Number(b.account?.locations?.[0]?.rate ?? 0), minimum: Number(b.minimum_payable ?? 0) },
@@ -192,6 +192,29 @@ const renameFieldErrors = (err: unknown) => {
 };
 
 const isSuper = () => localStorage.getItem(TOKEN_KIND_KEY) === 'super';
+
+export const mapAccount = (a: any): BillingAccount => ({
+  id: Number(a.id),
+  username: a.username,
+  fullName: a.full_name ?? a.username,
+  email: a.email ?? '',
+  locations: (a.locations ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, code: l.client_code, rate: Number(l.rate ?? 0) })),
+  paymentGraceDays: Number(a.payment_grace_days ?? 0),
+  outstanding: Number(a.outstanding ?? 0),
+  overdue: Number(a.overdue ?? 0),
+  overdueInvoices: Number(a.overdue_invoices ?? 0),
+  maxDaysOverdue: Number(a.max_days_overdue ?? 0),
+  suspended: a.suspended === true,
+  suspendedForOverdue: a.suspended_for_overdue === true,
+  suspendedManually: a.suspended_manually === true,
+  suspendedAt: a.suspended_at ?? null,
+  suspendReason: a.suspend_reason ?? null,
+});
+
+export const mapAccountBilling = (b: any): AccountBilling => ({
+  summary: mapBilling(b),
+  invoices: (b.invoices ?? []).map((r: any) => mapInvoice(r, b)),
+});
 
 const mapAuthUser = (u: any): AuthUser => ({
   id: Number(u.id),
@@ -432,5 +455,34 @@ export const liveApi = {
   async saUpdateLocation(id: number, input: { name: string; short_name: string; status: LocationStatus; platform_fee?: string }): Promise<ActionResult> {
     await http.put(`/api/super/merchants/${id}`, { name: input.name, platform_fee: input.platform_fee || undefined });
     return ok({ message: 'Location updated' });
+  },
+
+  /* ---------- Billing accounts (one bill per owner admin) ---------- */
+
+  async saAccounts(flagged?: boolean): Promise<BillingAccount[]> {
+    const r: any[] = await http.get('/api/super/accounts', { flagged: flagged ? 'true' : undefined });
+    return r.map(mapAccount);
+  },
+
+  async saAccountBilling(id: number): Promise<AccountBilling> {
+    return mapAccountBilling(await http.get(`/api/super/accounts/${id}/billing`));
+  },
+
+  saSetGraceDays: (id: number, days: number) =>
+    http.put(`/api/super/accounts/${id}/billing`, { payment_grace_days: days }).then(() => ok({ message: 'Grace days saved' })),
+
+  saSuspend: (id: number, reason?: string) =>
+    http.post(`/api/super/accounts/${id}/suspend`, { reason: reason || undefined }).then(() => ok({ message: 'Account suspended' })),
+
+  saUnsuspend: (id: number) => http.post(`/api/super/accounts/${id}/unsuspend`).then(() => ok({ message: 'Account unsuspended' })),
+
+  saMarkInvoicePaid: (id: string) => http.post(`/api/super/invoices/${encodeURIComponent(id)}/pay`).then(() => ok({ message: 'Invoice marked paid' })),
+
+  /** A location's invoices are its billing owner's invoices (one bill for all their locations). */
+  async saInvoices(locationId?: number): Promise<Invoice[]> {
+    const locs: any[] = await http.get('/api/super/locations');
+    const owner = locs.find((l) => Number(l.id) === locationId)?.owner;
+    if (!owner) return [];
+    return (await liveApi.saAccountBilling(Number(owner.id))).invoices;
   },
 };

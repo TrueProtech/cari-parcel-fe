@@ -1,6 +1,6 @@
 // Billing display helpers shared by the Billing pages, the invoice drawer and the A4 PDF.
 import { format, parseISO } from 'date-fns';
-import type { Invoice, InvoiceStatus } from '@/api';
+import type { BillingAccount, Invoice, InvoiceStatus } from '@/api';
 import type { PillTone } from '@/components/ui';
 
 /** "1,234.50" (no currency; "RM" is rendered separately). */
@@ -56,3 +56,7 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' :
 
 /** "Due by Oct 31, 2026." / "Overdue. Payment was due on Sep 30, 2026." */
 export const dueLine = (i: Invoice) => (i.status === 'Overdue' ? `Overdue. Payment was due on ${day(i.dueAt)}.` : `Due by ${day(i.dueAt)}.`);
+
+/** Billing account status shown in the accounts table and drawer. */
+export const accountStatus = (a: BillingAccount) =>
+  a.suspendedManually ? 'Suspended' : a.suspendedForOverdue ? 'Suspended · overdue' : a.outstanding > 0 ? 'Unpaid' : 'Good standing';
