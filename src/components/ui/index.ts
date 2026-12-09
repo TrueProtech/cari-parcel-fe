@@ -11,4 +11,3 @@ export { useToast } from './toastContext';
 export { ALL_ROWS, DataTable, Pager, PageSizeSelect } from './DataTable';
 export { Tooltip, TooltipProvider } from './Tooltip';
 export { ExportActions } from './ExportActions';
-export { SampleTag } from './SampleTag';
