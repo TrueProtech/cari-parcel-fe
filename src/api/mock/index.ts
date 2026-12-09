@@ -120,6 +120,10 @@ const baseMock = {
     return delay(buildReport(db.parcels, type, date));
   },
 
+  async reportParcels(type: ReportType, date: string, q: ListQuery): Promise<Paged<Parcel>> {
+    return delay(pageRows(buildReport(db.parcels, type, date).transactions, q, (p) => [p.trackingNum, p.matricNum, p.addedBy, p.processedBy]));
+  },
+
   async users(q: ListQuery): Promise<Paged<User>> {
     return delay(pageRows(db.users, q, (u) => [u.username, u.fullName, u.shortName, u.email]));
   },

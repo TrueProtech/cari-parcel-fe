@@ -52,6 +52,8 @@ const PARCEL_SORT: Record<string, string> = {
   dateProcessed: 'date_received',
 };
 
+// Report "type" sorts by shelf location (it starts with the category prefix).
+const REPORT_SORT: Record<string, string> = { ...PARCEL_SORT, location: 'type', amount: 'total_paid' };
 const USER_SORT: Record<string, string> = { fullName: 'full_name', shortName: 'short_name', dateRegistered: 'date_registered' };
 
 /** page/limit/search/sort/order for any backend list. Exports ask for ALL_ROWS (100000), which is limit=all. */
@@ -332,6 +334,11 @@ export const liveApi = {
   async dailyReport(type: ReportType, date: string): Promise<DailyReport> {
     const [r, cfg] = await Promise.all([http.get<any>('/api/web/reports/sales', { type, date }), http.get<any>('/api/web/configs')]);
     return mapReport(r, prefixTypes(cfg.categories ?? []));
+  },
+
+  /** Report transactions, paged. Search matches tracking/matric no. and staff short names. */
+  async reportParcels(type: ReportType, date: string, q: ListQuery): Promise<Paged<Parcel>> {
+    return toPaged(await http.get('/api/web/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date }), mapParcel);
   },
 
   async users(q: ListQuery): Promise<Paged<User>> {
