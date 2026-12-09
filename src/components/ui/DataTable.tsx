@@ -31,8 +31,10 @@ interface BaseProps<T> {
   emptyMessage?: string;
   rowClassName?: (row: T) => string | undefined;
   onRowClick?: (row: T) => void;
-  /** Rendered at the start of the footer, before "Showing x to y", e.g. a "Show entries" select. */
+  /** Rendered at the start of the footer instead of the default "Show entries" select. */
   footerLeft?: ReactNode;
+  /** Options for the footer "Show entries" select (the table's starting size is always included). */
+  pageSizes?: number[];
   /** A <tr> rendered in <tfoot>, e.g. a Total row. */
   totalRow?: ReactNode;
   /** Rule above the footer (compact report cards). */
@@ -57,6 +59,9 @@ interface ServerProps<T> extends BaseProps<T> {
   onSortingChange?: (s: SortingState) => void;
 }
 
+export const ALL_ROWS = 100000;
+const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
+
 export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
   const server = props.mode === 'server';
   const [localPage, setLocalPage] = useState<PaginationState>({
@@ -65,7 +70,8 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
   });
   const [localSort, setLocalSort] = useState<SortingState>([]);
 
-  const pagination = server ? props.pagination : { ...localPage, pageSize: (props as ClientProps<T>).pageSize ?? localPage.pageSize };
+  const pagination = server ? props.pagination : localPage;
+  const sizes = [...new Set([...(props.pageSizes ?? DEFAULT_PAGE_SIZES), pagination.pageSize])].sort((a, b) => a - b);
   const sorting = server ? props.sorting ?? [] : localSort;
 
   const table = useReactTable<T>({
@@ -163,7 +169,7 @@ export function DataTable<T>(props: ClientProps<T> | ServerProps<T>) {
       </div>
 
       <div className={`tbl-foot${props.ruledFoot ? ' ruled' : ''}`}>
-        {props.footerLeft}
+        {props.footerLeft ?? <PageSizeSelect value={pagination.pageSize} onChange={(n) => table.setPagination({ pageIndex: 0, pageSize: n })} options={sizes} />}
         <span className="tbl-info num">
           Showing {from} to {to} of {total} entries
         </span>
@@ -232,7 +238,7 @@ export function PageSizeSelect({ value, onChange, options }: { value: number; on
         aria-label="Entries per page"
         value={String(value)}
         onChange={(v) => onChange(Number(v))}
-        options={options.map((n) => ({ value: String(n), label: String(n) }))}
+        options={options.map((n) => ({ value: String(n), label: n === ALL_ROWS ? 'All' : String(n) }))}
         style={{ width: 76 }}
       />
       entries

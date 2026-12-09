@@ -6,7 +6,7 @@ import { api, type ReportType, type SaDailyReport, type SaParcel } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { KpiCard } from '@/components/KpiCard';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast } from '@/components/ui';
+import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { initials } from '@/app/auth';
 import { useFeeRate } from '@/components/sa/feeRate';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
@@ -73,7 +73,7 @@ const TYPE_OPTIONS = [
 
 /**
  * Super Admin Daily Sales Report (design SA-Report): Location select, four KPIs incl. System Revenue,
- * Location Breakdown per site, Transaction Details with site + shelf, search, Export Excel and Print.
+ * Location Breakdown per site, Transaction Details with site + shelf, search, Excel and Print.
  */
 export default function SaReport() {
   const toast = useToast();
@@ -206,17 +206,13 @@ export default function SaReport() {
         id="tx"
         loading={report.isPending}
         action={
-          <div className="tbl-tools sa-rep-tools">
+          <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
               <input type="search" placeholder="Search" aria-label="Search transactions" value={txq} onChange={(e) => setTxq(e.target.value)} />
             </label>
-            <button type="button" className="btn btn-sm" onClick={excel}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Export Excel
-            </button>
-            <button type="button" className="btn btn-sm" onClick={print}>
-              <Icon name="print" size={14} strokeWidth={1.8} />Print Report
-            </button>
+            <span className="vsep" aria-hidden="true" />
+            <ExportActions onExcel={excel} onPrint={print} />
           </div>
         }
       >

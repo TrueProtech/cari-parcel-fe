@@ -5,7 +5,7 @@ import { startOfDay } from 'date-fns';
 import { api, type DailyReport as Report, type Parcel, type ReportType } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { KpiCard } from '@/components/KpiCard';
-import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast } from '@/components/ui';
+import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
 import { initials } from '@/app/auth';
@@ -188,20 +188,14 @@ export function ReportPage({ crumb, locations }: { crumb: string; locations?: { 
         id="tx"
         loading={report.isPending}
         action={
-          <div className="tbl-tools tx-tools">
+          <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={15} strokeWidth={2} />
               <span className="sr-only">Search</span>
               <input type="search" placeholder="Search" aria-label="Search transactions" value={txSearch} onChange={(e) => setTxSearch(e.target.value)} />
             </label>
-            <button type="button" className="btn btn-sm" onClick={() => run(() => exportExcel(txSpec()))}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 12l4 5M13 12l-4 5" /></svg>
-              Export Excel
-            </button>
-            <button type="button" className="btn btn-sm" onClick={() => run(() => printTable(txSpec()))}>
-              <Icon name="print" size={14} strokeWidth={1.8} />
-              Print Report
-            </button>
+            <span className="vsep" aria-hidden="true" />
+            <ExportActions onExcel={() => run(() => exportExcel(txSpec()))} onPrint={() => run(() => printTable(txSpec()))} />
           </div>
         }
       >

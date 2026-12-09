@@ -43,5 +43,4 @@
 @media (max-width: 760px) {
   .due-div { display: none; }
   .due-ic + .due-col + .due-div { display: block; flex: 1 1 100%; height: 1px; }
-  .due-bar .due-pay, .due-bar .due-cta { margin-left: 0; flex: 1 1 0; justify-content: center; }
 }

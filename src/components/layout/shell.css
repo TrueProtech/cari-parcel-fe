@@ -25,7 +25,7 @@
 }
 .side-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--card); }
 .icon-btn { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; }
-.side-btn:hover, .icon-btn:hover { background: var(--accent-soft); color: var(--link); }
+.side-btn:hover, .icon-btn:hover, .side-btn:active, .icon-btn:active { background: var(--accent-soft); color: var(--link); }
 
 .side-nav { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--border); }
 .side-section { padding-top: 12px; border-top: 1px solid var(--border); }
@@ -81,9 +81,8 @@
   .app { flex-direction: column; }
   .main { padding: 16px 16px 96px; }
   .page-title h1 { font-size: 24px; }
-  .page-actions { width: 100%; padding: 14px 16px; }
+  .page-actions { width: 100%; padding: 14px 16px; justify-content: flex-end; }
   .page-actions .drange { flex: 1 1 100%; justify-content: flex-start; }
-  .page-actions > .btn { flex: 1 1 0; }
   .hamb { display: flex; }
 
   /* Sidebar becomes the hamburger dropdown; hidden until opened. */

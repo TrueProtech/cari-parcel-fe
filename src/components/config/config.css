@@ -43,6 +43,5 @@ html.dark { --dash: #3A3A42; }
   .rules-ctl { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
   .rules-ctl .rules-lbl { flex: 1 1 0; min-width: 0; }
   .rules-ctl:has(.ferr) { flex-wrap: wrap; }
-  .rules-save { width: 100%; margin-left: 0; }
-  .rules-save .btn { width: 100%; }
+  .rules-save { width: 100%; justify-content: flex-end; }
 }

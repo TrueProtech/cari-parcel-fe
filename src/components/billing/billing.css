@@ -49,7 +49,7 @@
 .inv-actions .push { margin-left: auto; }
 @media (max-width: 760px) {
   .inv-grid { grid-template-columns: minmax(0, 1fr); }
-  .inv-actions .btn { flex: 1 1 auto; margin-left: 0; }
+  .inv-actions { justify-content: flex-end; }
 }
 
 /* Billing settings summary */

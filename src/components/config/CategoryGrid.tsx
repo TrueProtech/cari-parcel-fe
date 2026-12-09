@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Category, type CategoryInput } from '@/api';
 import { Icon } from '@/components/Icon';
-import { ConfirmDialog, Field, Modal, useToast } from '@/components/ui';
+import { ConfirmDialog, Field, Modal, useToast, ExportActions } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 import './config.css';
@@ -80,10 +80,7 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
             <span className="sr-only">Search</span>
             <input type="search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 150 }} />
           </label>
-          <button type="button" className="btn btn-sm" onClick={copy}><Icon name="copy" size={14} strokeWidth={1.8} />Copy</button>
-          <button type="button" className="btn btn-sm" onClick={() => exportExcel(spec()).catch(() => toast.error())}>
-            <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
-          </button>
+          <ExportActions onCopy={copy} onExcel={() => exportExcel(spec()).catch(() => toast.error())} />
         </div>
       )}
 

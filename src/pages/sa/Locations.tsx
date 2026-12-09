@@ -5,7 +5,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select, useToast } from '@/components/ui';
+import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
 import { LocationDrawer } from '@/components/sa/LocationDrawer';
@@ -160,9 +160,7 @@ export default function Locations() {
               <Select size="sm" aria-label="Sort" value={sort} onChange={(v) => setSort(v as Sort)} options={SORTS} style={{ minWidth: 140 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm" onClick={excel}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
-            </button>
+            <ExportActions onExcel={excel} />
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
               <Icon name="plus" size={14} strokeWidth={2} />Add Location
             </button>

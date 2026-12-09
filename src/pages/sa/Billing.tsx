@@ -4,7 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { api, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Select, useToast } from '@/components/ui';
+import { Card, DataTable, Select, useToast, ExportActions } from '@/components/ui';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
@@ -173,12 +173,7 @@ export default function SaBilling() {
               <Select size="sm" aria-label="Location" value={loc} onChange={setLoc} options={locOpts} style={{ minWidth: 150, maxWidth: 220 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm" onClick={excel} disabled={!rows.length}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}>
-                <Icon name="excel" size={14} strokeWidth={1.8} />
-              </span>
-              Excel
-            </button>
+            <ExportActions onExcel={excel} disabled={!rows.length} />
           </div>
         }
       >

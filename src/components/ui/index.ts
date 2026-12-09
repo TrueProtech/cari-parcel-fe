@@ -8,5 +8,6 @@ export { DateField, PeriodField, fmtDate, toApiDate, type DateRange } from './Da
 export { Modal, ConfirmDialog } from './Modal';
 export { ToastProvider } from './Toast';
 export { useToast } from './toastContext';
-export { DataTable, Pager, PageSizeSelect } from './DataTable';
+export { ALL_ROWS, DataTable, Pager, PageSizeSelect } from './DataTable';
 export { Tooltip, TooltipProvider } from './Tooltip';
+export { ExportActions } from './ExportActions';

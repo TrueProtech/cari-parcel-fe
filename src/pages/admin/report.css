@@ -8,10 +8,3 @@
   .report-row { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Transaction Details tools: search + Export Excel + Print Report (search fills the row on phones). */
-.tx-tools { gap: 8px; }
-@media (max-width: 760px) {
-  .tx-tools { width: 100%; }
-  .tx-tools .search { flex: 1 1 100%; }
-  .tx-tools .search input { width: 100%; }
-}

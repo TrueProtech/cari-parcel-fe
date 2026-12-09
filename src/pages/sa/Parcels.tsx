@@ -4,7 +4,7 @@ import { createColumnHelper, type PaginationState } from '@tanstack/react-table'
 import { api, daysSince, GRACE_DAYS, type LocationSummary, type SaParcel } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Select, StatusPill, useToast } from '@/components/ui';
+import { Card, DataTable, Select, StatusPill, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
 import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
@@ -156,9 +156,7 @@ function ParcelList({ locationId }: { locationId: number }) {
               <Select size="sm" aria-label="Status" value={status} onChange={(v) => { setStatus(v); resetPage(); }} options={STATUS} style={{ minWidth: 130 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm" onClick={excel}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
-            </button>
+            <ExportActions onExcel={excel} />
           </div>
         }
       >

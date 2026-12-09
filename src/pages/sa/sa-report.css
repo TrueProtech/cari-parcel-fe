@@ -17,8 +17,3 @@
   .sa-rep-row .nm-f { display: none; }
   .sa-rep-row .nm-s { display: inline; }
 }
-@media (max-width: 760px) {
-  .sa-rep-tools { width: 100%; }
-  .sa-rep-tools .search { flex: 1 1 100%; }
-  .sa-rep-tools .search input { width: 100% !important; }
-}

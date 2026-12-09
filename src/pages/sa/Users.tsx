@@ -4,7 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary, type SaUser, type SuperAdminAccount } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select, useToast } from '@/components/ui';
+import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { UserDrawer, type UserDrawerTarget } from '@/components/sa/UserDrawer';
 import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
@@ -84,8 +84,26 @@ const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <P
 
 /** Step 1 (design SA-Users): Super Admin accounts — access to all locations; Add Super Admin. */
 function SuperAdmins() {
+  const toast = useToast();
   const [target, setTarget] = useState<UserDrawerTarget>(null);
+  const [q, setQ] = useState('');
   const list = useQuery({ queryKey: ['sa', 'super-admins'], queryFn: () => api.saSuperAdmins() });
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return (list.data ?? []).filter((u) => !s || `${u.fullName} ${u.username} ${u.email}`.toLowerCase().includes(s));
+  }, [list.data, q]);
+  const excel = () =>
+    exportExcel({
+      title: 'Super Admin accounts',
+      filename: 'super-admins',
+      rows,
+      columns: [
+        { header: 'Full Name', value: (u) => u.fullName },
+        { header: 'Username', value: (u) => u.username },
+        { header: 'Email', value: (u) => u.email },
+        { header: 'Status', value: (u) => u.status },
+      ],
+    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
   const columns = useMemo(
     () => [
       scol.accessor('fullName', {
@@ -117,12 +135,20 @@ function SuperAdmins() {
         ruled
         id="sa-accounts"
         action={
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'createSuper' })}>
-            <Icon name="plus" size={14} strokeWidth={2} />Add Super Admin
-          </button>
+          <div className="tbl-tools">
+            <label className="search">
+              <Icon name="search" size={14} strokeWidth={1.8} />
+              <input type="search" placeholder="Search users" aria-label="Search super admins" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 180 }} />
+            </label>
+            <span className="vsep" aria-hidden="true" />
+            <ExportActions onExcel={excel} />
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'createSuper' })}>
+              <Icon name="plus" size={14} strokeWidth={2} />Add Super Admin
+            </button>
+          </div>
         }
       >
-        <DataTable columns={columns} data={list.data ?? []} pageSize={10} loading={list.isPending} minWidth={640} responsive />
+        <DataTable columns={columns} data={rows} pageSize={10} loading={list.isPending} minWidth={640} responsive />
       </Card>
       <UserDrawer target={target} onClose={() => setTarget(null)} />
     </>
@@ -203,9 +229,7 @@ function UserList({ locationId }: { locationId: number }) {
               <Select size="sm" aria-label="Level" value={level} onChange={setLevel} options={LEVELS} style={{ minWidth: 120 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm" onClick={excel}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
-            </button>
+            <ExportActions onExcel={excel} />
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setTarget({ kind: 'create', locationId })}>
               <Icon name="plus" size={14} strokeWidth={2} />Add User
             </button>

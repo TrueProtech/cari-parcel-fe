@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Card, DataTable, Select, useToast } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Card, DataTable, ExportActions, Select, useToast } from '@/components/ui';
+import { exportExcel } from '@/lib/exportTable';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
-import { dayShort, isOpen, money, monthLong, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
+import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
 import '@/components/billing/billing.css';
 
@@ -16,6 +18,7 @@ export default function Billing() {
   const toast = useToast();
   const qc = useQueryClient();
   const [status, setStatus] = useState('All');
+  const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
 
   const summary = useQuery({ queryKey: ['billing', 'summary'], queryFn: () => api.billingSummary() });
@@ -27,7 +30,27 @@ export default function Billing() {
   });
 
   const all = useMemo(() => invoices.data ?? [], [invoices.data]);
-  const rows = useMemo(() => all.filter((i) => status === 'All' || i.status === status), [all, status]);
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return all.filter((i) => (status === 'All' || i.status === status) && (!s || i.id.toLowerCase().includes(s)));
+  }, [all, status, q]);
+  const excel = () =>
+    exportExcel({
+      title: 'Invoices',
+      filename: 'invoices',
+      rows,
+      columns: [
+        { header: 'Invoice No.', value: (i) => i.id },
+        { header: 'Billing Period', value: (i) => periodLabel(i.periodStart, i.periodEnd) },
+        { header: 'Parcels', value: (i) => i.parcels },
+        { header: 'Amount (RM)', value: (i) => money(i.amount) },
+        { header: 'Issued', value: (i) => day(i.issuedAt) },
+        { header: 'Due', value: (i) => day(i.dueAt) },
+        { header: 'Status', value: (i) => i.status },
+        { header: 'Paid On', value: (i) => (i.payment ? day(i.payment.paidAt) : '') },
+        { header: 'Payment Ref', value: (i) => i.payment?.reference ?? '' },
+      ],
+    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
   const selected = all.find((i) => i.id === openId) ?? null;
 
   const pay = useMutation({
@@ -116,10 +139,18 @@ export default function Billing() {
         title={<span style={{ color: 'var(--text)' }}>Invoices</span>}
         empty={!invoices.isPending && all.length === 0 ? 'No invoices yet' : false}
         action={
-          <label className="filter-lbl" style={{ paddingLeft: 0 }}>
-            Status
-            <Select size="sm" aria-label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} style={{ minWidth: 130 }} />
-          </label>
+          <div className="tbl-tools">
+            <label className="search">
+              <Icon name="search" size={14} strokeWidth={1.8} />
+              <input type="search" placeholder="Search invoice no." aria-label="Search invoice no." value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 180 }} />
+            </label>
+            <label className="filter-lbl" style={{ paddingLeft: 0 }}>
+              Status
+              <Select size="sm" aria-label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} style={{ minWidth: 130 }} />
+            </label>
+            <span className="vsep" aria-hidden="true" />
+            <ExportActions onExcel={excel} disabled={!rows.length} />
+          </div>
         }
       >
         <DataTable

@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import * as Popover from '@radix-ui/react-popover';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper, type PaginationState, type SortingState } from '@tanstack/react-table';
 import { api, daysSince, GRACE_DAYS, type Parcel, type ParcelStatus } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, ConfirmDialog, DataTable, DateField, Select, StatusPill, toApiDate, useToast } from '@/components/ui';
+import { ALL_ROWS, Card, ConfirmDialog, DataTable, DateField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { defaultRange } from '@/hooks/useDateRange';
 import { exportExcel, exportPdf, printTable, type ExportSpec } from '@/lib/exportTable';
 
-const ALL = 100000; // "All" in Show entries
-const PAGE_SIZES = [10, 25, 50, 100, ALL];
+const PAGE_SIZES = [10, 25, 50, 100, ALL_ROWS];
 const DEFAULT_PAGE_SIZE = 25; // live page size (HANDOVER §6)
 
 const isOverdue = (p: Parcel) => p.status === 'Collection' && daysSince(p.dateAdded) >= GRACE_DAYS;
@@ -32,6 +30,7 @@ export default function Parcels() {
   const [filters, setFilters] = useState({ range: draftRange, status: draftStatus });
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE });
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [q, setQ] = useState('');
   const [toDelete, setToDelete] = useState<Parcel | null>(null);
 
   const query = {
@@ -42,6 +41,7 @@ export default function Parcels() {
     startDate: toApiDate(filters.range.start),
     endDate: toApiDate(filters.range.end),
     status: filters.status,
+    search: q.trim(),
   } as const;
 
   const list = useQuery({
@@ -155,31 +155,12 @@ export default function Parcels() {
         id="parcel-list"
         action={
           <div className="tbl-tools">
-            <label className="page-size">
-              Show
-              <Select
-                size="sm"
-                aria-label="Entries per page"
-                value={String(pagination.pageSize)}
-                onChange={(v) => setPagination({ pageIndex: 0, pageSize: Number(v) })}
-                options={PAGE_SIZES.map((n) => ({ value: String(n), label: n === ALL ? 'All' : String(n) }))}
-                style={{ width: 80 }}
-              />
-              entries
+            <label className="search">
+              <Icon name="search" size={14} strokeWidth={1.8} />
+              <input type="search" placeholder="Search tracking or matric no." aria-label="Search tracking or matric no." value={q} onChange={(e) => { setQ(e.target.value); setPagination((p) => ({ ...p, pageIndex: 0 })); }} style={{ width: 200 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm on-desk" onClick={() => run(() => exportExcel(exportSpec()))}><Icon name="excel" size={14} strokeWidth={1.8} />Excel</button>
-            <button type="button" className="btn btn-sm on-desk" onClick={() => run(() => exportPdf(exportSpec()))}><Icon name="pdf" size={14} strokeWidth={1.8} />PDF</button>
-            <Popover.Root>
-              <Popover.Trigger className="btn btn-sm btn-sq on-phone" aria-label="Download"><Icon name="download" size={16} strokeWidth={1.8} /></Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content className="pop" sideOffset={6} align="end" collisionPadding={8}>
-                  <Popover.Close className="opt" onClick={() => run(() => exportExcel(exportSpec()))}><span className="opt-l"><Icon name="excel" size={14} strokeWidth={1.8} />Excel</span></Popover.Close>
-                  <Popover.Close className="opt" onClick={() => run(() => exportPdf(exportSpec()))}><span className="opt-l"><Icon name="pdf" size={14} strokeWidth={1.8} />PDF</span></Popover.Close>
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
-            <button type="button" className="btn btn-sm btn-phone-sq" aria-label="Print" onClick={() => run(() => printTable(exportSpec()))}><Icon name="print" size={14} strokeWidth={1.8} /><span className="on-desk">Print</span></button>
+            <ExportActions onExcel={() => run(() => exportExcel(exportSpec()))} onPdf={() => run(() => exportPdf(exportSpec()))} onPrint={() => run(() => printTable(exportSpec()))} />
           </div>
         }
       >
@@ -190,6 +171,7 @@ export default function Parcels() {
           total={list.data?.recordsFiltered ?? 0}
           pagination={pagination}
           onPaginationChange={setPagination}
+          pageSizes={PAGE_SIZES}
           sorting={sorting}
           onSortingChange={(s) => {
             setSorting(s);

@@ -4,7 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { api, type User, type UserInput, type UserLevel } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast } from '@/components/ui';
+import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 
@@ -110,15 +110,13 @@ export default function Users() {
         id="users"
         action={
           <div className="tbl-tools">
-            <button type="button" className="btn btn-sm" onClick={copy}><Icon name="copy" size={14} strokeWidth={1.8} />Copy</button>
-            <button type="button" className="btn btn-sm" onClick={() => exportExcel(exportSpec()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'))}>
-              <span style={{ color: '#138A4E', display: 'inline-flex' }}><Icon name="excel" size={14} strokeWidth={1.8} /></span>Excel
-            </button>
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
               <span className="sr-only">Search</span>
               <input type="search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
+            <span className="vsep" aria-hidden="true" />
+            <ExportActions onCopy={copy} onExcel={() => exportExcel(exportSpec()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'))} />
           </div>
         }
       >
