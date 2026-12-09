@@ -70,7 +70,7 @@ export default function SaUsers() {
       ) : (
         <>
           <LocationPicker stats={STATS} sorts={SORTS} actionLabel="View users" loading={locations.isPending} locations={all} onPick={choose} />
-          <SuperAdmins />
+          {SHOW_SUPER_ADMINS && <SuperAdmins />}
         </>
       )}
     </>
@@ -78,6 +78,9 @@ export default function SaUsers() {
 }
 
 const col = createColumnHelper<SaUser>();
+// Hidden until the backend has super admin accounts.
+const SHOW_SUPER_ADMINS = false;
+
 const scol = createColumnHelper<SuperAdminAccount>();
 
 const StatusPill = ({ status }: { status: string }) => (status === 'Active' ? <Pill tone="green" dot>{status}</Pill> : <span className="pill pill-muted">{status}</span>);
