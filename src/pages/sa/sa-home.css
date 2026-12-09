@@ -12,8 +12,8 @@
 .loc-add b { font-size: 14px; font-weight: 800; }
 .loc-add > span:not(.sa-tile) { font-size: 12.5px; color: var(--muted); max-width: 280px; }
 .loc-add .btn { margin-top: 4px; }
-.loc-top { display: flex; align-items: flex-start; gap: 8px; }
-.loc-top h3 { margin: 0; flex-grow: 1; min-width: 0; font-size: 13.5px; font-weight: 800; line-height: 1.3; min-height: 2.6em; padding-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.loc-top { display: flex; align-items: center; gap: 8px; }
+.loc-top h3 { margin: 0; flex-grow: 1; min-width: 0; font-size: 13.5px; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .loc-go { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--link); white-space: nowrap; }
 .loc-go svg { transition: transform .15s; }
 .loc-card:hover .loc-go svg { transform: translateX(2px); }
