@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type Invoice } from '@/api';
+import { api, ApiError, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, ExportActions, Select, useToast } from '@/components/ui';
@@ -61,10 +62,45 @@ export default function Billing() {
       if (r.checkoutUrl) window.location.assign(r.checkoutUrl);
       else qc.invalidateQueries({ queryKey: ['billing'] });
     },
-    onError: () => toast.error('Couldn’t reach ChipPay', 'ChipPay didn’t respond. No money was taken. Please try again.'),
+    onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
   });
 
   const columns = useMemo(() => invoiceColumns((i) => setOpenId(i.id)), []);
+
+  // Back from the payment page with ?invoice=&payment=success|failed|cancelled.
+  // "success" only means CHIP accepted it; poll every 3s for up to 60s until the invoice is Paid.
+  const [params, setParams] = useSearchParams();
+  const returnNo = params.get('invoice');
+  const returnState = params.get('payment');
+  const startedAt = useRef(Date.now());
+  const confirm = useQuery({
+    queryKey: ['billing', 'return', returnNo],
+    queryFn: () => api.invoicePayment(returnNo!),
+    enabled: !!returnNo && returnState === 'success',
+    refetchInterval: (q) => (q.state.data?.status === 'Paid' || Date.now() - startedAt.current > 60_000 ? false : 3000),
+  });
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!returnNo || handled.current) return;
+    // Clearing the params re-renders before the URL changes; handle each return once.
+    const done = () => {
+      handled.current = true;
+      setParams({}, { replace: true });
+    };
+    if (returnState !== 'success') {
+      toast.error(returnState === 'cancelled' ? 'Payment cancelled' : 'Payment failed', 'No money was taken. You can try again.');
+      done();
+    } else if (confirm.data?.status === 'Paid') {
+      handled.current = true;
+      toast.success('Payment received', `Invoice ${returnNo} is paid.`);
+      // Reload so a lifted suspension and fresh invoices are picked up.
+      window.location.replace('/billing');
+    } else if (confirm.isError || (confirm.dataUpdatedAt && Date.now() - startedAt.current > 60_000)) {
+      toast.error('Payment not confirmed yet', 'The invoice updates once CHIP confirms. Check again in a few minutes.');
+      done();
+    }
+  }, [returnNo, returnState, confirm.data, confirm.dataUpdatedAt, confirm.isError, setParams, toast]);
+  const confirming = !!returnNo && returnState === 'success';
 
   // KPIs
   const open = all.filter(isOpen);
@@ -89,9 +125,24 @@ export default function Billing() {
       <div role="note" className="hint bill-note">
         <BillIcon name="info" size={16} strokeWidth={1.8} />
         <span>
-          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due at the end of that month. Charges under {minTxt} roll over to the next invoice. Pay online with ChipPay.
+          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due{' '}
+          {s?.paymentGraceDays !== undefined ? `${plural(s.paymentGraceDays, 'day')} after the month ends` : 'at the end of that month'}. Charges under {minTxt} roll over to the next
+          invoice. Pay online with ChipPay.
         </span>
       </div>
+
+      {s?.suspended && (
+        <div role="alert" className="inv-note red">
+          <BillIcon name="info" size={16} strokeWidth={1.8} />
+          <span>{s.suspendReason ? `Account suspended: ${s.suspendReason}` : 'Your account is suspended because an invoice is overdue. Pay it to restore access for your team.'}</span>
+        </div>
+      )}
+      {confirming && (
+        <div role="status" className="inv-note accent">
+          <BillIcon name="clock" size={16} strokeWidth={1.8} />
+          <span>Confirming your payment for {returnNo}…</span>
+        </div>
+      )}
 
       <section aria-label="Summary" className="sa-kpis">
         <BillKpi

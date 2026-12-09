@@ -10,6 +10,9 @@ interface AuthApi {
   logout: () => Promise<void>;
 }
 
+/** Only the admin who owns the bill sees Billing. */
+export const isBillingOwner = (u: AuthUser | null) => !!u && u.level === 'admin' && u.billingOwner;
+
 // Kept apart from auth.tsx so hot reloads don't recreate the context.
 export const AuthCtx = createContext<AuthApi | null>(null);
 

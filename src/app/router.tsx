@@ -1,8 +1,9 @@
-import { lazy, Suspense, type ComponentType } from 'react';
-import { createBrowserRouter, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
+import { createBrowserRouter, Navigate, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ADMIN_NAV, SA_NAV } from '@/app/nav';
 import { RequireRole, RootRedirect, initials, useAuth } from '@/app/auth';
+import { isBillingOwner } from '@/app/authContext';
 import { NotFound, RouteError } from '@/app/RouteError';
 
 // Pages are code-split; charts and export libs stay out of the first load.
@@ -28,7 +29,13 @@ function AdminLayout() {
   const { user } = useAuth();
   const onLogout = useLogout();
   const name = user?.name ?? '';
-  return <AppShell nav={ADMIN_NAV} subtitle="Parcel Management KM" homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} />;
+  const nav = isBillingOwner(user) ? ADMIN_NAV : ADMIN_NAV.filter((n) => n.to !== '/billing');
+  return <AppShell nav={nav} subtitle="Parcel Management KM" homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} />;
+}
+
+function OwnerOnly({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return isBillingOwner(user) ? children : <Navigate to="/dashboard" replace />;
 }
 
 function SuperAdminLayout() {
@@ -61,7 +68,7 @@ export const router = createBrowserRouter([
               { path: '/dashboard', element: page(() => import('@/pages/admin/Dashboard')) },
               { path: '/parcels', element: page(() => import('@/pages/admin/Parcels')) },
               { path: '/daily-report', element: page(() => import('@/pages/admin/DailyReport')) },
-              { path: '/billing', element: page(() => import('@/pages/admin/Billing')) },
+              { path: '/billing', element: <OwnerOnly>{page(() => import('@/pages/admin/Billing'))}</OwnerOnly> },
               { path: '/users', element: page(() => import('@/pages/admin/Users')) },
               { path: '/configuration', element: page(() => import('@/pages/admin/Configuration')) },
               ...(import.meta.env.DEV ? [{ path: '/dev/ui', element: page(() => import('@/pages/dev/UiGallery')) }] : []),
