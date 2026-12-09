@@ -3,7 +3,7 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, SuperAdminAccount, SuperAdminInput, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { AccountBilling, BillingAccount, BillingPeriod, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
+import type { AccountBilling, BillingAccount, BillingPeriod, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, MarkPaidInput, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -141,8 +141,7 @@ export const mapInvoice = (r: any, bill: any): Invoice => {
     status,
     note: carried > 0 ? `Includes RM${carried.toFixed(2)} carried from the previous invoice.` : null,
     failedAt: null,
-    // Backend records when, not how; method/reference show as Sample.
-    payment: r.paid_at ? { paidAt: String(r.paid_at).slice(0, 10), method: '', reference: '' } : null,
+    payment: r.paid_at ? { paidAt: String(r.paid_at).slice(0, 10), method: r.payment_method ?? '', reference: r.payment_reference ?? '' } : null,
   };
 };
 
@@ -568,7 +567,11 @@ export const liveApi = {
 
   saUnsuspend: (id: number) => http.post(`/api/super/accounts/${id}/unsuspend`).then(() => ok({ message: 'Account unsuspended' })),
 
-  saMarkInvoicePaid: (id: string) => http.post(`/api/super/invoices/${encodeURIComponent(id)}/pay`).then(() => ok({ message: 'Invoice marked paid' })),
+  saMarkInvoicePaid: (id: string, p: MarkPaidInput) =>
+    http
+      // Invoices return payment_method/payment_reference; send both spellings until the body names are confirmed.
+      .post(`/api/super/invoices/${encodeURIComponent(id)}/pay`, { ...p, payment_method: p.method, payment_reference: p.reference })
+      .then(() => ok({ message: 'Invoice marked paid' })),
 
   /** A location's invoices are its billing owner's invoices (one bill for all their locations). */
   async saInvoices(locationId?: number): Promise<Invoice[]> {

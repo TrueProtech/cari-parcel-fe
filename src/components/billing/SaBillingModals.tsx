@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { format } from 'date-fns';
 import { api, type Invoice } from '@/api';
-import { DateField, Field, Modal, SampleTag, Select } from '@/components/ui';
+import { DateField, Field, Modal, Select } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { money, monthLabel } from './format';
 import './billing.css';
@@ -19,8 +20,7 @@ export function MarkPaidModal({ invoice, onClose, onDone }: { invoice: Invoice |
 
   const save = async () => {
     if (!invoice) return;
-    // The backend records the time only; date, method and reference are not sent (Sample).
-    const ok = await form.submit(() => api.saMarkInvoicePaid(invoice.id));
+    const ok = await form.submit((x) => api.saMarkInvoicePaid(invoice.id, { paid_at: format(x.date, 'yyyy-MM-dd'), method: x.method, reference: x.reference.trim() }));
     if (ok) onDone(invoice);
   };
 
@@ -31,9 +31,9 @@ export function MarkPaidModal({ invoice, onClose, onDone }: { invoice: Invoice |
           <p className="modal-lead">
             {invoice.locationName} · RM {money(invoice.amount)} for {monthLabel(invoice.periodStart, invoice.periodEnd)}. Use this for payments made outside ChipPay, such as a bank transfer. If it was the last overdue invoice, the suspension lifts at once.
           </p>
-          <Field label={<>Payment date <SampleTag /></>} error={e.paid_at} control={<DateField mode="single" aria-label="Payment date" value={v.date} onChange={(d) => set('date', d)} />} />
-          <Field label={<>Payment method <SampleTag /></>} error={e.method} control={<Select aria-label="Payment method" value={v.method} onChange={(m) => set('method', m)} options={METHODS} />} />
-          <Field label={<>Reference no. <SampleTag /></>} placeholder="e.g. FT2610281234" value={v.reference} onChange={(x) => set('reference', x.target.value)} error={e.reference} autoComplete="off" />
+          <Field label={"Payment date"} error={e.paid_at} control={<DateField mode="single" aria-label="Payment date" value={v.date} onChange={(d) => set('date', d)} />} />
+          <Field label={"Payment method"} error={e.method} control={<Select aria-label="Payment method" value={v.method} onChange={(m) => set('method', m)} options={METHODS} />} />
+          <Field label={"Reference no."} placeholder="e.g. FT2610281234" value={v.reference} onChange={(x) => set('reference', x.target.value)} error={e.reference} autoComplete="off" />
         </div>
       )}
     </Modal>

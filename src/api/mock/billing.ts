@@ -3,7 +3,7 @@
 // `payment_grace_days` after the month ends; an overdue Unpaid invoice suspends the account.
 // It builds the same JSON the backend returns and maps it with the live mappers, so both modes match.
 import { addDays, differenceInCalendarDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth, subMonths } from 'date-fns';
-import type { AccountBilling, ActionResult, BillingAccount, ListQuery, Paged, BillingPeriod, BillingSummary, Invoice } from '../types';
+import type { AccountBilling, ActionResult, BillingAccount, ListQuery, Paged, BillingPeriod, BillingSummary, Invoice, MarkPaidInput } from '../types';
 import { mapAccount, mapAccountBilling, mapBilling, mapInvoice, mapPeriod } from '../live';
 import { db, delay, pageRows } from './db';
 import { LOCATIONS, net } from './network';
@@ -246,10 +246,10 @@ function findInvoice(no: string) {
   return inv;
 }
 
-function markPaid(no: string) {
+function markPaid(no: string, p?: MarkPaidInput) {
   const inv = findInvoice(no);
   if (inv.status === 'Carried forward') throw new ApiError(400, `Invoice ${no} is under the RM${str(MINIMUM)} minimum and was carried into the next invoice`);
-  invoices = invoices.map((i) => (i.invoice_no === no && i.status === 'Unpaid' ? { ...i, status: 'Paid', paid_at: format(new Date(), 'yyyy-MM-dd HH:mm:ss') } : i));
+  invoices = invoices.map((i) => (i.invoice_no === no && i.status === 'Unpaid' ? { ...i, status: 'Paid', paid_at: p?.paid_at ?? format(new Date(), 'yyyy-MM-dd HH:mm:ss'), payment_method: p?.method ?? null, payment_reference: p?.reference ?? null } : i));
 }
 
 const ok = (message: string): ActionResult => ({ status: 'success', message });
@@ -332,8 +332,8 @@ export const billingMock = {
     return delay(ok('Account unsuspended'));
   },
 
-  async saMarkInvoicePaid(id: string): Promise<ActionResult> {
-    markPaid(id);
+  async saMarkInvoicePaid(id: string, p: MarkPaidInput): Promise<ActionResult> {
+    markPaid(id, p);
     return delay(ok('Invoice marked paid'));
   },
 
