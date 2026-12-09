@@ -8,7 +8,7 @@
 .qicon:hover { background: var(--accent-soft); color: var(--link); }
 .qicon svg { transition: transform .15s; }
 .qicon:hover svg { transform: translate(1px, -1px); }
-.kpi-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 26px; }
+.kpi-body { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 26px; }
 .kpi-value { white-space: nowrap; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; }
 .kpi-value .rm { margin-right: 3px; font-weight: 700; }
 .kspark { display: flex; align-items: flex-end; gap: 2px; height: 26px; }
@@ -26,7 +26,8 @@
 }
 @media (max-width: 760px) {
   .grid-3 { grid-template-columns: minmax(0, 1fr); }
-  .grid-4 .kpi .klabel { width: min-content; line-height: 1.3; }
+  .grid-4 .kpi-head:has(.qicon) .klabel { width: min-content; }
+  .grid-4 .kpi .klabel { line-height: 1.3; }
   .grid-4 .kpi-value { font-size: 19px; }
   .kspark { gap: 1px; }
   .kspark > span { width: 3px; }

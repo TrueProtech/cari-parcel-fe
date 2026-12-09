@@ -81,7 +81,7 @@
   .app { flex-direction: column; }
   .main { padding: 16px 16px 96px; }
   .page-title h1 { font-size: 24px; }
-  .page-actions { width: 100%; }
+  .page-actions { width: 100%; padding: 14px 16px; }
   .page-actions .drange { flex: 1 1 100%; justify-content: flex-start; }
   .page-actions > .btn { flex: 1 1 0; }
   .hamb { display: flex; }
