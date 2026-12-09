@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { endOfMonth, format, parseISO } from 'date-fns';
-import { api, type Invoice, type LocationSummary } from '@/api';
+import { api, USE_MOCK, type Invoice, type LocationSummary } from '@/api';
 import { Icon } from '@/components/Icon';
 import { Card, DataTable, useToast, SampleTag } from '@/components/ui';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
@@ -96,7 +96,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
   const rows = invoices.data ?? [];
   const selected = rows.find((i) => i.id === openId) ?? null;
   const open = rows.filter(isOpen);
-  const rate = summary.data?.settings.rate ?? DEFAULT_FEE_RATE;
+  const rate = loc?.feeRate ?? summary.data?.settings.rate ?? DEFAULT_FEE_RATE;
   const minimum = summary.data?.settings.minimum;
   const cur = monthPerf(loc?.monthly).current;
   const curParcels = cur?.received ?? 0;
@@ -142,7 +142,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
           rowClassName={invoiceRowClass}
         />
       </Card>
-      <InvoiceDrawer role="sa" invoice={selected} onClose={() => setOpenId(null)} onRemind={(i) => remind.mutate(i)} reminding={remind.isPending} onMarkPaid={setMarkPaid} />
+      <InvoiceDrawer role="sa" invoice={selected} onClose={() => setOpenId(null)} onRemind={USE_MOCK ? (i) => remind.mutate(i) : undefined} reminding={remind.isPending} onMarkPaid={setMarkPaid} />
       <MarkPaidModal
         invoice={markPaid}
         onClose={() => setMarkPaid(null)}
