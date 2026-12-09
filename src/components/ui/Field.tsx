@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -19,6 +19,20 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   const autoId = useId();
   const inputId = id ?? autoId;
   const errId = `${inputId}-err`;
+  const isPw = input.type === 'password';
+  const [showPw, setShowPw] = useState(false);
+  const field = (
+    <input
+      ref={ref}
+      id={inputId}
+      className={`input${error ? ' is-invalid' : ''}`}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errId : undefined}
+      aria-required={required || undefined}
+      {...input}
+      type={isPw && showPw ? 'text' : input.type}
+    />
+  );
   return (
     <div className={`field ${className}`}>
       <label htmlFor={inputId}>
@@ -29,17 +43,17 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
           </span>
         )}
       </label>
-      {control ?? (
-        <input
-          ref={ref}
-          id={inputId}
-          className={`input${error ? ' is-invalid' : ''}`}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errId : undefined}
-          aria-required={required || undefined}
-          {...input}
-        />
-      )}
+      {control ??
+        (isPw ? (
+          <span className="pw-wrap">
+            {field}
+            <button type="button" className="pw-eye" onClick={() => setShowPw((x) => !x)} aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}>
+              <Icon name={showPw ? 'eyeOff' : 'eye'} size={16} strokeWidth={1.8} />
+            </button>
+          </span>
+        ) : (
+          field
+        ))}
       {error && <FieldError id={errId}>{error}</FieldError>}
     </div>
   );

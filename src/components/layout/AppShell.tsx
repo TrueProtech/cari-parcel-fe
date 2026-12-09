@@ -151,7 +151,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
 }
 
 /** Breadcrumb + title on the left, actions/filters on the right (§5). */
-export function PageHeader({ crumb, title, back, sub, children }: { crumb: string; title: ReactNode; back?: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ crumb, title, back, sub, children }: { crumb?: string; title: ReactNode; back?: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   const { menuOpen, toggleMenu } = useShell();
   const label = menuOpen ? 'Close menu' : 'Open menu';
   return (

@@ -5,7 +5,7 @@ import { api, ApiError, type User, type UserInput, type UserLevel } from '@/api'
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast, ExportActions } from '@/components/ui';
-import { useServerForm } from '@/hooks/useServerForm';
+import { confirmMatch, useServerForm } from '@/hooks/useServerForm';
 import { useServerList } from '@/hooks/useServerList';
 import { useAuth } from '@/app/authContext';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
@@ -102,7 +102,7 @@ export default function Users() {
 
   return (
     <>
-      <PageHeader crumb="Parcel / User List" title="User List">
+      <PageHeader title="User List">
         <button type="button" className="btn btn-primary btn-lg" onClick={() => setAdding(true)}>
           <Icon name="plus" size={16} strokeWidth={2} />
           Add New User
@@ -141,6 +141,7 @@ export default function Users() {
       <UserModal
         open={!!editing}
         user={editing ?? undefined}
+        hidden={!!resetting}
         onClose={() => setEditing(null)}
         onResetPassword={() => setResetting(editing)}
         onSaved={() => {
@@ -185,20 +186,21 @@ const STATUS_OPTIONS = [
 ];
 
 /** Add New User (no user) / Edit User Details (with user). */
-function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
+function UserModal({ open, hidden, user, onClose, onSaved, onResetPassword }: {
   open: boolean;
+  hidden?: boolean;
   user?: User;
   onClose: () => void;
   onSaved: () => void;
   onResetPassword?: () => void;
 }) {
-  const form = useServerForm(blank(user));
+  const form = useServerForm({ ...blank(user), password_confirmation: '' });
   const [lastKey, setLastKey] = useState<string>('');
   // Re-seed the form each time the modal opens for a (different) user.
   const key = open ? `open:${user?.id ?? 'new'}` : 'closed';
   if (key !== lastKey) {
     setLastKey(key);
-    if (open) form.reset(blank(user));
+    if (open) form.reset({ ...blank(user), password_confirmation: '' });
   }
   const { values: v, set, errors: e } = form;
   const isEdit = !!user;
@@ -207,11 +209,15 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
     const payload: UserInput = isEdit
       ? { id: v.id, full_name: v.full_name, short_name: v.short_name, email: v.email, level: v.level, status: v.status }
       : { ...v, id: undefined };
-    if (await form.submit(() => api.saveUser(payload))) onSaved();
+    const ok = await form.submit(() => {
+      if (!isEdit) confirmMatch(v.password ?? '', v.password_confirmation);
+      return api.saveUser(payload);
+    });
+    if (ok) onSaved();
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={isEdit ? 'Edit User Details' : 'Add New User'} submitLabel={isEdit ? 'Save Changes' : 'Create User'} onSubmit={save} submitting={form.busy}>
+    <Modal open={open && !hidden} onClose={onClose} title={isEdit ? 'Edit User Details' : 'Add New User'} submitLabel={isEdit ? 'Save Changes' : 'Create User'} onSubmit={save} submitting={form.busy}>
       <div className="modal-grid" ref={form.ref}>
         {!isEdit && <Field label="Username" required value={v.username} onChange={(x) => set('username', x.target.value)} error={e.username} autoComplete="off" />}
         <Field label="Full Name" required value={v.full_name} onChange={(x) => set('full_name', x.target.value)} error={e.full_name} />
@@ -230,6 +236,7 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
           />
         )}
         {!isEdit && <Field label="Password" required type="password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} autoComplete="new-password" />}
+        {!isEdit && <Field label="Confirm password" required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />}
         {isEdit && (
           <div className="span-2 pw-row">
             <Icon name="key" size={18} strokeWidth={1.8} />
@@ -246,19 +253,30 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
 }
 
 function ResetPasswordModal({ user, onClose, onDone }: { user: User | null; onClose: () => void; onDone: () => void }) {
-  const form = useServerForm({ password: '' });
+  const BLANK_PW = { password: '', password_confirmation: '' };
+  const form = useServerForm(BLANK_PW);
   const [lastId, setLastId] = useState<number | null>(null);
   if ((user?.id ?? null) !== lastId) {
     setLastId(user?.id ?? null);
-    form.reset({ password: '' });
+    form.reset(BLANK_PW);
   }
+  const { values: v, set, errors: e } = form;
   const save = async () => {
-    if (user && (await form.submit((v) => api.resetPassword(user.id, v.password)))) onDone();
+    if (!user) return;
+    const ok = await form.submit(async (x) => {
+      confirmMatch(x.password, x.password_confirmation);
+      return api.resetPassword(user.id, x.password);
+    });
+    if (ok) onDone();
   };
   return (
     <Modal open={!!user} onClose={onClose} title="Reset Password" size="sm" submitLabel="Reset Password" onSubmit={save} submitting={form.busy}>
-      <div ref={form.ref}>
-        <Field label="Password" required type="password" autoComplete="new-password" value={form.values.password} onChange={(x) => form.set('password', x.target.value)} error={form.errors.password} />
+      <div ref={form.ref} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
+          Setting a new password for <strong style={{ color: 'var(--text)' }}>{user?.fullName}</strong> ({user?.username}).
+        </p>
+        <Field label="New password" required type="password" autoComplete="new-password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} />
+        <Field label="Confirm new password" required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />
       </div>
     </Modal>
   );
