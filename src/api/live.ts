@@ -1,6 +1,6 @@
 // Real Laravel endpoints (HANDOVER §7). Response mapping is a best guess until the
 // backend payloads are confirmed — adjust the `map*` functions, not the pages.
-import { getToken, http, setToken } from './http';
+import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
@@ -9,28 +9,89 @@ import type { ChangePasswordInput } from './types';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mapParcel = (r: any): Parcel => ({
   id: Number(r.id),
-  trackingNum: r.tracking_num ?? r.tracking_number,
-  location: r.location ?? r.slot,
-  addedBy: r.added_by ?? r.addedBy ?? '',
-  processedBy: r.processed_by ?? r.processedBy ?? null,
-  amount: Number(r.amount ?? 0),
-  dateAdded: r.date_added ?? r.created_at,
-  dateProcessed: r.date_processed ?? null,
+  trackingNum: r.tracking_num,
+  location: r.location,
+  addedBy: r.added_by ?? '',
+  processedBy: r.process_by || null,
+  // Collected parcels show what was paid; ones in storage show the base charge.
+  amount: Number(r.status === 'Completed' ? r.total_paid ?? r.amount : r.amount) || 0,
+  dateAdded: r.date_added,
+  dateProcessed: r.date_received ?? null,
   status: r.status,
-  matricNum: r.matric_num ?? r.matric_number,
+  matricNum: r.matric_num ?? undefined,
 });
 
-const mapReport = (r: any): DailyReport => ({
-  totalIn: Number(r.totalIn ?? r.total_in ?? 0),
-  totalOut: Number(r.totalOut ?? r.total_out ?? 0),
-  totalSales: Number(r.totalSales ?? r.total_sales ?? 0),
-  locations: (r.locations ?? r.locationBreakdown ?? []).map((l: any) => ({ type: l.type ?? l.location_type, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0) })),
-  processedBy: (r.processedBy ?? r.processed_by ?? []).map((u: any) => ({ name: u.name, parcels: Number(u.parcels ?? u.total_parcels ?? 0), amount: Number(u.amount ?? u.total_amount ?? 0) })),
-  transactions: (r.transactions ?? []).map(mapParcel),
+/** Breakdowns come keyed by slot letter / short name; `types` maps a prefix to its category name. */
+const mapReport = (r: any, types: Record<string, string> = {}): DailyReport => ({
+  totalIn: Number(r.totalIn ?? 0),
+  totalOut: Number(r.totalOut ?? 0),
+  totalSales: Number(r.totalSales ?? 0),
+  locations: Object.entries(r.locationBreakdown ?? {}).map(([k, l]: [string, any]) => ({
+    type: types[k] ?? k,
+    in: Number(l.in ?? 0),
+    out: Number(l.out ?? 0),
+    sales: Number(l.sales ?? 0),
+  })),
+  processedBy: Object.entries(r.personBreakdown ?? {}).map(([name, u]: [string, any]) => ({
+    name,
+    parcels: Number(u.count ?? 0),
+    amount: Number(u.amount ?? 0),
+  })),
+  transactions: (r.parcels ?? []).map(mapParcel),
 });
 
-/** DataTables column order — must match the live server's column index map. */
-const PARCEL_COLUMNS = ['id', 'trackingNum', 'location', 'addedBy', 'processedBy', 'amount', 'dateAdded', 'dateProcessed', 'status'];
+const prefixTypes = (categories: any[]): Record<string, string> =>
+  Object.fromEntries(categories.map((c) => [String(c.prefix), String(c.type)]));
+
+/** UI column id -> backend parcel field for `sort`. */
+const PARCEL_SORT: Record<string, string> = {
+  trackingNum: 'tracking_num',
+  addedBy: 'added_by',
+  processedBy: 'process_by',
+  dateAdded: 'date_added',
+  dateProcessed: 'date_received',
+};
+
+/** Exports ask for ALL_ROWS (100000) rows; the backend's word for that is limit=all. */
+const parcelPage = (q: ParcelQuery) =>
+  q.length >= 100000 ? { page: 1, limit: 'all' } : { page: Math.floor(q.start / q.length) + 1, limit: q.length };
+
+const parcelParams = (q: ParcelQuery) => ({
+  ...parcelPage(q),
+  search: q.search,
+  startDate: q.startDate,
+  endDate: q.endDate,
+  status: q.status || undefined,
+  overdue: q.overdue ? 'true' : undefined,
+  sort: q.orderColumn ? PARCEL_SORT[q.orderColumn] ?? q.orderColumn : undefined,
+  order: q.orderColumn ? q.orderDir : undefined,
+});
+
+const mapUser = (u: any): User => ({
+  id: Number(u.id),
+  username: u.username,
+  fullName: u.full_name,
+  shortName: u.short_name ?? null,
+  email: u.email,
+  level: u.level,
+  status: u.status ?? 'Active',
+});
+
+const mapCategory = (c: any): Category => ({
+  id: Number(c.id),
+  type: c.type,
+  prefix: c.prefix,
+  price: Number(c.price),
+  lateCharge: Number(c.late_charge),
+  maxBox: Number(c.max_box),
+  maxItems: Number(c.max_items),
+});
+
+/** Backend success bodies are `{ message }`; the UI expects `{ status, message }`. */
+const ok = (r?: { message?: string }): ActionResult => ({ status: 'success', message: r?.message ?? 'Saved' });
+
+/** Admin: own location. Super admin passes a location id. */
+const cfgBase = (locationId?: number) => (locationId ? `/api/super/locations/${locationId}` : '/api/web');
 
 const mapAuthUser = (u: any): AuthUser => ({
   id: Number(u.id),
@@ -45,7 +106,6 @@ const mapAuthUser = (u: any): AuthUser => ({
 // Which /me to call on reload: a super admin token only works on /api/super.
 const TOKEN_KIND_KEY = 'pms_token_kind';
 
-let draw = 0;
 
 export const liveApi = {
   async login(username: string, password: string): Promise<AuthUser> {
@@ -78,111 +138,105 @@ export const liveApi = {
   },
 
   async dashboard(startDate: string, endDate: string): Promise<DashboardData> {
-    const d: any = await http.get('/parcel/dashboard', { startDate, endDate });
+    const d: any = await http.get('/api/web/dashboard', { startDate, endDate });
     return {
-      totalParcel: Number(d.totalParcel ?? 0),
-      processedParcel: Number(d.processedParcel ?? 0),
-      collectionParcel: Number(d.collectionParcel ?? 0),
-      totalSales: Number(d.totalSales ?? 0),
-      daily: (d.daily ?? d.bmSales ?? []).map((x: any) => ({
-        date: String(x.date).slice(0, 10),
-        sales: Number(x.sales ?? x.amount ?? 0),
+      totalParcel: Number(d.kpis?.totalParcels ?? 0),
+      processedParcel: Number(d.kpis?.completed ?? 0),
+      collectionParcel: Number(d.kpis?.collection ?? 0),
+      totalSales: Number(d.kpis?.totalSales ?? 0),
+      daily: (d.series ?? []).map((x: any) => ({
+        date: x.date,
+        sales: Number(x.sales ?? 0),
         collection: Number(x.collection ?? 0),
         completed: Number(x.completed ?? 0),
       })),
-      storage: d.storage,
+      storage: {
+        total: Number(d.storage?.capacity ?? 0),
+        types: (d.storage?.types ?? []).map((t: any) => ({ name: t.type, used: Number(t.used ?? 0), capacity: Number(t.capacity ?? 0) })),
+      },
       latest: (d.latest ?? []).map(mapParcel),
     };
   },
 
   async parcels(q: ParcelQuery): Promise<Paged<Parcel>> {
-    const col = q.orderColumn ? PARCEL_COLUMNS.indexOf(q.orderColumn) : -1;
-    const r: any = await http.get('/parcel/api/parcels', {
-      draw: ++draw,
-      start: q.start,
-      length: q.length,
-      'order[0][column]': col >= 0 ? col : undefined,
-      'order[0][dir]': col >= 0 ? q.orderDir : undefined,
-      'search[value]': q.search,
-      startDate: q.startDate,
-      endDate: q.endDate,
-      status: q.status,
-      overdue: q.overdue ? 'true' : undefined,
-    });
-    return { data: r.data.map(mapParcel), recordsTotal: r.recordsTotal, recordsFiltered: r.recordsFiltered };
+    const r: any = await http.get('/api/web/parcels', parcelParams(q));
+    // ponytail: backend returns one filtered count; no separate unfiltered total.
+    return { data: r.data.map(mapParcel), recordsTotal: Number(r.total), recordsFiltered: Number(r.total) };
   },
 
   async dailyReport(type: ReportType, date: string): Promise<DailyReport> {
-    // Live: GET /parcel/daily-report?type&date. Field names below are a best guess.
-    const r: any = await http.get('/parcel/daily-report', { type, date });
-    return mapReport(r);
+    const [r, cfg] = await Promise.all([http.get<any>('/api/web/reports/sales', { type, date }), http.get<any>('/api/web/configs')]);
+    return mapReport(r, prefixTypes(cfg.categories ?? []));
   },
 
-  // TODO(backend): confirm the user list endpoint/payload (not listed in HANDOVER §7).
   async users(): Promise<User[]> {
-    const r: any = await http.get('/parcel/api/users');
-    return (r.data ?? r).map((u: any) => ({
-      id: Number(u.id),
-      username: u.username,
-      fullName: u.full_name ?? u.name,
-      shortName: u.short_name ?? null,
-      email: u.email,
-      level: String(u.level ?? '').toLowerCase(),
-      status: u.status ?? 'Active',
-    }));
+    const r: any[] = await http.get('/api/web/users');
+    return r.map(mapUser);
   },
 
-  saveUser: (input: UserInput) =>
-    http.post<ActionResult>(input.id !== undefined ? '/parcel/users/update' : '/parcel/users/create', { ...input }),
+  async saveUser(input: UserInput): Promise<ActionResult> {
+    const body = { full_name: input.full_name, short_name: input.short_name, email: input.email, level: input.level };
+    if (input.id === undefined) {
+      await http.post('/api/web/users', { ...body, username: input.username, password: input.password });
+      return { status: 'success', message: 'User created' };
+    }
+    await http.put(`/api/web/users/${input.id}`, body);
+    // ponytail: the backend can deactivate (DELETE) but not reactivate a user.
+    if (input.status === 'Inactive') await http.delete(`/api/web/users/${input.id}`);
+    return { status: 'success', message: 'User updated' };
+  },
 
-  resetPassword: (id: number, password: string) => http.post<ActionResult>('/parcel/users/reset-password', { id, password }),
+  resetPassword: (id: number, password: string) => http.put<ActionResult>(`/api/web/users/${id}/password`, { password }).then(ok),
 
-  deleteUser: (id: number) => http.post<ActionResult>('/parcel/users/delete', { id }),
+  deleteUser: (id: number) => http.delete<ActionResult>(`/api/web/users/${id}`).then(ok),
 
-  // Super Admin passes `locationId` → sent as client_id (§15.8, backend not built yet).
-  // TODO(backend): confirm the category list + client settings read endpoints (§7 lists only writes).
   async categories(locationId?: number): Promise<Category[]> {
-    const r: any = await http.get('/parcel/api/configuration', { client_id: locationId });
-    return (r.data ?? r).map((c: any) => ({
-      id: Number(c.id),
-      type: c.type,
-      prefix: c.prefix,
-      price: Number(c.price),
-      lateCharge: Number(c.late_charge),
-      maxBox: Number(c.max_box),
-      maxItems: Number(c.max_items),
-    }));
+    const r: any = await http.get(`${cfgBase(locationId)}/configs`);
+    return r.categories.map(mapCategory);
   },
 
-  saveCategory: (input: CategoryInput, locationId?: number) =>
-    http.post<ActionResult>(input.id !== undefined ? '/parcel/configuration/update' : '/parcel/configuration/create', { ...input, client_id: locationId }),
+  saveCategory: (input: CategoryInput, locationId?: number) => {
+    const { id, ...body } = input;
+    const base = `${cfgBase(locationId)}/configs`;
+    return (id === undefined ? http.post(base, body) : http.put(`${base}/${id}`, body)).then(() => ok({ message: 'Category saved' }));
+  },
 
-  deleteCategory: (id: number, locationId?: number) => http.post<ActionResult>('/parcel/configuration/delete', { id, client_id: locationId }),
+  deleteCategory: (id: number, locationId?: number) => http.delete<ActionResult>(`${cfgBase(locationId)}/configs/${id}`).then(ok),
 
   async storageRules(locationId?: number): Promise<StorageRules> {
-    const r: any = await http.get('/parcel/configuration/client-settings', { client_id: locationId });
-    return { grace_days: Number(r.grace_days ?? 0), max_late_days: Number(r.max_late_days ?? 0) };
+    const r: any = await http.get(`${cfgBase(locationId)}/configs`);
+    return { grace_days: Number(r.settings?.grace_days ?? 0), max_late_days: Number(r.settings?.max_late_days ?? 0) };
   },
 
   saveStorageRules: (rules: StorageRules, locationId?: number) =>
-    http.post<ActionResult>('/parcel/configuration/client-settings/update', { ...rules, client_id: locationId }),
+    http.put(`${cfgBase(locationId)}/settings/storage`, { ...rules }).then(() => ok({ message: 'Storage rules saved' })),
 
-  // Live: GET /api/parcels-public/search?tracking_num=… (+ matric number as live; param name to confirm).
   async trackParcels(trackingNums: string[], matricNum: string): Promise<PublicParcel[]> {
-    const r: any = await http.get('/api/parcels-public/search', { tracking_num: trackingNums.join(','), matric_num: matricNum });
-    return (r.data ?? r).map((p: any) => ({
-      trackingNum: p.tracking_num,
-      status: p.status,
-      location: p.location,
-      organization: p.organization ?? p.client_name ?? '',
-      dateAdded: p.date_added ?? p.created_at,
-      dateProcessed: p.date_processed ?? null,
-      matricNum: p.matric_num ?? matricNum,
-    }));
+    // One exact tracking number per call. The server does not check the matric number, so match it here.
+    const lists = await Promise.all(trackingNums.map((t) => http.get<any[]>('/api/web/public/parcels/search', { tracking_num: t })));
+    const want = matricNum.trim().toLowerCase();
+    return lists
+      .flat()
+      .filter((p) => !want || String(p.matric_num ?? '').trim().toLowerCase() === want)
+      .map((p) => ({
+        trackingNum: p.tracking_num,
+        status: p.status,
+        location: p.location,
+        organization: p.organization?.name ?? '',
+        dateAdded: p.date_added,
+        dateProcessed: p.date_received ?? null,
+        matricNum: p.matric_num ?? '',
+      }));
   },
 
-  deleteParcel: (id: number) => http.post<{ status: string; message: string }>('/parcel/parcels/delete', { id }),
+  deleteParcel: (id: number) => http.delete<{ message: string }>(`/api/web/parcels/${id}`).then(ok),
 
-  // TODO(backend): change-own-password endpoint is not in HANDOVER §7; path is a proposal (Laravel-style fields).
-  changePassword: (input: ChangePasswordInput) => http.post<ActionResult>('/user/password', { ...input }),
+  async changePassword(input: ChangePasswordInput): Promise<ActionResult> {
+    // No change-own-password endpoint: an admin resets their own password (current password is not checked).
+    if (localStorage.getItem(TOKEN_KIND_KEY) === 'super') {
+      throw new ApiError(403, 'Changing the super admin password is not available yet.');
+    }
+    const me: any = await http.get('/api/web/auth/me');
+    return http.put<ActionResult>(`/api/web/users/${me.user.id}/password`, { password: input.password }).then(ok);
+  },
 };
