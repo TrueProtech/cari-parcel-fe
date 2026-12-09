@@ -22,6 +22,8 @@ const mapParcel = (r: any): Parcel => ({
 });
 
 /** Breakdowns come keyed by slot letter / short name; `types` maps a prefix to its category name. */
+const num = (v: unknown) => (v == null ? undefined : Number(v));
+
 const mapReport = (r: any, types: Record<string, string> = {}): DailyReport => ({
   totalIn: Number(r.totalIn ?? 0),
   totalOut: Number(r.totalOut ?? 0),
@@ -38,6 +40,9 @@ const mapReport = (r: any, types: Record<string, string> = {}): DailyReport => (
     amount: Number(u.amount ?? 0),
   })),
   transactions: (r.parcels ?? []).map(mapParcel),
+  feeRate: num(r.fee_rate),
+  charges: num(r.charges),
+  chargedParcels: num(r.charged_parcels),
 });
 
 const prefixTypes = (categories: any[]): Record<string, string> =>
@@ -467,7 +472,7 @@ export const liveApi = {
     ]);
     return {
       ...mapReport(r, prefixTypes(cfg?.categories ?? [])),
-      sites: (r.locationTotals ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, shortName: l.client_code, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0) })),
+      sites: (r.locationTotals ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, shortName: l.client_code, in: Number(l.in ?? 0), out: Number(l.out ?? 0), sales: Number(l.sales ?? 0), charges: num(l.charges), chargedParcels: num(l.charged_parcels) })),
       transactions: (r.parcels ?? []).map(mapSaParcel),
     };
   },

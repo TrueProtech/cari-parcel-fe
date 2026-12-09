@@ -208,13 +208,16 @@ export const saMock = {
       .map((l) => {
         const mine = tx.filter((p) => p.locationId === l.id);
         const out = mine.filter((p) => p.dateProcessed?.startsWith(key));
+        const inN = mine.filter((p) => p.dateAdded.startsWith(key)).length;
         return {
           id: l.id,
           name: l.name,
           shortName: l.shortName,
-          in: mine.filter((p) => p.dateAdded.startsWith(key)).length,
+          in: inN,
           out: out.length,
           sales: out.reduce((s, p) => s + p.amount, 0),
+          charges: Math.round(inN * 20) / 100,
+          chargedParcels: inN,
         };
       })
       .filter((s) => s.in || s.out);

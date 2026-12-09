@@ -94,8 +94,11 @@ export interface DailyReport {
   locations: { type: string; in: number; out: number; sales: number }[];
   processedBy: { name: string; parcels: number; amount: number }[];
   transactions: Parcel[];
-  /** System fee per parcel received, in RM (design: "7 in × RM0.20"). Optional until live sends it. */
+  /** System fee per parcel checked in, in RM. Unset when the report spans several locations. */
   feeRate?: number;
+  /** What the period's check-ins were charged, in RM, and how many parcels that covers. */
+  charges?: number;
+  chargedParcels?: number;
 }
 
 /** Stored lowercase (table shows "manager"); the select shows Title Case labels. */
@@ -327,7 +330,7 @@ export interface ChangePasswordInput {
 
 /** Super Admin Daily Report (design: SA-Report): breakdown per site, transactions carry their site. */
 export interface SaDailyReport extends DailyReport {
-  sites: { id: number; name: string; shortName: string; in: number; out: number; sales: number }[];
+  sites: { id: number; name: string; shortName: string; in: number; out: number; sales: number; charges?: number; chargedParcels?: number }[];
   transactions: SaParcel[];
 }
 
