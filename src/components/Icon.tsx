@@ -85,6 +85,12 @@ const PATHS = {
       <path d="M14 3v5h5" />
     </>
   ),
+  download: (
+    <>
+      <path d="M12 4v11M7 10l5 5 5-5" />
+      <path d="M5 20h14" />
+    </>
+  ),
   print: (
     <>
       <path d="M7 9V3h10v6" />

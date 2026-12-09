@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import * as Popover from '@radix-ui/react-popover';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper, type PaginationState, type SortingState } from '@tanstack/react-table';
 import { api, daysSince, GRACE_DAYS, type Parcel, type ParcelStatus } from '@/api';
@@ -167,9 +168,18 @@ export default function Parcels() {
               entries
             </label>
             <span className="vsep" aria-hidden="true" />
-            <button type="button" className="btn btn-sm" onClick={() => run(() => exportExcel(exportSpec()))}><Icon name="excel" size={14} strokeWidth={1.8} />Excel</button>
-            <button type="button" className="btn btn-sm" onClick={() => run(() => exportPdf(exportSpec()))}><Icon name="pdf" size={14} strokeWidth={1.8} />PDF</button>
-            <button type="button" className="btn btn-sm" onClick={() => run(() => printTable(exportSpec()))}><Icon name="print" size={14} strokeWidth={1.8} />Print</button>
+            <button type="button" className="btn btn-sm on-desk" onClick={() => run(() => exportExcel(exportSpec()))}><Icon name="excel" size={14} strokeWidth={1.8} />Excel</button>
+            <button type="button" className="btn btn-sm on-desk" onClick={() => run(() => exportPdf(exportSpec()))}><Icon name="pdf" size={14} strokeWidth={1.8} />PDF</button>
+            <Popover.Root>
+              <Popover.Trigger className="btn btn-sm btn-sq on-phone" aria-label="Download"><Icon name="download" size={16} strokeWidth={1.8} /></Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content className="pop" sideOffset={6} align="end" collisionPadding={8}>
+                  <Popover.Close className="opt" onClick={() => run(() => exportExcel(exportSpec()))}><span className="opt-l"><Icon name="excel" size={14} strokeWidth={1.8} />Excel</span></Popover.Close>
+                  <Popover.Close className="opt" onClick={() => run(() => exportPdf(exportSpec()))}><span className="opt-l"><Icon name="pdf" size={14} strokeWidth={1.8} />PDF</span></Popover.Close>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+            <button type="button" className="btn btn-sm btn-phone-sq" aria-label="Print" onClick={() => run(() => printTable(exportSpec()))}><Icon name="print" size={14} strokeWidth={1.8} /><span className="on-desk">Print</span></button>
           </div>
         }
       >
