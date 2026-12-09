@@ -1,6 +1,6 @@
 // Real Laravel endpoints (HANDOVER §7). Response mapping is a best guess until the
 // backend payloads are confirmed — adjust the `map*` functions, not the pages.
-import { http } from './http';
+import { getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, LocationSummary, PublicParcel, SaParcel, SaParcelQuery, SaUser, StorageRules, StorageType, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
@@ -70,25 +70,39 @@ const mapReport = (r: any): DailyReport => ({
 /** DataTables column order — must match the live server's column index map. */
 const PARCEL_COLUMNS = ['id', 'trackingNum', 'location', 'addedBy', 'processedBy', 'amount', 'dateAdded', 'dateProcessed', 'status'];
 
+const mapAuthUser = (u: any): AuthUser => ({
+  id: u.id,
+  name: u.name,
+  username: u.username,
+  role: u.role === 'super_admin' ? 'super_admin' : 'admin',
+});
+
 let draw = 0;
 
 export const liveApi = {
+  // TODO(backend): expects { token, user? } from login; confirm shape.
   async login(username: string, password: string): Promise<AuthUser> {
-    await http.post('/login', { username, password });
-    const me = await liveApi.me();
-    if (!me) throw new Error('Login succeeded but no session user was returned');
+    const r: any = await http.post('/login', { username, password });
+    if (!r?.token) throw new Error('Login succeeded but no token was returned');
+    setToken(r.token);
+    const me = r.user ? mapAuthUser(r.user) : await liveApi.me();
+    if (!me) throw new Error('Login succeeded but no user was returned');
     return me;
   },
 
   async logout() {
-    await http.get('/logout');
+    try {
+      await http.post('/logout');
+    } finally {
+      setToken(null);
+    }
   },
 
   // TODO(backend): needs a JSON "current user + role" endpoint (HANDOVER §15.8).
   async me(): Promise<AuthUser | null> {
+    if (!getToken()) return null;
     try {
-      const u: any = await http.get('/api/user');
-      return { id: u.id, name: u.name, username: u.username, role: u.role === 'super_admin' ? 'super_admin' : 'admin' };
+      return mapAuthUser(await http.get('/api/user'));
     } catch {
       return null;
     }

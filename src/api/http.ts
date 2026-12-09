@@ -1,11 +1,11 @@
 import type { FieldErrors } from './types';
 
-/** Base URL of the Laravel app. Empty = same origin (use the Vite proxy in dev). */
-export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
+/** Base URL of the backend. In dev, /backend is proxied by Vite (see vite.config.ts). */
+export const API_BASE = import.meta.env.VITE_API_BASE ?? '';
 
 export class ApiError extends Error {
   status: number;
-  /** First message per field from a Laravel 422 response. */
+  /** First message per field from a 422 validation response. */
   fieldErrors: FieldErrors;
 
   constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
@@ -15,19 +15,18 @@ export class ApiError extends Error {
   }
 }
 
-function readCookie(name: string) {
-  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return m ? decodeURIComponent(m[1]) : null;
-}
+const TOKEN_KEY = 'pms_token';
 
-let csrfReady: Promise<void> | null = null;
-/** Laravel Sanctum: fetch the XSRF-TOKEN cookie once before the first write. */
-function ensureCsrf() {
-  csrfReady ??= fetch(`${API_BASE}/sanctum/csrf-cookie`, { credentials: 'include' }).then(() => undefined);
-  return csrfReady;
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+
+export function setToken(token: string | null) {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
 }
 
 type Params = Record<string, string | number | boolean | undefined | null>;
+type Body = Record<string, unknown> | unknown[] | FormData;
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 function qs(params?: Params) {
   if (!params) return '';
@@ -39,35 +38,49 @@ function qs(params?: Params) {
   return s ? `?${s}` : '';
 }
 
-async function request<T>(method: 'GET' | 'POST', path: string, opts: { params?: Params; body?: Record<string, unknown> } = {}): Promise<T> {
-  if (method !== 'GET') await ensureCsrf();
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-  const xsrf = readCookie('XSRF-TOKEN');
-  if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+/** Accepts both { errors: { field: ['msg'] } } and { errors: { field: 'msg' } }. */
+function toFieldErrors(errors: unknown): FieldErrors {
+  const out: FieldErrors = {};
+  if (errors && typeof errors === 'object' && !Array.isArray(errors)) {
+    Object.entries(errors as Record<string, unknown>).forEach(([k, v]) => {
+      const msg = Array.isArray(v) ? v[0] : v;
+      if (typeof msg === 'string') out[k] = msg;
+    });
+  }
+  return out;
+}
+
+async function request<T>(method: Method, path: string, opts: { params?: Params; body?: Body } = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let body: BodyInit | undefined;
-  if (opts.body) {
-    // Live endpoints read classic form posts.
-    const fd = new FormData();
-    Object.entries(opts.body).forEach(([k, v]) => v !== undefined && v !== null && fd.append(k, String(v)));
-    body = fd;
+  if (opts.body instanceof FormData) {
+    body = opts.body; // browser sets the multipart boundary
+  } else if (opts.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(opts.body);
   }
 
-  const res = await fetch(`${API_BASE}${path}${qs(opts.params)}`, { method, headers, body, credentials: 'include' });
+  const res = await fetch(`${API_BASE}${path}${qs(opts.params)}`, { method, headers, body });
   const isJson = res.headers.get('content-type')?.includes('application/json');
   const data = isJson ? await res.json() : null;
 
   if (!res.ok) {
-    const fieldErrors: FieldErrors = {};
-    if (res.status === 422 && data?.errors) {
-      Object.entries(data.errors as Record<string, string[]>).forEach(([k, v]) => (fieldErrors[k] = v[0]));
+    if (res.status === 401) {
+      setToken(null);
+      window.dispatchEvent(new Event('pms:unauthenticated'));
     }
-    if (res.status === 401 || res.status === 419) window.dispatchEvent(new Event('pms:unauthenticated'));
-    throw new ApiError(res.status, data?.message ?? res.statusText, fieldErrors);
+    throw new ApiError(res.status, data?.message ?? res.statusText, toFieldErrors(data?.errors));
   }
   return data as T;
 }
 
 export const http = {
   get: <T>(path: string, params?: Params) => request<T>('GET', path, { params }),
-  post: <T>(path: string, body?: Record<string, unknown>) => request<T>('POST', path, { body }),
+  post: <T>(path: string, body?: Body) => request<T>('POST', path, { body }),
+  put: <T>(path: string, body?: Body) => request<T>('PUT', path, { body }),
+  patch: <T>(path: string, body?: Body) => request<T>('PATCH', path, { body }),
+  delete: <T>(path: string, params?: Params) => request<T>('DELETE', path, { params }),
 };
