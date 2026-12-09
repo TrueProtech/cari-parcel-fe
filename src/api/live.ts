@@ -528,7 +528,7 @@ export const liveApi = {
   },
 
   async saUpdateLocation(id: number, input: { name: string; short_name: string; status: LocationStatus; platform_fee?: string }): Promise<ActionResult> {
-    await http.put(`/api/super/merchants/${id}`, { name: input.name, platform_fee: input.platform_fee || undefined });
+    await http.put(`/api/super/merchants/${id}`, { name: input.name, short_name: input.short_name.trim() || null, status: input.status, platform_fee: input.platform_fee || undefined });
     return ok({ message: 'Location updated' });
   },
 

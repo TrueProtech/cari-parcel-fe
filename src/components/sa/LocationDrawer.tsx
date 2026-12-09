@@ -47,7 +47,7 @@ const blank = (locations: LocationSummary[]): Values => ({
 export function LocationDrawer({ open, locations, edit, onClose }: { open: boolean; locations: LocationSummary[]; edit?: LocationSummary; onClose: () => void }) {
   const toast = useToast();
   const qc = useQueryClient();
-  const seed = (): Values => (edit ? { ...blank(locations), name: edit.name, short_name: edit.shortName, status: edit.status ?? 'Active' } : blank(locations));
+  const seed = (): Values => (edit ? { ...blank(locations), name: edit.name, short_name: edit.shortName === edit.code ? '' : edit.shortName, status: edit.status ?? 'Active' } : blank(locations));
   const form = useServerForm<Values>(seed());
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
@@ -81,8 +81,8 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
         <div className="drw-body" style={{ gap: 14 }} ref={form.ref}>
           <Field label="Campus Name" required placeholder="e.g. Kolej Matrikulasi Kelantan" value={v.name} onChange={(x) => set('name', x.target.value)} error={e.name} />
           <div className="drw-pair">
-            <Field label={<>Short Name <SampleTag /></>} placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
-            <Field label={<>Status <SampleTag /></>} control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
+            <Field label={<>Short Name {!edit && <SampleTag />}</>} placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+            <Field label={<>Status {!edit && <SampleTag />}</>} control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
           </div>
           {!edit && (
             <div className="drw-pair">
