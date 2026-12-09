@@ -129,6 +129,7 @@ export default function Billing() {
     ? (() => {
         const a = parseISO(paid.map((i) => i.periodStart).sort()[0]);
         const b = parseISO(paid.map((i) => i.periodEnd).sort().slice(-1)[0]);
+        if (format(a, 'yyyy-MM') === format(b, 'yyyy-MM')) return format(a, 'MMM yyyy');
         return format(a, 'yyyy') === format(b, 'yyyy') ? `${format(a, 'MMM')}–${format(b, 'MMM yyyy')}` : `${format(a, 'MMM yyyy')}–${format(b, 'MMM yyyy')}`;
       })()
     : '';
@@ -176,7 +177,7 @@ export default function Billing() {
           rm
           loading={loading}
           value={money(sum(open))}
-          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? ` · due ${dayShort(nextDue.dueAt)}` : ''}` : 'Nothing to pay'}
+          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? (nextDue.status === 'Overdue' ? ` · overdue since ${day(nextDue.dueAt)}` : ` · due ${dayShort(nextDue.dueAt)}`) : ''}` : 'Nothing to pay'}
         />
         <BillKpi
           label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}
