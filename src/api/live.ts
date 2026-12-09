@@ -33,38 +33,45 @@ const mapReport = (r: any): DailyReport => ({
 const PARCEL_COLUMNS = ['id', 'trackingNum', 'location', 'addedBy', 'processedBy', 'amount', 'dateAdded', 'dateProcessed', 'status'];
 
 const mapAuthUser = (u: any): AuthUser => ({
-  id: u.id,
-  name: u.name,
+  id: Number(u.id),
+  name: u.full_name ?? u.username,
   username: u.username,
-  role: u.role === 'super_admin' ? 'super_admin' : 'admin',
+  role: u.level === 'superadmin' ? 'super_admin' : 'admin',
+  level: String(u.level ?? ''),
+  billingOwner: u.billing_owner === true,
+  suspended: u.suspended === true,
 });
+
+// Which /me to call on reload: a super admin token only works on /api/super.
+const TOKEN_KIND_KEY = 'pms_token_kind';
 
 let draw = 0;
 
 export const liveApi = {
-  // TODO(backend): expects { token, user? } from login; confirm shape.
   async login(username: string, password: string): Promise<AuthUser> {
-    const r: any = await http.post('/login', { username, password });
-    if (!r?.token) throw new Error('Login succeeded but no token was returned');
+    const r: any = await http.post('/api/web/auth/login', { username, password });
+    const user = mapAuthUser(r.user);
     setToken(r.token);
-    const me = r.user ? mapAuthUser(r.user) : await liveApi.me();
-    if (!me) throw new Error('Login succeeded but no user was returned');
-    return me;
+    localStorage.setItem(TOKEN_KIND_KEY, user.role === 'super_admin' ? 'super' : 'web');
+    return user;
   },
 
-  async logout() {
+  async logout(): Promise<void> {
     try {
-      await http.post('/logout');
+      // Does nothing server-side; the token just stops being sent.
+      if (localStorage.getItem(TOKEN_KIND_KEY) !== 'super') await http.post('/api/web/auth/logout');
     } finally {
       setToken(null);
+      localStorage.removeItem(TOKEN_KIND_KEY);
     }
   },
 
-  // TODO(backend): needs a JSON "current user + role" endpoint (HANDOVER §15.8).
   async me(): Promise<AuthUser | null> {
     if (!getToken()) return null;
+    const path = localStorage.getItem(TOKEN_KIND_KEY) === 'super' ? '/api/super/me' : '/api/web/auth/me';
     try {
-      return mapAuthUser(await http.get('/api/user'));
+      const r: any = await http.get(path);
+      return mapAuthUser(r.user);
     } catch {
       return null;
     }

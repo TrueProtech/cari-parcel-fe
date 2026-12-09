@@ -14,10 +14,16 @@ import { db, delay, STORAGE_TYPES } from './db';
 
 const SESSION_KEY = 'pms-mock-session';
 
-/** Mock accounts. Real auth is the Laravel login (HANDOVER §7). */
+/** Mock accounts. Real auth is POST /api/web/auth/login. */
 const ACCOUNTS: Record<string, { password: string; user: AuthUser }> = {
-  admin: { password: 'password', user: { id: 1, name: 'Test User', username: 'admin', role: 'admin' } },
-  superadmin: { password: 'password', user: { id: 2, name: 'Super Admin', username: 'superadmin', role: 'super_admin' } },
+  admin: {
+    password: 'password',
+    user: { id: 1, name: 'Test User', username: 'admin', role: 'admin', level: 'admin', billingOwner: true, suspended: false },
+  },
+  superadmin: {
+    password: 'password',
+    user: { id: 2, name: 'Super Admin', username: 'superadmin', role: 'super_admin', level: 'superadmin', billingOwner: false, suspended: false },
+  },
 };
 
 const inRange = (ts: string | null, start?: string, end?: string) =>

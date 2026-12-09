@@ -1,4 +1,4 @@
-// Domain types used by the UI. The real Laravel responses are mapped into these
+// Domain types used by the UI. The real backend responses are mapped into these
 // in src/api/live.ts, so pages never depend on the raw live payload shape.
 
 export type Role = 'admin' | 'super_admin';
@@ -8,6 +8,12 @@ export interface AuthUser {
   name: string;
   username: string;
   role: Role;
+  /** Backend level: staff | manager | admin | superadmin. */
+  level: string;
+  /** Owns the location's bill; only owners see Billing. */
+  billingOwner: boolean;
+  /** Owner's account is suspended; only Billing works. */
+  suspended: boolean;
 }
 
 export type ParcelStatus = 'Collection' | 'Completed';
