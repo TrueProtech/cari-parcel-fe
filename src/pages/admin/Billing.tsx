@@ -9,6 +9,7 @@ import { exportExcel } from '@/lib/exportTable';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
+import { MonthDrawer } from '@/components/billing/MonthBreakdown';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
@@ -21,6 +22,7 @@ export default function Billing() {
   const [status, setStatus] = useState('All');
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
 
   const summary = useQuery({ queryKey: ['billing', 'summary'], queryFn: () => api.billingSummary() });
   const invoices = useQuery({
@@ -162,7 +164,14 @@ export default function Billing() {
           rm
           loading={loading}
           value={s ? money(s.running.amount) : '0.00'}
-          context={s ? `${s.running.parcels} parcels × RM${money(s.settings.rate)}` : undefined}
+          context={
+            s && (
+              <>
+                {s.running.parcels} parcels × RM{money(s.settings.rate)} ·{' '}
+                <button type="button" className="link-btn" onClick={() => setMonth(s.running.periodStart.slice(0, 7))}>Breakdown</button>
+              </>
+            )
+          }
         />
         <BillKpi
           label="Next invoice"
@@ -215,6 +224,7 @@ export default function Billing() {
         />
       </Card>
 
+      <MonthDrawer period={month} onClose={() => setMonth(null)} />
       <InvoiceDrawer role="admin" invoice={selected} onClose={() => setOpenId(null)} onPay={(i) => pay.mutate(i)} paying={pay.isPending} />
     </>
   );

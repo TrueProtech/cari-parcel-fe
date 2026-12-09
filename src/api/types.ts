@@ -385,3 +385,13 @@ export interface Merchant {
 
 /** Partial merchant update; send only what changed. */
 export type MerchantPatch = Partial<Record<'name' | 'platform_fee' | 'username' | 'full_name' | 'short_name' | 'email' | 'status', string>>;
+
+/** One billing month split by location and by day (`GET /api/web/billing/periods/:period`). Charges exclude carried balance. */
+export interface BillingPeriod {
+  period: string;
+  status: string;
+  parcels: number;
+  charges: number;
+  locations: { id: number; name: string; code: string; parcels: number; charges: number }[];
+  days: { date: string; parcels: number; amount: number }[];
+}

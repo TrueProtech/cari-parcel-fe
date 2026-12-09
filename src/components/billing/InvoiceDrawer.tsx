@@ -4,6 +4,7 @@ import { Pill, useToast, SampleTag } from '@/components/ui';
 import { Drawer, DrawerHead, Kv } from '@/components/sa/ParcelDrawer';
 import { downloadInvoicePdf } from '@/lib/invoicePdf';
 import { BillIcon } from './BillIcon';
+import { MonthBreakdown } from './MonthBreakdown';
 import { canPay, day, dueLine, money, monthLabel, periodLabel, STATUS_TONE } from './format';
 import './billing.css';
 
@@ -135,6 +136,7 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 <div className="inv-due">{dueLine(i)}</div>
               )}
             </div>
+            {role === 'admin' && <MonthBreakdown period={i.periodStart.slice(0, 7)} />}
           </div>
 
           <div className="drw-foot inv-actions">

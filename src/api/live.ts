@@ -3,7 +3,7 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { AccountBilling, BillingAccount, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
+import type { AccountBilling, BillingAccount, BillingPeriod, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -141,6 +141,15 @@ export const mapBilling = (b: any): BillingSummary => {
     suspendReason: b.suspend_reason ?? null,
   };
 };
+
+export const mapPeriod = (r: any): BillingPeriod => ({
+  period: r.period,
+  status: r.status,
+  parcels: Number(r.parcel_count ?? 0),
+  charges: Number(r.charges ?? 0),
+  locations: (r.locations ?? []).map((l: any) => ({ id: Number(l.id), name: l.name, code: l.client_code, parcels: Number(l.parcel_count ?? 0), charges: Number(l.charges ?? 0) })),
+  days: (r.days ?? []).map((d: any) => ({ date: d.date, parcels: Number(d.parcel_count ?? 0), amount: Number(d.amount ?? 0) })),
+});
 
 const mapStorage = (st: any): { total: number; types: StorageType[] } => ({
   total: Number(st?.capacity ?? 0),
@@ -386,6 +395,10 @@ export const liveApi = {
 
   async billingSummary(): Promise<BillingSummary> {
     return mapBilling(await http.get('/api/web/billing'));
+  },
+
+  async billingPeriod(period: string): Promise<BillingPeriod> {
+    return mapPeriod(await http.get(`/api/web/billing/periods/${period}`));
   },
 
   async invoices(): Promise<Invoice[]> {

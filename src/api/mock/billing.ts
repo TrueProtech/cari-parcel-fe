@@ -3,8 +3,8 @@
 // `payment_grace_days` after the month ends; an overdue Unpaid invoice suspends the account.
 // It builds the same JSON the backend returns and maps it with the live mappers, so both modes match.
 import { addDays, differenceInCalendarDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth, subMonths } from 'date-fns';
-import type { AccountBilling, ActionResult, BillingAccount, BillingSettings, BillingSummary, Invoice } from '../types';
-import { mapAccount, mapAccountBilling, mapBilling, mapInvoice } from '../live';
+import type { AccountBilling, ActionResult, BillingAccount, BillingPeriod, BillingSettings, BillingSummary, Invoice } from '../types';
+import { mapAccount, mapAccountBilling, mapBilling, mapInvoice, mapPeriod } from '../live';
 import { db, delay } from './db';
 import { LOCATIONS, net } from './network';
 import { ApiError } from '../http';
@@ -191,6 +191,36 @@ function billingBody(o: Owner) {
   };
 }
 
+/** Same body as GET /api/web/billing/periods/:period. Past months spread the invoice's parcels evenly (mock only). */
+function periodBody(o: Owner, period: string) {
+  const b = billingBody(o);
+  const inv = invoices.find((i) => i.ownerId === o.id && i.period === period);
+  const open = period === b.current.period;
+  const split = (n: number, parts: number) => Array.from({ length: parts }, (_, k) => Math.floor(n / parts) + (k < n % parts ? 1 : 0));
+  const total = open ? b.current.parcel_count : inv?.parcel_count ?? 0;
+  const locations = open
+    ? b.current.locations
+    : split(total, o.locationIds.length).map((n, k) => {
+        const { rate: _rate, ...l } = locRef(o.locationIds[k]);
+        return { ...l, parcel_count: n, charges: str(n * RATE) };
+      });
+  const start = parseISO(`${period}-01`);
+  const dayCount = open ? new Date().getDate() : getDaysInMonth(start);
+  const days = split(total, dayCount)
+    .map((n, k) => ({ date: ymd(addDays(start, k)), parcel_count: n, amount: str(n * RATE) }))
+    .filter((d) => d.parcel_count > 0);
+  return {
+    currency: 'MYR',
+    period,
+    status: open ? 'Open' : inv?.status ?? 'No charges',
+    invoice: inv ? rawInvoice(inv, o) : null,
+    parcel_count: total,
+    charges: str(total * RATE),
+    locations,
+    days,
+  };
+}
+
 /** Same row as GET /api/super/accounts. */
 function accountRow(o: Owner) {
   const b = billingBody(o);
@@ -229,6 +259,11 @@ export const billingMock = {
   /** Admin: own bill (all locations the admin owns). */
   async billingSummary(): Promise<BillingSummary> {
     return delay(mapBilling(billingBody(admin())));
+  },
+
+  async billingPeriod(period: string): Promise<BillingPeriod> {
+    if (!/^\d{4}-\d{2}$/.test(period)) throw new ApiError(422, 'The period must be in YYYY-MM format.', { period: 'The period must be in YYYY-MM format.' });
+    return delay(mapPeriod(periodBody(admin(), period)));
   },
 
   async invoices(): Promise<Invoice[]> {
