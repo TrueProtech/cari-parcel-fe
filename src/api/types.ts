@@ -372,3 +372,16 @@ export interface AccountBilling {
   summary: BillingSummary;
   invoices: Invoice[];
 }
+
+/** A location plus its admin, who owns its bill (`/api/super/merchants`). `admin` is null when the location has no owner. */
+export interface Merchant {
+  id: number;
+  name: string;
+  code: string;
+  platformFee: number;
+  admin: { id: number; username: string; fullName: string; shortName: string; email: string; status: string } | null;
+  suspended: boolean;
+}
+
+/** Partial merchant update; send only what changed. */
+export type MerchantPatch = Partial<Record<'name' | 'platform_fee' | 'username' | 'full_name' | 'short_name' | 'email' | 'status', string>>;

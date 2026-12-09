@@ -23,6 +23,7 @@ export const SA_NAV: NavItem[] = [
   { to: '/super-admin/locations', label: 'Locations', icon: 'pin' },
   { to: '/super-admin/parcels', label: 'Parcels', icon: 'parcel' },
   { to: '/super-admin/daily-report', label: 'Daily Report', icon: 'report' },
+  { to: '/super-admin/merchants', label: 'Merchants', icon: 'pin' },
   { to: '/super-admin/billing', label: 'Billing', icon: 'receipt' },
   { to: '/super-admin/users', label: 'Users', icon: 'users' },
 ];

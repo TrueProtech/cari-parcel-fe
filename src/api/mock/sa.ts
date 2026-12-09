@@ -1,6 +1,6 @@
 // Super Admin mock endpoints (HANDOVER §15.8 lists what the real backend must provide).
 import { format, startOfMonth, subDays, subMonths } from 'date-fns';
-import type { ActionResult, LocationInput, LocationStatus, LocationSummary, Paged, ReportType, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType, SuperAdminAccount, SuperAdminInput, UserInput } from '../types';
+import type { ActionResult, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, Paged, ReportType, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType, SuperAdminAccount, SuperAdminInput, UserInput } from '../types';
 import { buildReport } from './report';
 import { daysSince, GRACE_DAYS } from '../dates';
 import { delay } from './db';
@@ -19,6 +19,9 @@ let supers: SuperAdminAccount[] = [
 }
 
 const statuses = new Map<number, LocationStatus>();
+const fees = new Map<number, number>();
+
+const ownerOf = (locationId: number) => net.users.find((u) => u.locationId === locationId && u.level === 'admin');
 
 const inRange = (ts: string, start?: string, end?: string) => (!start || ts.slice(0, 10) >= start) && (!end || ts.slice(0, 10) <= end);
 export const isOverdueSa = (p: SaParcel) => p.status === 'Collection' && daysSince(p.dateAdded) >= GRACE_DAYS;
@@ -69,6 +72,48 @@ function summarise(startDate?: string, endDate?: string): LocationSummary[] {
 }
 
 export const saMock = {
+  async saMerchants(): Promise<Merchant[]> {
+    return delay(
+      LOCATIONS.map((l) => {
+        const a = ownerOf(l.id);
+        return {
+          id: l.id,
+          name: l.name,
+          code: l.code,
+          platformFee: fees.get(l.id) ?? 0.2,
+          admin: a ? { id: a.id, username: a.username, fullName: a.fullName, shortName: a.shortName ?? '', email: a.email, status: a.status } : null,
+          suspended: statuses.get(l.id) === 'Suspended',
+        };
+      }),
+    );
+  },
+
+  async saUpdateMerchant(id: number, p: MerchantPatch): Promise<ActionResult> {
+    const l = LOCATIONS.find((x) => x.id === id);
+    if (!l) throw new Error('Merchant not found');
+    const a = ownerOf(id);
+    const others = net.users.filter((u) => u.id !== a?.id);
+    validate(p as Record<string, unknown>, { email: ['email', 'unique:users'], username: ['unique:users'] }, {
+      email: others.map((u) => u.email.toLowerCase()),
+      username: others.map((u) => u.username.toLowerCase()),
+    });
+    if (p.name) l.name = p.name.trim();
+    if (p.platform_fee) fees.set(id, Number(p.platform_fee));
+    if (a) {
+      if (p.username) a.username = p.username.trim();
+      if (p.full_name) a.fullName = p.full_name.trim();
+      if (p.short_name) a.shortName = p.short_name.trim();
+      if (p.email) a.email = p.email.trim();
+      if (p.status) a.status = p.status as typeof a.status;
+    }
+    return delay({ status: 'success', message: 'Merchant updated' });
+  },
+
+  async saMerchantPassword(_id: number, password: string): Promise<ActionResult> {
+    validate({ password }, { password: ['required', 'min:8'] });
+    return delay({ status: 'success', message: 'Password reset successfully' });
+  },
+
   /** Onboard a new campus (design SA-Locations "New location"): copies parcel types + storage rules, creates its first admin. */
   async saCreateLocation(input: LocationInput): Promise<ActionResult> {
     const allUsernames = [...net.users, ...supers].map((u) => u.username.toLowerCase());

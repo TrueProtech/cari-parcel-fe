@@ -4,7 +4,7 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { AccountBilling, BillingAccount, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
+import type { AccountBilling, BillingAccount, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -190,6 +190,17 @@ const renameFieldErrors = (err: unknown) => {
   }
   return err;
 };
+
+const mapMerchant = (m: any): Merchant => ({
+  id: Number(m.id),
+  name: m.name,
+  code: m.client_code,
+  platformFee: Number(m.platform_fee ?? 0),
+  admin: m.admin
+    ? { id: Number(m.admin.id), username: m.admin.username, fullName: m.admin.full_name ?? '', shortName: m.admin.short_name ?? '', email: m.admin.email ?? '', status: m.admin.status ?? 'Active' }
+    : null,
+  suspended: m.suspended === true,
+});
 
 const isSuper = () => localStorage.getItem(TOKEN_KIND_KEY) === 'super';
 
@@ -474,6 +485,18 @@ export const liveApi = {
     await http.put(`/api/super/merchants/${id}`, { name: input.name, platform_fee: input.platform_fee || undefined });
     return ok({ message: 'Location updated' });
   },
+
+  /* ---------- Merchants (a location plus its owner admin) ---------- */
+
+  async saMerchants(): Promise<Merchant[]> {
+    return (await http.get<any[]>('/api/super/merchants')).map(mapMerchant);
+  },
+
+  saUpdateMerchant: (id: number, patch: MerchantPatch) =>
+    http.put(`/api/super/merchants/${id}`, patch).then(() => ok({ message: 'Merchant updated' })),
+
+  saMerchantPassword: (id: number, password: string) =>
+    http.put<{ message?: string }>(`/api/super/merchants/${id}/password`, { password }).then(ok),
 
   /* ---------- Billing accounts (one bill per owner admin) ---------- */
 
