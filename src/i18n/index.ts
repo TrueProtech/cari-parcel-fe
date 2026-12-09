@@ -1,0 +1,55 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { LANGS, type Lang } from '@/i18n/lang';
+import { common as enCommon } from '@/i18n/locales/en/common';
+import { auth as enAuth } from '@/i18n/locales/en/auth';
+import { tracker as enTracker } from '@/i18n/locales/en/tracker';
+import { common as msCommon } from '@/i18n/locales/ms/common';
+import { auth as msAuth } from '@/i18n/locales/ms/auth';
+import { tracker as msTracker } from '@/i18n/locales/ms/tracker';
+
+export { LANGS, type Lang } from '@/i18n/lang';
+
+const KEY = 'pms-lang';
+
+export const resources = {
+  en: { common: enCommon, auth: enAuth, tracker: enTracker },
+  ms: { common: msCommon, auth: msAuth, tracker: msTracker },
+};
+
+export function savedLanguage(): Lang {
+  try {
+    const v = localStorage.getItem(KEY);
+    return LANGS.includes(v as Lang) ? (v as Lang) : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+/** The user's choice: saved and applied. Forcing English (EnglishOnly) never goes through here. */
+export function setLanguage(lng: Lang) {
+  try {
+    localStorage.setItem(KEY, lng);
+  } catch {
+    // storage blocked: the choice lasts for this tab only
+  }
+  void i18n.changeLanguage(lng);
+}
+
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng;
+});
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: savedLanguage(),
+  fallbackLng: 'en',
+  supportedLngs: LANGS,
+  defaultNS: 'common',
+  ns: ['common', 'auth', 'tracker'],
+  interpolation: { escapeValue: false },
+  saveMissing: import.meta.env.DEV,
+  missingKeyHandler: (_lngs, ns, key) => console.warn(`[i18n] missing ${ns}:${key}`),
+});
+
+export default i18n;
