@@ -1,4 +1,8 @@
 import type { ApexOptions } from 'apexcharts';
+import { format } from 'date-fns';
+import i18n from '@/i18n';
+import { DATE_LOCALES } from '@/i18n/dates';
+import type { Lang } from '@/i18n/lang';
 import './charts.css';
 
 const svg = (d: string) =>
@@ -23,9 +27,12 @@ interface Tokens {
 }
 
 /** Shared ApexCharts options: built-in toolbar with custom icons, dotted grid, ~4 x labels. */
-export function baseOptions(t: Tokens, filename: string): ApexOptions {
+export function baseOptions(t: Tokens, filename: string, lng: Lang = 'en'): ApexOptions {
+  const loc = chartLocale(lng);
   return {
     chart: {
+      locales: [loc],
+      defaultLocale: loc.name,
       fontFamily: 'Manrope, system-ui, sans-serif',
       foreColor: t.muted,
       background: 'transparent',
@@ -46,7 +53,7 @@ export function baseOptions(t: Tokens, filename: string): ApexOptions {
           pan: TOOL_ICONS.pan,
           reset: TOOL_ICONS.reset,
         },
-        export: { csv: { filename, headerCategory: 'Date' }, svg: { filename }, png: { filename } },
+        export: { csv: { filename, headerCategory: i18n.getFixedT(lng)('chart.date') }, svg: { filename }, png: { filename } },
       },
     },
     theme: { mode: 'light' }, // colours come from tokens, not Apex themes
@@ -77,6 +84,35 @@ export function baseOptions(t: Tokens, filename: string): ApexOptions {
       itemMargin: { horizontal: 8, vertical: 0 },
     },
     tooltip: { theme: 'light', x: { format: 'd MMM yyyy' } },
+  };
+}
+
+/** Apex month/day names and toolbar titles in the given language. */
+export function chartLocale(lng: Lang) {
+  const t = i18n.getFixedT(lng);
+  const f = (d: Date, p: string) => format(d, p, { locale: DATE_LOCALES[lng] });
+  const months = Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1));
+  const days = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i)); // Jan 4 2026 is a Sunday
+  return {
+    name: lng,
+    options: {
+      months: months.map((d) => f(d, 'MMMM')),
+      shortMonths: months.map((d) => f(d, 'MMM')),
+      days: days.map((d) => f(d, 'EEEE')),
+      shortDays: days.map((d) => f(d, 'EEE')),
+      toolbar: {
+        exportToSVG: t('chart.toolbar.svg'),
+        exportToPNG: t('chart.toolbar.png'),
+        exportToCSV: t('chart.toolbar.csv'),
+        menu: t('chart.toolbar.menu'),
+        selection: t('chart.toolbar.selection'),
+        selectionZoom: t('chart.toolbar.selectionZoom'),
+        zoomIn: t('chart.toolbar.zoomIn'),
+        zoomOut: t('chart.toolbar.zoomOut'),
+        pan: t('chart.toolbar.pan'),
+        reset: t('chart.toolbar.reset'),
+      },
+    },
   };
 }
 
