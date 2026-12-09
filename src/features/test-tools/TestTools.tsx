@@ -14,7 +14,7 @@ export default function TestTools() {
   const [tab, setTab] = useState<Tab>('billing');
   return (
     <>
-      <PageHeader crumb="Super Admin / Test Tools" title="Test Tools" sub={<Pill tone="amber">TEMP</Pill>}>
+      <PageHeader title="Test Tools" sub={<Pill tone="amber">TEMP</Pill>}>
         <div role="tablist" style={{ display: 'flex', gap: 8, alignSelf: 'center' }}>
           {(Object.keys(TABS) as Tab[]).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={`btn${tab === t ? ' btn-primary' : ''}`} onClick={() => setTab(t)}>

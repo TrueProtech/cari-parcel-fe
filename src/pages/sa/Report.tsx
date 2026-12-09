@@ -6,7 +6,7 @@ import { api, type ReportType, type SaDailyReport, type SaParcel } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { KpiCard } from '@/components/KpiCard';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
+import { Card, Hint, DataTable, DateField, Money, PageSizeSelect, PeriodField, Select, StatusPill, toApiDate, useToast, ExportActions } from '@/components/ui';
 import { initials } from '@/app/auth';
 import { useServerList } from '@/hooks/useServerList';
 import { exportExcel, printTable, type ExportSpec } from '@/lib/exportTable';
@@ -127,7 +127,7 @@ export default function SaReport() {
 
   return (
     <>
-      <PageHeader crumb="Super Admin / Daily Report" title="Daily Sales Report">
+      <PageHeader title="Daily Sales Report">
         <FilterBox label="Report Configuration" onSubmit={() => setParams({ type: draftType, date: toApiDate(draftDate), loc: draftLoc })}>
           <label className="filter-lbl">
             Location
@@ -154,15 +154,16 @@ export default function SaReport() {
       </PageHeader>
 
       <section aria-label="Summary" className="sa-rep-kpis">
-        <KpiCard icon="in" label="Total In (Received)" value={r?.totalIn ?? 0} color="" loading={loading} />
-        <KpiCard icon="out" label="Total Out (Completed)" value={r?.totalOut ?? 0} color="" loading={loading} />
-        <KpiCard icon="sales" label="Total Sales (Total Paid)" value={<Money value={r?.totalSales ?? 0} />} color="" loading={loading} />
+        <KpiCard icon="in" label="Total In (Received)" hint="Parcels collected by recipients in this period, counted the way the old report did." value={r?.totalIn ?? 0} color="" loading={loading} />
+        <KpiCard icon="out" label="Total Out (Completed)" hint="Parcels collected by recipients in this period." value={r?.totalOut ?? 0} color="" loading={loading} />
+        <KpiCard icon="sales" label="Total Sales (Total Paid)" hint="What recipients paid for parcels collected in this period." value={<Money value={r?.totalSales ?? 0} />} color="" loading={loading} />
         <div className="card kpi rev">
           <div className="kpi-head">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" /><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
             </svg>
             <span className="klabel">System Revenue</span>
+            <Hint text="Platform fees charged for parcels checked in during this period." />
           </div>
           <div className="kpi-body">
             {loading ? (

@@ -100,15 +100,14 @@ export default function SaBilling() {
   return (
     <>
       <PageHeader
-        crumb="Super Admin / Billing"
         title="Billing"
         sub="One bill per billing owner, covering every location they own. Months under RM5.00 are carried forward. An overdue invoice suspends all of the owner's locations."
       />
 
       <section aria-label="Summary" className="sa-kpis">
-        <BillKpi label="Outstanding" icon="receipt" tone="amber" rm loading={loading} value={money(sumOf((a) => a.outstanding))} context={`${plural(owing.length, 'account')} with unpaid invoices`} />
+        <BillKpi label="Outstanding" hint="Unpaid invoice amounts across all billing accounts." icon="receipt" tone="amber" rm loading={loading} value={money(sumOf((a) => a.outstanding))} context={`${plural(owing.length, 'account')} with unpaid invoices`} />
         <BillKpi
-          label="Overdue"
+          label="Overdue" hint="Unpaid invoices past their due date. Overdue accounts are suspended."
           icon="alert"
           tone="red"
           highlight={late.length ? 'red' : undefined}
@@ -117,8 +116,8 @@ export default function SaBilling() {
           value={money(sumOf((a) => a.overdue))}
           context={`${plural(late.length, 'account')} past due`}
         />
-        <BillKpi label="Suspended" icon="alert" tone="red" loading={loading} value={String(suspended.length)} context={`${suspended.length - manual} overdue · ${manual} manual`} />
-        <BillKpi label="Billing accounts" icon="coins" tone="accent" loading={loading} value={String(all.length)} context={plural(locations, 'location')} />
+        <BillKpi label="Suspended" hint="Accounts blocked for an overdue invoice or suspended by hand." icon="alert" tone="red" loading={loading} value={String(suspended.length)} context={`${suspended.length - manual} overdue · ${manual} manual`} />
+        <BillKpi label="Billing accounts" hint="Admins who own and pay for one or more locations." icon="coins" tone="accent" loading={loading} value={String(all.length)} context={plural(locations, 'location')} />
       </section>
 
       <Card

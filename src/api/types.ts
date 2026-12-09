@@ -306,7 +306,7 @@ export interface BillingSummary {
   locations: number;
   /** Live only. False when CHIP is not configured. */
   onlinePayment?: boolean;
-  /** Live only. Days after month end an invoice is due. */
+  /** Live only. Days after the 1st of the next month an invoice is due (November + 14 = Dec 15). */
   paymentGraceDays?: number;
   suspended?: boolean;
   /** Suspended by a super admin; paying does not lift it. */
