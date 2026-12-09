@@ -1,9 +1,9 @@
 // Super Admin mock endpoints (HANDOVER §15.8 lists what the real backend must provide).
 import { format, startOfMonth, subDays, subMonths } from 'date-fns';
-import type { ActionResult, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, Paged, ReportType, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType, SuperAdminAccount, SuperAdminInput, UserInput } from '../types';
+import type { ActionResult, ListQuery, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, Paged, ReportType, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType, SuperAdminAccount, SuperAdminInput, UserInput } from '../types';
 import { buildReport } from './report';
 import { daysSince, GRACE_DAYS } from '../dates';
-import { delay } from './db';
+import { delay, pageRows } from './db';
 import { validate } from './validate';
 import { LOCATIONS, net } from './network';
 
@@ -72,9 +72,8 @@ function summarise(startDate?: string, endDate?: string): LocationSummary[] {
 }
 
 export const saMock = {
-  async saMerchants(): Promise<Merchant[]> {
-    return delay(
-      LOCATIONS.map((l) => {
+  async saMerchants(q: ListQuery): Promise<Paged<Merchant>> {
+    const rows: Merchant[] = LOCATIONS.map((l) => {
         const a = ownerOf(l.id);
         return {
           id: l.id,
@@ -84,8 +83,8 @@ export const saMock = {
           admin: a ? { id: a.id, username: a.username, fullName: a.fullName, shortName: a.shortName ?? '', email: a.email, status: a.status } : null,
           suspended: statuses.get(l.id) === 'Suspended',
         };
-      }),
-    );
+      });
+    return delay(pageRows(rows, q, (m) => [m.name, m.code, m.admin?.fullName, m.admin?.username, m.admin?.email]));
   },
 
   async saUpdateMerchant(id: number, p: MerchantPatch): Promise<ActionResult> {

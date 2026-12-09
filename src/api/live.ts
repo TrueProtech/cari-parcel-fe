@@ -54,6 +54,8 @@ const PARCEL_SORT: Record<string, string> = {
 
 // Report "type" sorts by shelf location (it starts with the category prefix).
 const REPORT_SORT: Record<string, string> = { ...PARCEL_SORT, location: 'type', amount: 'total_paid' };
+const MERCHANT_SORT: Record<string, string> = { code: 'client_code', platformFee: 'platform_fee' };
+const ACCOUNT_SORT: Record<string, string> = { fullName: 'full_name', maxDaysOverdue: 'days_overdue', paymentGraceDays: 'payment_grace_days' };
 const USER_SORT: Record<string, string> = { fullName: 'full_name', shortName: 'short_name', dateRegistered: 'date_registered' };
 
 /** page/limit/search/sort/order for any backend list. Exports ask for ALL_ROWS (100000), which is limit=all. */
@@ -518,8 +520,8 @@ export const liveApi = {
 
   /* ---------- Merchants (a location plus its owner admin) ---------- */
 
-  async saMerchants(): Promise<Merchant[]> {
-    return (await getAll('/api/super/merchants')).map(mapMerchant);
+  async saMerchants(q: ListQuery): Promise<Paged<Merchant>> {
+    return toPaged(await http.get('/api/super/merchants', listParams(q, MERCHANT_SORT)), mapMerchant);
   },
 
   saUpdateMerchant: (id: number, patch: MerchantPatch) =>
@@ -533,6 +535,10 @@ export const liveApi = {
   async saAccounts(flagged?: boolean): Promise<BillingAccount[]> {
     const r = await getAll('/api/super/accounts', { flagged: flagged ? 'true' : undefined });
     return r.map(mapAccount);
+  },
+
+  async saAccountList(q: ListQuery & { flagged?: boolean }): Promise<Paged<BillingAccount>> {
+    return toPaged(await http.get('/api/super/accounts', { ...listParams(q, ACCOUNT_SORT), flagged: q.flagged ? 'true' : undefined }), mapAccount);
   },
 
   async saAccountBilling(id: number): Promise<AccountBilling> {

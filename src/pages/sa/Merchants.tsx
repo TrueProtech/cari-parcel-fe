@@ -8,6 +8,7 @@ import { Card, DataTable, ExportActions, Pill, useToast } from '@/components/ui'
 import { LocationDrawer } from '@/components/sa/LocationDrawer';
 import { MerchantDrawer } from '@/components/sa/MerchantDrawer';
 import { exportExcel } from '@/lib/exportTable';
+import { useServerList } from '@/hooks/useServerList';
 
 const col = createColumnHelper<Merchant>();
 const status = (m: Merchant) => (m.suspended ? 'Suspended' : m.admin?.status === 'Inactive' ? 'Admin inactive' : 'Active');
@@ -15,17 +16,11 @@ const status = (m: Merchant) => (m.suspended ? 'Suspended' : m.admin?.status ===
 /** Super Admin Merchants: each location with its owner admin. Add creates both; Edit changes either and resets the admin's password. */
 export default function Merchants() {
   const toast = useToast();
-  const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Merchant | null>(null);
 
-  const merchants = useQuery({ queryKey: ['sa', 'merchants'], queryFn: () => api.saMerchants() });
+  const { table, search: q, setSearch: setQ, allRows } = useServerList(['sa', 'merchants'], api.saMerchants);
   const locations = useQuery({ queryKey: ['sa', 'locations', 'all'], queryFn: () => api.saLocations() });
-  const all = useMemo(() => merchants.data ?? [], [merchants.data]);
-  const rows = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? all.filter((m) => [m.name, m.code, m.admin?.fullName ?? '', m.admin?.username ?? '', m.admin?.email ?? ''].some((x) => x.toLowerCase().includes(s))) : all;
-  }, [all, q]);
 
   const columns = useMemo(
     () => [
@@ -75,7 +70,7 @@ export default function Merchants() {
   );
 
   const excel = () =>
-    exportExcel({
+    allRows().then((rows) => exportExcel({
       title: 'Merchants',
       filename: 'merchants',
       rows,
@@ -88,7 +83,7 @@ export default function Merchants() {
         { header: 'Fee (RM / parcel)', value: (m) => m.platformFee.toFixed(2) },
         { header: 'Status', value: status },
       ],
-    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
+    })).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
 
   return (
     <>
@@ -100,7 +95,7 @@ export default function Merchants() {
         title={
           <>
             <span style={{ color: 'var(--text)' }}>Merchants</span>
-            <span className="cnt num">{rows.length}</span>
+            <span className="cnt num">{table.total}</span>
           </>
         }
         action={
@@ -110,7 +105,7 @@ export default function Merchants() {
               <input type="search" placeholder="Search location or admin" aria-label="Search location or admin" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 200 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onExcel={excel} disabled={!rows.length} />
+            <ExportActions onExcel={excel} disabled={!table.total} />
             <button type="button" className="btn btn-primary btn-md" onClick={() => setAdding(true)}>
               <Icon name="plus" size={14} strokeWidth={2} />Add Merchant
             </button>
@@ -118,10 +113,9 @@ export default function Merchants() {
         }
       >
         <DataTable
+          {...table}
           responsive
           columns={columns}
-          data={rows}
-          loading={merchants.isPending}
           minWidth={820}
           emptyMessage={q ? 'No merchants match this search' : 'No merchants yet'}
         />

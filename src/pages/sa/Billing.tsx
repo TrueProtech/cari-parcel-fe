@@ -11,6 +11,7 @@ import { BillIcon } from '@/components/billing/BillIcon';
 import { AccountStatusPill } from '@/components/billing/AccountStatusPill';
 import { accountStatus, money, plural } from '@/components/billing/format';
 import { exportExcel } from '@/lib/exportTable';
+import { useServerList } from '@/hooks/useServerList';
 import '@/components/billing/billing.css';
 
 const SHOW = [
@@ -24,15 +25,12 @@ const rm = (n: number) => <b className="num">{money(n)}</b>;
 /** Super Admin Billing: one row per billing owner (an admin); all their locations share one bill. */
 export default function SaBilling() {
   const toast = useToast();
-  const [q, setQ] = useState('');
   const [show, setShow] = useState('all');
 
-  const accounts = useQuery({ queryKey: ['billing', 'sa', 'accounts', show], queryFn: () => api.saAccounts(show === 'flagged') });
+  // KPIs cover every account; the table pages on the server.
+  const accounts = useQuery({ queryKey: ['billing', 'sa', 'accounts'], queryFn: () => api.saAccounts() });
   const all = useMemo(() => accounts.data ?? [], [accounts.data]);
-  const rows = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? all.filter((a) => [a.fullName, a.username, a.email, ...a.locations.map((l) => l.name)].some((v) => v.toLowerCase().includes(s))) : all;
-  }, [all, q]);
+  const { table, search: q, setSearch: setQ, allRows } = useServerList(['billing', 'sa', 'account-list'], api.saAccountList, { flagged: show === 'flagged' });
 
   const columns = useMemo(
     () => [
@@ -74,7 +72,7 @@ export default function SaBilling() {
   );
 
   const excel = () =>
-    exportExcel({
+    allRows().then((rows) => exportExcel({
       title: 'Billing accounts',
       filename: 'billing-accounts',
       rows,
@@ -89,7 +87,7 @@ export default function SaBilling() {
         { header: 'Status', value: accountStatus },
         { header: 'Suspend reason', value: (a) => a.suspendReason ?? '' },
       ],
-    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
+    })).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
 
   const sumOf = (f: (a: BillingAccount) => number) => all.reduce((n, a) => n + f(a), 0);
   const owing = all.filter((a) => a.outstanding > 0);
@@ -130,7 +128,7 @@ export default function SaBilling() {
         title={
           <>
             <span style={{ color: 'var(--text)' }}>Billing accounts</span>
-            <span className="cnt num">{rows.length}</span>
+            <span className="cnt num">{table.total}</span>
           </>
         }
         action={
@@ -144,15 +142,14 @@ export default function SaBilling() {
               <Select size="sm" aria-label="Show" value={show} onChange={setShow} options={SHOW} style={{ minWidth: 150 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onExcel={excel} disabled={!rows.length} />
+            <ExportActions onExcel={excel} disabled={!table.total} />
           </div>
         }
       >
         <DataTable
+          {...table}
           responsive
           columns={columns}
-          data={rows}
-          loading={loading}
           minWidth={900}
           emptyMessage={show === 'flagged' ? 'No suspended accounts' : q ? 'No accounts match this search' : 'No billing accounts yet'}
           rowClassName={(a) => (a.suspended ? 'overdue' : undefined)}

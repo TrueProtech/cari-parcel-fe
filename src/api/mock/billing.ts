@@ -3,9 +3,9 @@
 // `payment_grace_days` after the month ends; an overdue Unpaid invoice suspends the account.
 // It builds the same JSON the backend returns and maps it with the live mappers, so both modes match.
 import { addDays, differenceInCalendarDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth, subMonths } from 'date-fns';
-import type { AccountBilling, ActionResult, BillingAccount, BillingPeriod, BillingSettings, BillingSummary, Invoice } from '../types';
+import type { AccountBilling, ActionResult, BillingAccount, ListQuery, Paged, BillingPeriod, BillingSettings, BillingSummary, Invoice } from '../types';
 import { mapAccount, mapAccountBilling, mapBilling, mapInvoice, mapPeriod } from '../live';
-import { db, delay } from './db';
+import { db, delay, pageRows } from './db';
 import { LOCATIONS, net } from './network';
 import { ApiError } from '../http';
 
@@ -292,6 +292,11 @@ export const billingMock = {
     const list = flagged ? rows.filter((a) => a.suspended) : rows;
     // Suspended first, then most days overdue.
     return delay(list.sort((a, b) => Number(b.suspended) - Number(a.suspended) || b.maxDaysOverdue - a.maxDaysOverdue));
+  },
+
+  async saAccountList(q: ListQuery & { flagged?: boolean }): Promise<Paged<BillingAccount>> {
+    const rows = await billingMock.saAccounts(q.flagged);
+    return pageRows(rows, q, (a) => [a.fullName, a.username, a.email, ...a.locations.map((l) => l.name)]);
   },
 
   async saAccountBilling(id: number): Promise<AccountBilling> {
