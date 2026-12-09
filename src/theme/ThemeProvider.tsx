@@ -1,14 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { ThemeCtx as Ctx, type Theme } from './themeContext';
 
-type Theme = 'light' | 'dark';
 const KEY = 'pms-theme';
-
-interface ThemeCtx {
-  theme: Theme;
-  toggle: () => void;
-}
-
-const Ctx = createContext<ThemeCtx | null>(null);
 
 function readTheme(): Theme {
   let t: Theme = 'light';
@@ -43,10 +36,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return <Ctx.Provider value={{ theme, toggle }}>{children}</Ctx.Provider>;
-}
-
-export function useTheme() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('useTheme must be used inside ThemeProvider');
-  return ctx;
 }

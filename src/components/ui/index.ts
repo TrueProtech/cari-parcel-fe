@@ -6,6 +6,7 @@ export { Field, FieldError, focusFirstInvalid } from './Field';
 export { Select, type Option } from './Select';
 export { DateField, PeriodField, fmtDate, toApiDate, type DateRange } from './DateField';
 export { Modal, ConfirmDialog } from './Modal';
-export { ToastProvider, useToast } from './Toast';
+export { ToastProvider } from './Toast';
+export { useToast } from './toastContext';
 export { DataTable, Pager, PageSizeSelect } from './DataTable';
 export { Tooltip, TooltipProvider } from './Tooltip';

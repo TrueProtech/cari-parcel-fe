@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
+import { ToastCtx as Ctx, type ToastApi } from './toastContext';
 
 type Kind = 'ok' | 'err';
 interface ToastItem {
@@ -9,12 +10,6 @@ interface ToastItem {
   message?: string;
 }
 
-interface ToastApi {
-  success: (title: string, message?: string) => void;
-  error: (title?: string, message?: string) => void;
-}
-
-const Ctx = createContext<ToastApi | null>(null);
 const DURATION = 4500;
 
 /** Top-right toasts with a countdown bar; auto-dismiss after 4.5s, paused on hover (§5). */
@@ -62,10 +57,4 @@ function Toast({ item, onDone }: { item: ToastItem; onDone: () => void }) {
       <span className="bar" style={{ animationDuration: `${DURATION}ms` }} onAnimationEnd={onDone} />
     </div>
   );
-}
-
-export function useToast() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('useToast must be used inside ToastProvider');
-  return ctx;
 }

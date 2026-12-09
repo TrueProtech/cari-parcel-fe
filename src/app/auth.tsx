@@ -1,16 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type AuthUser, type Role } from '@/api';
+import { AuthCtx as Ctx, useAuth } from './authContext';
 
-interface AuthCtx {
-  user: AuthUser | null;
-  ready: boolean;
-  login: (username: string, password: string) => Promise<AuthUser>;
-  logout: () => Promise<void>;
-}
-
-const Ctx = createContext<AuthCtx | null>(null);
+export { useAuth };
 
 /** Where each role lands after sign-in (HANDOVER §15.1). */
 export const homeFor = (role: Role) => (role === 'super_admin' ? '/super-admin' : '/dashboard');
@@ -43,12 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [qc]);
 
   return <Ctx.Provider value={{ user, ready, login, logout }}>{children}</Ctx.Provider>;
-}
-
-export function useAuth() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-  return ctx;
 }
 
 /** Route guard: signed in + correct role, else redirect. */

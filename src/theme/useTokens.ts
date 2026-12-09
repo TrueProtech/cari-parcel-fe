@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from './themeContext';
 
 const NAMES = ['text', 'muted', 'border', 'grid', 'card', 'card-2', 'accent', 'accent-soft', 'link', 'line-2', 'sales'] as const;
 type Name = (typeof NAMES)[number];

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, SidePanelIcon } from '@/components/Icon';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useTheme } from '@/theme/themeContext';
 import type { NavItem } from '@/app/nav';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { ChangePasswordModal } from './ChangePasswordModal';
