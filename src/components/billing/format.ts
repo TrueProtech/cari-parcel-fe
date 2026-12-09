@@ -55,7 +55,11 @@ export const sum = (xs: Invoice[]) => xs.reduce((a, i) => a + i.amount, 0);
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** "Due by Oct 31, 2026." / "Overdue. Payment was due on Sep 30, 2026." */
-export const dueLine = (i: Invoice) => (i.status === 'Overdue' ? `Overdue. Payment was due on ${day(i.dueAt)}.` : `Due by ${day(i.dueAt)}.`);
+export const dueLine = (i: Invoice) =>
+  i.status === 'Overdue' ? `Overdue. Payment was due on ${day(i.dueAt)}.`
+    : i.status === 'Carried forward' ? 'Under the minimum, so it moves to the next invoice. Nothing to pay now.'
+      : i.status === 'Paid' ? 'Paid.'
+        : `Due by ${day(i.dueAt)}.`;
 
 /** Billing account status shown in the accounts table and drawer. */
 export const accountStatus = (a: BillingAccount) =>

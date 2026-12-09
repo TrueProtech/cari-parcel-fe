@@ -168,7 +168,7 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 Payment processing…
               </button>
             )}
-            {role === 'sa' && !paid && (
+            {role === 'sa' && !paid && i.status !== 'Carried forward' && (
               <button type="button" className="btn btn-primary push" onClick={() => onMarkPaid?.(i)}>
                 Mark as paid
               </button>
