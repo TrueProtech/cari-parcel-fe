@@ -4,17 +4,19 @@ import { LANGS, type Lang } from '@/i18n/lang';
 import { common as enCommon } from '@/i18n/locales/en/common';
 import { auth as enAuth } from '@/i18n/locales/en/auth';
 import { tracker as enTracker } from '@/i18n/locales/en/tracker';
+import { dashboard as enDashboard } from '@/i18n/locales/en/dashboard';
 import { common as msCommon } from '@/i18n/locales/ms/common';
 import { auth as msAuth } from '@/i18n/locales/ms/auth';
 import { tracker as msTracker } from '@/i18n/locales/ms/tracker';
+import { dashboard as msDashboard } from '@/i18n/locales/ms/dashboard';
 
 export { LANGS, type Lang } from '@/i18n/lang';
 
 const KEY = 'pms-lang';
 
 export const resources = {
-  en: { common: enCommon, auth: enAuth, tracker: enTracker },
-  ms: { common: msCommon, auth: msAuth, tracker: msTracker },
+  en: { common: enCommon, auth: enAuth, tracker: enTracker, dashboard: enDashboard },
+  ms: { common: msCommon, auth: msAuth, tracker: msTracker, dashboard: msDashboard },
 };
 
 export function savedLanguage(): Lang {
@@ -46,7 +48,7 @@ void i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   supportedLngs: LANGS,
   defaultNS: 'common',
-  ns: ['common', 'auth', 'tracker'],
+  ns: Object.keys(resources.en),
   interpolation: { escapeValue: false },
   saveMissing: import.meta.env.DEV,
   missingKeyHandler: (_lngs, ns, key) => console.warn(`[i18n] missing ${ns}:${key}`),

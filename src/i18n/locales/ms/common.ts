@@ -103,6 +103,17 @@ export const common: Messages<typeof en> = {
     billing: { Paid: 'Dibayar', Overdue: 'Tertunggak', Failed: 'Gagal', Processing: 'Sedang diproses', Unpaid: 'Belum dibayar', 'Carried forward': 'Dibawa ke hadapan' },
     billingFilter: { All: 'Semua', Unpaid: 'Belum dibayar', Processing: 'Sedang diproses', Failed: 'Pembayaran gagal', Overdue: 'Tertunggak', Paid: 'Dibayar', 'Carried forward': 'Dibawa ke hadapan' },
   },
+  parcel: {
+    id: 'ID',
+    tracking: 'No. Penjejakan',
+    shelf: 'Rak',
+    addedBy: 'Ditambah Oleh',
+    processedBy: 'Diproses Oleh',
+    amount: 'Jumlah',
+    dateAdded: 'Tarikh Ditambah',
+    dateProcessed: 'Tarikh Diproses',
+    status: 'Status',
+  },
   invoice: {
     no: 'No. Invois',
     location: 'Lokasi',

@@ -100,6 +100,17 @@ export const common = {
     billing: { Paid: 'Paid', Overdue: 'Overdue', Failed: 'Failed', Processing: 'Processing', Unpaid: 'Unpaid', 'Carried forward': 'Carried forward' },
     billingFilter: { All: 'All', Unpaid: 'Unpaid', Processing: 'Processing', Failed: 'Payment failed', Overdue: 'Overdue', Paid: 'Paid', 'Carried forward': 'Carried forward' },
   },
+  parcel: {
+    id: 'ID',
+    tracking: 'Tracking Number',
+    shelf: 'Shelf',
+    addedBy: 'Added By',
+    processedBy: 'Processed By',
+    amount: 'Amount',
+    dateAdded: 'Date Added',
+    dateProcessed: 'Date Processed',
+    status: 'Status',
+  },
   invoice: {
     no: 'Invoice No.',
     location: 'Location',
