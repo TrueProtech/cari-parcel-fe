@@ -4,7 +4,7 @@ import type { ActionResult, LocationInput, LocationStatus, LocationSummary, Merc
 import { buildReport } from './report';
 import { daysSince, GRACE_DAYS } from '../dates';
 import { delay } from './db';
-import { validate } from './laravel';
+import { validate } from './validate';
 import { LOCATIONS, net } from './network';
 
 let supers: SuperAdminAccount[] = [

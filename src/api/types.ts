@@ -77,7 +77,7 @@ export interface Paged<T> {
   recordsFiltered: number;
 }
 
-/** Laravel 422 body: { message, errors: { field: [msg, …] } }. */
+/** 422 field errors, one message per field (backend sends { message, errors: { field: [msg, …] } }). */
 export type FieldErrors = Record<string, string>;
 
 export type ReportType = 'daily' | 'monthly' | 'yearly';
@@ -107,7 +107,7 @@ export interface User {
   status: string; // "Active"
 }
 
-/** Form payload; field names match the live Laravel request keys. */
+/** Form payload; field names match the backend request keys. */
 export interface UserInput {
   id?: number;
   username?: string;
@@ -136,7 +136,7 @@ export interface Category {
   maxItems: number;
 }
 
-/** Form payload; keys match the live Laravel request. Numbers stay strings until the server validates them. */
+/** Form payload; keys match the backend request. Numbers stay strings until the server validates them. */
 export interface CategoryInput {
   id?: number;
   type: string;
@@ -222,7 +222,7 @@ export interface SuperAdminAccount {
   status: string; // "Active" | "Inactive"
 }
 
-/** Create / edit payload for a Super Admin account (keys match the Laravel user request). */
+/** Create / edit payload for a Super Admin account (keys match the backend user request). */
 export interface SuperAdminInput {
   id?: number;
   username?: string;

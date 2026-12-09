@@ -1,5 +1,5 @@
-// Mimics Laravel validation responses so the UI's inline-error path can be exercised.
-// These are NOT client rules — the real rules live on the server (HANDOVER §5, §10, §11 Q2).
+// Mimics the backend's 422 responses (docs/API.md "Validation errors") so the inline-error path can be exercised.
+// These are NOT client rules; the real rules live on the server.
 import { ApiError } from '../http';
 
 type Rule = 'required' | 'email' | 'numeric' | `min:${number}` | `unique:${string}`;

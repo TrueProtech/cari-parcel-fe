@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;
   required?: boolean;
-  /** Server (Laravel) validation message — shown under the field (§5). */
+  /** Server validation message — shown under the field (§5). */
   error?: string;
   className?: string;
   /** Render something other than <input> (e.g. a Select) inside the label. */

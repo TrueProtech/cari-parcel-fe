@@ -39,7 +39,7 @@ export default function UiGallery() {
   const formRef = useRef<HTMLDivElement>(null);
 
   const fakeSubmit = () => {
-    // Simulates a Laravel 422 response rendered inline.
+    // Simulates a backend 422 response rendered inline.
     setErrors({ email: 'The email field must be a valid email address.', username: 'The username field is required.' });
     focusFirstInvalid(formRef.current);
   };

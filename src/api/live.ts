@@ -1,5 +1,4 @@
-// Real Laravel endpoints (HANDOVER §7). Response mapping is a best guess until the
-// backend payloads are confirmed — adjust the `map*` functions, not the pages.
+// Real backend endpoints (docs/API.md). Backend JSON is adapted in the `map*` functions, not in the pages.
 import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,

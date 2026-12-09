@@ -3,7 +3,7 @@ import type {
   ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType,
   PublicParcel, StorageRules, User, UserInput, ChangePasswordInput,
 } from '../types';
-import { validate } from './laravel';
+import { validate } from './validate';
 import { net } from './network';
 import { saMock } from './sa';
 import { billingMock } from './billing';
@@ -42,11 +42,9 @@ const baseMock = {
   async login(username: string, password: string): Promise<AuthUser> {
     const acc = ACCOUNTS[username.trim().toLowerCase()];
     if (!acc || acc.password !== password) {
-      // Laravel default auth.failed wording (confirmed by product owner).
+      // Same status and wording as the backend.
       await delay(null, 500);
-      throw new ApiError(422, 'These credentials do not match our records.', {
-        username: 'These credentials do not match our records.',
-      });
+      throw new ApiError(401, 'Incorrect username or password!');
     }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(acc.user));
     return delay(acc.user, 500);
@@ -232,7 +230,7 @@ const baseMock = {
     return delay(found, 900);
   },
 
-  /** Signed-in user's own password (sidebar "Change password"). Laravel wording for the 422s. */
+  /** Signed-in user's own password (sidebar "Change password"). */
   async changePassword(input: ChangePasswordInput): Promise<ActionResult> {
     validate(input as unknown as Record<string, unknown>, { current_password: ['required'], password: ['required', 'min:8'] });
     const raw = sessionStorage.getItem(SESSION_KEY);

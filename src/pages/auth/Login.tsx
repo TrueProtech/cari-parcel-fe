@@ -30,7 +30,7 @@ export default function Login() {
       const u = await login(username, password);
       navigate(homeFor(u), { replace: true });
     } catch (err) {
-      // Show the server's message (Laravel auth.failed). No client-side rules.
+      // Show the server's message. No client-side rules.
       const msg = err instanceof ApiError ? Object.values(err.fieldErrors)[0] ?? err.message : 'Something went wrong. Please try again.';
       setError(msg);
       setBusy(false);
