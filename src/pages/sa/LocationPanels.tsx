@@ -8,7 +8,7 @@ import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { MarkPaidModal } from '@/components/billing/SaBillingModals';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
 import { isOpen, money, plural, sum } from '@/components/billing/format';
-import { fmtInt, monLong, monShort, monthPerf } from '@/components/sa/storage';
+import { fmtInt, monLong, monShort, monthPerf, useMonthCharges } from '@/components/sa/storage';
 import './sa-pages.css';
 
 const year = (ym: string) => ym.slice(0, 4);
@@ -88,6 +88,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
   const selected = rows.find((i) => i.id === openId) ?? null;
   const open = rows.filter(isOpen);
   const rate = loc?.feeRate;
+  const charges = useMonthCharges(id);
   const columns = invoiceColumns((i) => setOpenId(i.id)).filter((c) => (c as { accessorKey?: string }).accessorKey !== 'issuedAt');
 
   return (
@@ -109,9 +110,9 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
             <small>{open.length ? `${plural(open.length, 'unpaid invoice')}` : 'All invoices paid'}</small>
           </div>
           <div>
-            <span className="kvl">This month so far</span>
-            <b className="num">N/A</b>
-            <small>Waiting on backend</small>
+            <span className="kvl">{monLong(charges.month)} so far</span>
+            <b className="num">{charges.data ? <><span className="rm">RM</span>{money(charges.data.charges)}</> : 'N/A'}</b>
+            <small>{charges.data && plural(charges.data.parcels, 'parcel') + ' charged'}</small>
           </div>
         </div>
         <DataTable

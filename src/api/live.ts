@@ -477,6 +477,12 @@ export const liveApi = {
     };
   },
 
+  /** What a month's check-ins were charged (one location, or all). */
+  async saCharges(month: string, locationId?: number): Promise<{ charges: number; parcels: number } | null> {
+    const r = await http.get<any>('/api/super/reports/sales', { type: 'monthly', date: month, location_id: locationId });
+    return r.charges == null ? null : { charges: Number(r.charges), parcels: Number(r.charged_parcels ?? 0) };
+  },
+
   async saReportParcels(type: ReportType, date: string, locationId: number | undefined, q: ListQuery): Promise<Paged<SaParcel>> {
     return toPaged(await http.get('/api/super/reports/sales/parcels', { ...listParams(q, REPORT_SORT), type, date: reportDate(type, date), location_id: locationId }), mapSaParcel);
   },

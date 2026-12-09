@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Card, DateField, EmptyBox, StatusPill, toApiDate } from '@/components/ui';
 import { SaIconTile, SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
-import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
+import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor, useMonthCharges } from '@/components/sa/storage';
 import { defaultRange, useAppliedRange } from '@/hooks/useDateRange';
 import './sa-home.css';
 
@@ -29,6 +29,7 @@ export default function SaHome() {
   });
   const latest = useQuery({ queryKey: ['sa', 'parcels', 'latest'], queryFn: () => api.saParcels({ start: 0, length: 5 }) });
 
+  const charges = useMonthCharges('all');
   const L = locs.data ?? [];
   const loading = locs.isPending || locs.isFetching;
   const sum = (k: keyof LocationSummary) => L.reduce((s, l) => s + (l[k] as number), 0);
@@ -59,9 +60,9 @@ export default function SaHome() {
 
       <section aria-label="Summary" className="sa-kpis">
         <SaKpi
-          highlight label="System Revenue" icon="coins" tone="accent" loading={loading}
-          value="N/A"
-          context="Waiting on backend"
+          highlight label="System Revenue" icon="coins" tone="accent" loading={charges.isPending}
+          value={charges.data ? <><span className="rm">RM</span>{fmtMoney(charges.data.charges)}</> : 'N/A'}
+          context={charges.data && `${monLong(charges.month)} so far · ${fmtInt(charges.data.parcels)} parcels charged`}
           to="/super-admin/billing" linkLabel="Open Billing"
         />
         <SaKpi

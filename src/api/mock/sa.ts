@@ -197,6 +197,11 @@ export const saMock = {
     return pageRows(r.transactions, q, (p) => [p.trackingNum, p.matricNum, p.addedBy, p.processedBy]);
   },
 
+  async saCharges(month: string, locationId?: number): Promise<{ charges: number; parcels: number } | null> {
+    const r = await saMock.saDailyReport('monthly', `${month}-01`, locationId);
+    return { charges: r.charges ?? 0, parcels: r.chargedParcels ?? 0 };
+  },
+
   async saDailyReport(type: ReportType, date: string, locationId?: number): Promise<SaDailyReport> {
     const ps = locationId ? net.parcels.filter((p) => p.locationId === locationId) : net.parcels;
     const base = buildReport(ps, type, date);
