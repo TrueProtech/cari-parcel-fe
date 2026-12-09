@@ -37,6 +37,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
   const [collapsed, setCollapsed] = useState(() => window.matchMedia(TABLET).matches);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
   // Entering tablet width collapses to the icon rail; leaving it restores the expanded sidebar (§4).
   useEffect(() => {
