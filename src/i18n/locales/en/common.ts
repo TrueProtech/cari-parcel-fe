@@ -5,6 +5,8 @@ export const common = {
     ok: 'OK',
     close: 'Close',
     dismiss: 'Dismiss',
+    reset: 'Reset',
+    filter: 'Filter',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     copy: 'Copy',
@@ -78,6 +80,7 @@ export const common = {
   toast: {
     saveFailed: "Couldn't save changes",
     tryAgain: 'Something went wrong. Please try again.',
+    exportFailed: 'Export failed',
     suspendedTitle: 'Account suspended',
     suspendedBody: 'Only Billing is available until the suspension is lifted.',
   },
@@ -107,8 +110,10 @@ export const common = {
     addedBy: 'Added By',
     processedBy: 'Processed By',
     amount: 'Amount',
+    amountPaid: 'Amount (Paid)',
     dateAdded: 'Date Added',
     dateProcessed: 'Date Processed',
+    dateReceived: 'Date Received',
     status: 'Status',
   },
   invoice: {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper, type PaginationState, type SortingState } from '@tanstack/react-table';
 import { api, daysSince, GRACE_DAYS, type Parcel, type ParcelStatus } from '@/api';
@@ -18,6 +19,7 @@ const dash = (v: string | null) => v ?? '—';
 const col = createColumnHelper<Parcel>();
 
 export default function Parcels() {
+  const { t } = useTranslation(['parcels', 'common']);
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -53,7 +55,7 @@ export default function Parcels() {
   const del = useMutation({
     mutationFn: (id: number) => api.deleteParcel(id),
     onSuccess: () => {
-      toast.success('Parcel deleted', 'The parcel record has been removed.');
+      toast.success(t('deleted'), t('deletedBody'));
       qc.invalidateQueries({ queryKey: ['parcels'] });
       qc.invalidateQueries({ queryKey: ['dashboard'] });
     },
@@ -75,30 +77,30 @@ export default function Parcels() {
 
   const columns = useMemo(
     () => [
-      col.accessor('id', { header: 'ID', meta: { lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('trackingNum', { header: 'Tracking Number', cell: (c) => <span className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{c.getValue()}</span> }),
-      col.accessor('location', { header: 'Shelf', cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
-      col.accessor('addedBy', { header: 'Added By', meta: { lo: true }, cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
+      col.accessor('id', { header: t('common:parcel.id'), meta: { lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('trackingNum', { header: t('common:parcel.tracking'), cell: (c) => <span className="num nowrap" style={{ color: 'var(--link)', fontWeight: 600 }}>{c.getValue()}</span> }),
+      col.accessor('location', { header: t('common:parcel.shelf'), cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
+      col.accessor('addedBy', { header: t('common:parcel.addedBy'), meta: { lo: true }, cell: (c) => <span className="nowrap">{c.getValue()}</span> }),
       // Live header typo "Proccesed By" fixed (§6).
-      col.accessor('processedBy', { header: 'Processed By', meta: { lo: true }, cell: (c) => <span className="nowrap">{dash(c.getValue())}</span> }),
-      col.accessor('amount', { header: 'Amount (Paid)', meta: { align: 'right' }, cell: (c) => <span style={{ fontWeight: 600 }}>{c.getValue().toFixed(2)}</span> }),
-      col.accessor('dateAdded', { header: 'Date Added', cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('dateProcessed', { header: 'Date Processed', meta: { lo: true }, cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{dash(c.getValue())}</span> }),
-      col.accessor('status', { header: 'Status', cell: (c) => <StatusPill status={c.getValue()} /> }),
+      col.accessor('processedBy', { header: t('common:parcel.processedBy'), meta: { lo: true }, cell: (c) => <span className="nowrap">{dash(c.getValue())}</span> }),
+      col.accessor('amount', { header: t('common:parcel.amountPaid'), meta: { align: 'right' }, cell: (c) => <span style={{ fontWeight: 600 }}>{c.getValue().toFixed(2)}</span> }),
+      col.accessor('dateAdded', { header: t('common:parcel.dateAdded'), cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('dateProcessed', { header: t('common:parcel.dateProcessed'), meta: { lo: true }, cell: (c) => <span className="num nowrap" style={{ color: 'var(--muted)' }}>{dash(c.getValue())}</span> }),
+      col.accessor('status', { header: t('common:parcel.status'), cell: (c) => <StatusPill status={c.getValue()} /> }),
       col.display({
         id: 'action',
-        meta: { act: true, label: 'Action' },
-        header: () => <span style={{ display: 'block', textAlign: 'center' }}>Action</span>,
+        meta: { act: true, label: t('action') },
+        header: () => <span style={{ display: 'block', textAlign: 'center' }}>{t('action')}</span>,
         cell: (c) => (
           <div style={{ textAlign: 'center' }}>
-            <button type="button" className="btn-icon danger" aria-label={`Delete parcel ${c.row.original.trackingNum}`} title="Delete" onClick={() => setToDelete(c.row.original)}>
+            <button type="button" className="btn-icon danger" aria-label={t('deleteAria', { tracking: c.row.original.trackingNum })} title={t('delete')} onClick={() => setToDelete(c.row.original)}>
               <Icon name="trash" size={15} strokeWidth={1.8} />
             </button>
           </div>
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   // Exports cover the rows currently shown (DataTables server-side behaviour).
@@ -118,38 +120,38 @@ export default function Parcels() {
       { header: 'Status', value: (p) => p.status },
     ],
   });
-  const run = (fn: () => Promise<void> | void) => Promise.resolve(fn()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
+  const run = (fn: () => Promise<void> | void) => Promise.resolve(fn()).catch(() => toast.error(t('common:toast.exportFailed'), t('common:toast.tryAgain')));
 
   return (
     <>
-      <PageHeader title="Parcel List">
-        <FilterBox label="Filter parcels" onSubmit={apply}>
-          <DateField mode="range" value={draftRange} onChange={setDraftRange} aria-label="Date Added" />
+      <PageHeader title={t('title')}>
+        <FilterBox label={t('filter.label')} onSubmit={apply}>
+          <DateField mode="range" value={draftRange} onChange={setDraftRange} aria-label={t('filter.date')} />
           <label className="filter-lbl">
-            Status
+            {t('filter.status')}
             <Select
               size="sm"
-              aria-label="Status"
+              aria-label={t('filter.status')}
               value={draftStatus}
               onChange={(v) => setDraftStatus(v as '' | ParcelStatus)}
-              options={[{ value: '', label: 'All Status' }, { value: 'Collection', label: 'Collection' }, { value: 'Completed', label: 'Completed' }]}
+              options={[{ value: '', label: t('filter.all') }, { value: 'Collection', label: t('common:status.parcel.Collection') }, { value: 'Completed', label: t('common:status.parcel.Completed') }]}
               style={{ minWidth: 140 }}
             />
           </label>
-          <button type="button" className="btn btn-ghost btn-md" onClick={reset}>Reset</button>
-          <button type="submit" className="btn btn-primary btn-md" style={{ padding: '0 18px' }}>Filter</button>
+          <button type="button" className="btn btn-ghost btn-md" onClick={reset}>{t('common:actions.reset')}</button>
+          <button type="submit" className="btn btn-primary btn-md" style={{ padding: '0 18px' }}>{t('common:actions.filter')}</button>
         </FilterBox>
       </PageHeader>
 
       <div role="note" className="hint">
         <span className="hint-ic"><Icon name="info" size={16} strokeWidth={1.8} /></span>
         <span>
-          <strong>Hint:</strong> Units highlighted in <span className="hint-red">Red</span> have been in <strong>Collection</strong> status for more than {GRACE_DAYS} days.
+          <Trans t={t} i18nKey="hint" values={{ days: GRACE_DAYS }} components={{ b: <strong />, red: <span className="hint-red" /> }} />
         </span>
       </div>
 
       <Card
-        title="Parcels"
+        title={t('card')}
         icon="parcel"
         ruled
         id="parcel-list"
@@ -157,7 +159,7 @@ export default function Parcels() {
           <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
-              <input type="search" placeholder="Search tracking or matric no." aria-label="Search tracking or matric no." value={q} onChange={(e) => { setQ(e.target.value); setPagination((p) => ({ ...p, pageIndex: 0 })); }} style={{ width: 200 }} />
+              <input type="search" placeholder={t('search')} aria-label={t('search')} value={q} onChange={(e) => { setQ(e.target.value); setPagination((p) => ({ ...p, pageIndex: 0 })); }} style={{ width: 200 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
             <ExportActions onExcel={() => run(() => exportExcel(exportSpec()))} onPdf={() => run(() => exportPdf(exportSpec()))} onPrint={() => run(() => printTable(exportSpec()))} />
@@ -189,7 +191,7 @@ export default function Parcels() {
         busy={del.isPending}
         onCancel={() => setToDelete(null)}
         onConfirm={() => toDelete && del.mutate(toDelete.id)}
-        message={<>You are about to delete parcel '<strong>{toDelete?.trackingNum}</strong>'. This cannot be undone.</>}
+        message={<Trans t={t} i18nKey="confirmDelete" values={{ tracking: toDelete?.trackingNum }} components={{ b: <strong /> }} />}
       />
     </>
   );

@@ -8,6 +8,8 @@ export const common: Messages<typeof en> = {
     ok: 'OK',
     close: 'Tutup',
     dismiss: 'Tutup',
+    reset: 'Set semula',
+    filter: 'Tapis',
     showPassword: 'Tunjuk kata laluan',
     hidePassword: 'Sembunyi kata laluan',
     copy: 'Salin',
@@ -81,6 +83,7 @@ export const common: Messages<typeof en> = {
   toast: {
     saveFailed: 'Gagal menyimpan perubahan',
     tryAgain: 'Ada masalah berlaku. Sila cuba lagi.',
+    exportFailed: 'Eksport gagal',
     suspendedTitle: 'Akaun digantung',
     suspendedBody: 'Hanya Bil boleh dibuka sehingga penggantungan ditarik balik.',
   },
@@ -110,8 +113,10 @@ export const common: Messages<typeof en> = {
     addedBy: 'Ditambah Oleh',
     processedBy: 'Diproses Oleh',
     amount: 'Jumlah',
+    amountPaid: 'Jumlah (Dibayar)',
     dateAdded: 'Tarikh Ditambah',
     dateProcessed: 'Tarikh Diproses',
+    dateReceived: 'Tarikh Diterima',
     status: 'Status',
   },
   invoice: {
