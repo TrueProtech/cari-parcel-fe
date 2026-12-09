@@ -209,7 +209,7 @@ button.opt:hover, button.opt:focus-visible { background: var(--card-2); }
   .tbl.stk tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding: 0 12px; }
   .tbl.stk tfoot th, .tbl.stk tfoot td { border-top: 0; }
   .tbl-scroll.tfit { padding: 12px 16px 0; }
-  .tbl-foot { flex-direction: column; justify-content: center; }
+  .tbl-foot { flex-direction: column; align-items: center; text-align: center; }
   .tbl-info { margin-right: 0; }
   .on-desk { display: none !important; }
   .on-phone { display: inline-flex !important; }
@@ -249,8 +249,8 @@ button.opt:hover, button.opt:focus-visible { background: var(--card-2); }
 .confirm-actions { display: flex; gap: 8px; margin-top: 8px; }
 
 @media (max-width: 760px) {
-  .overlay { padding: 16px; align-items: stretch; }
-  .modal { width: 100%; max-height: calc(100vh - 32px); }
+  .overlay { padding: 16px; align-items: center; }
+  .modal { width: 100%; max-height: calc(100dvh - 32px); }
   .modal-body { overflow-y: auto; }
   .modal-grid { grid-template-columns: minmax(0, 1fr); }
   .modal-grid .span-2 { grid-column: auto; }
@@ -291,6 +291,8 @@ html.dark .tip { background: #F4F4F6; color: #111114; }
   .filter-lbl { padding-left: 0; flex: 1 1 100%; }
   .filter-lbl > button { flex: 1 1 auto; }
   .tbl-tools .vsep { display: none; }
+  .tbl-tools { width: 100%; justify-content: flex-end; }
+  .tbl-tools > .page-size { margin-right: auto; }
 }
 
 .row-actions { display: flex; justify-content: flex-end; gap: 4px; white-space: nowrap; }

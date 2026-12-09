@@ -43,13 +43,20 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout }: AppShellProp
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Close the phone menu on navigation and on Esc.
+  // Close the phone menu on navigation, Esc and outside click.
   useEffect(() => setMenuOpen(false), [location.pathname]);
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.side, .hamb')) setMenuOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
   }, [menuOpen]);
 
   const sideLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
