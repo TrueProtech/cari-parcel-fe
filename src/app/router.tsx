@@ -41,7 +41,7 @@ function AdminLayout() {
     e.preventDefault();
     toast.error(t('toast.suspendedTitle'), t('toast.suspendedBody'));
   };
-  return <AppShell nav={nav} subtitle={t('shell.subtitleAdmin')} homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} onNavClick={onNavClick} />;
+  return <AppShell nav={nav} subtitle={t('shell.subtitleAdmin')} homeTo="/dashboard" user={{ name, initials: initials(name) }} onLogout={onLogout} onNavClick={onNavClick} languageSwitch />;
 }
 
 function OwnerOnly({ children }: { children: ReactNode }) {
@@ -75,8 +75,7 @@ export const router = createBrowserRouter([
         element: <RequireRole role="admin" />,
         children: [
           {
-            // ponytail: English until the merchant pages are translated (i18n phase 2)
-            element: <EnglishOnly><AdminLayout /></EnglishOnly>,
+            element: <AdminLayout />,
             children: [
               { path: '/dashboard', element: page(() => import('@/pages/admin/Dashboard')) },
               { path: '/parcels', element: page(() => import('@/pages/admin/Parcels')) },
