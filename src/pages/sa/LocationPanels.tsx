@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { endOfMonth, format, parseISO } from 'date-fns';
 import { api, type Invoice, type LocationSummary } from '@/api';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, useToast } from '@/components/ui';
+import { Card, DataTable, useToast, SampleTag } from '@/components/ui';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { MarkPaidModal } from '@/components/billing/SaBillingModals';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
@@ -36,7 +36,7 @@ export function PerformanceCard({ loc, all, loading }: { loc?: LocationSummary; 
 
   return (
     <Card
-      title={<><span style={{ color: 'var(--text)' }}>Performance</span><span>· parcels received</span></>}
+      title={<><span style={{ color: 'var(--text)' }}>Performance</span><span>· parcels received</span> <SampleTag /></>}
       icon="report" ruled id="loc-perf" loading={loading && !loc} empty={empty && 'No parcels received yet'}
     >
       <div className="perf-grid">
@@ -108,7 +108,7 @@ export function LocationBillingCard({ loc }: { loc?: LocationSummary }) {
       <Card
         title={
           <>
-            <span style={{ color: 'var(--text)' }}>Billing</span>
+            <span style={{ color: 'var(--text)' }}>Billing</span> <SampleTag />
             <span>· RM{rate.toFixed(2)} per parcel received{minimum !== undefined && ` · RM${minimum.toFixed(2)} minimum`}</span>
           </>
         }

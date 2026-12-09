@@ -5,7 +5,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
+import { Card, DataTable, Pill, Select, useToast, ExportActions, SampleTag } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
 import { LocationDrawer } from '@/components/sa/LocationDrawer';
@@ -87,12 +87,12 @@ export default function Locations() {
       col.accessor('sales', { header: 'Sales (RM)', enableSorting: false, meta: { align: 'right', lo: true }, cell: (c) => <span style={{ fontWeight: 600 }}>{fmtMoney(c.getValue())}</span> }),
       col.accessor(recv, {
         id: 'recv', enableSorting: false, meta: { align: 'right', label: lastM ? `Received (${monShort(lastM)})` : 'Received' },
-        header: () => <span title={lastM ? `Parcels received in ${monLong(lastM)} ${lastM.slice(0, 4)}` : undefined}>Received{lastM && ` (${monShort(lastM)})`}</span>,
+        header: () => <span title={lastM ? `Parcels received in ${monLong(lastM)} ${lastM.slice(0, 4)}` : undefined}>Received{lastM && ` (${monShort(lastM)})`} <SampleTag /></span>,
         cell: (c) => <span style={{ fontWeight: 600 }}>{fmtInt(c.getValue())}</span>,
       }),
       col.display({
         id: 'chg', meta: { label: prevM ? `vs ${monShort(prevM)}` : 'Change' },
-        header: () => <span title={lastM && prevM ? `Change in parcels received, ${monLong(lastM)} vs ${monLong(prevM)}` : undefined}>{prevM ? `vs ${monShort(prevM)}` : 'Change'}</span>,
+        header: () => <span title={lastM && prevM ? `Change in parcels received, ${monLong(lastM)} vs ${monLong(prevM)}` : undefined}>{prevM ? `vs ${monShort(prevM)}` : 'Change'} <SampleTag /></span>,
         cell: ({ row: { original: l } }) => {
           const v = monthPerf(l.monthly);
           return <span className={`chg ${v.tone}`}>{v.chgText}</span>;

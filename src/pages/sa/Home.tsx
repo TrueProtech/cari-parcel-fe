@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api, daysSince, GRACE_DAYS, type LocationSummary, type SaParcel } from '@/api';
 import { FilterBox, PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DateField, EmptyBox, StatusPill, toApiDate } from '@/components/ui';
+import { Card, DateField, EmptyBox, StatusPill, toApiDate, SampleTag } from '@/components/ui';
 import { SaIconTile, SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
 import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
@@ -231,6 +231,7 @@ function LocationCard({ l }: { l: LocationSummary }) {
         <div className="loc-perf">
           <span>Received in {monShort(perf.last.month)} <strong className="num">{fmtInt(perf.last.received)}</strong></span>
           <span className={`chg ${perf.tone}`} title={`vs ${monLong(perf.prev.month)}`}>{perf.chgText} vs {monShort(perf.prev.month)}</span>
+          <SampleTag />
         </div>
       )}
     </Link>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type LocationStatus, type LocationSummary } from '@/api';
-import { Field, Select, useToast } from '@/components/ui';
+import { Field, Select, useToast, SampleTag } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { Drawer, DrawerHead } from './ParcelDrawer';
 import './sa.css';
@@ -11,6 +11,9 @@ type Values = {
   short_name: string;
   status: LocationStatus;
   copy_from: string;
+  client_code: string;
+  platform_fee: string;
+  admin_short_name: string;
   admin_full_name: string;
   admin_username: string;
   admin_email: string;
@@ -27,6 +30,9 @@ const blank = (locations: LocationSummary[]): Values => ({
   short_name: '',
   status: 'Active',
   copy_from: String(locations[0]?.id ?? ''),
+  client_code: '',
+  platform_fee: '0.20',
+  admin_short_name: '',
   admin_full_name: '',
   admin_username: '',
   admin_email: '',
@@ -74,9 +80,15 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
         <div className="drw-body" style={{ gap: 14 }} ref={form.ref}>
           <Field label="Campus Name" required placeholder="e.g. Kolej Matrikulasi Kelantan" value={v.name} onChange={(x) => set('name', x.target.value)} error={e.name} />
           <div className="drw-pair">
-            <Field label="Short Name" required placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
-            <Field label="Status" control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
+            <Field label={<>Short Name <SampleTag /></>} placeholder="e.g. KM Kelantan" value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+            <Field label={<>Status <SampleTag /></>} control={<Select aria-label="Status" value={v.status} onChange={(x) => set('status', x as LocationStatus)} options={STATUS} />} />
           </div>
+          {!edit && (
+            <div className="drw-pair">
+              <Field label="Location Code" required placeholder="e.g. KMK" value={v.client_code} onChange={(x) => set('client_code', x.target.value)} error={e.client_code} />
+              <Field label="Platform Fee (RM per parcel)" inputMode="decimal" value={v.platform_fee} onChange={(x) => set('platform_fee', x.target.value)} error={e.platform_fee} />
+            </div>
+          )}
           <p className="drw-note">
             The short name is used where space is tight. Suspended campuses can't sign in and aren't billed. The address and billing details are filled in by the system team.
           </p>
@@ -89,7 +101,7 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
               </span>
             </span>
             <Field
-              label="Copy settings from"
+              label={<>Copy settings from <SampleTag /></>}
               control={<Select aria-label="Copy settings from" value={v.copy_from} onChange={(x) => set('copy_from', x)} options={locations.map((l) => ({ value: String(l.id), label: l.name }))} />}
             />
           </div>
@@ -104,6 +116,7 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
               <Field label="Full Name" required value={v.admin_full_name} onChange={(x) => set('admin_full_name', x.target.value)} error={e.admin_full_name} />
               <Field label="Username" required autoComplete="off" value={v.admin_username} onChange={(x) => set('admin_username', x.target.value)} error={e.admin_username} />
             </div>
+            <Field label="Short Name" required placeholder="Shown as Added By on parcels" value={v.admin_short_name} onChange={(x) => set('admin_short_name', x.target.value)} error={e.admin_short_name} />
             <Field label="Email" required type="email" value={v.admin_email} onChange={(x) => set('admin_email', x.target.value)} error={e.admin_email} />
             <Field label="Password" required type="password" autoComplete="new-password" placeholder="Minimum 8 characters" value={v.admin_password} onChange={(x) => set('admin_password', x.target.value)} error={e.admin_password} />
           </div>

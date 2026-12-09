@@ -4,7 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { api, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Select, useToast, ExportActions } from '@/components/ui';
+import { Card, DataTable, Select, useToast, ExportActions, SampleTag } from '@/components/ui';
 import { BillKpi } from '@/components/billing/BillKpi';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
@@ -97,7 +97,7 @@ export default function SaBilling() {
     <>
       <PageHeader
         crumb="Super Admin / Billing"
-        title="Billing"
+        title={<>Billing <SampleTag /></>}
         sub={
           s
             ? `${rateTxt} per parcel received. Invoiced on the 1st for the previous month. If a month is under RM${money(s.settings.minimum)}, it rolls over to the next month-end invoice.`
