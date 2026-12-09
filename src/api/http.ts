@@ -83,8 +83,20 @@ async function request<T>(method: Method, path: string, opts: { params?: Params;
   return data as T;
 }
 
+// Identical GETs already in flight share one request (StrictMode double effects, panels reading the same endpoint).
+const inflight = new Map<string, Promise<unknown>>();
+function sharedGet<T>(path: string, params?: Params): Promise<T> {
+  const key = `${getToken()}|${path}${qs(params)}`;
+  let p = inflight.get(key) as Promise<T> | undefined;
+  if (!p) {
+    p = request<T>('GET', path, { params }).finally(() => inflight.delete(key));
+    inflight.set(key, p);
+  }
+  return p;
+}
+
 export const http = {
-  get: <T>(path: string, params?: Params) => request<T>('GET', path, { params }),
+  get: sharedGet,
   post: <T>(path: string, body?: Body) => request<T>('POST', path, { body }),
   put: <T>(path: string, body?: Body) => request<T>('PUT', path, { body }),
   patch: <T>(path: string, body?: Body) => request<T>('PATCH', path, { body }),
