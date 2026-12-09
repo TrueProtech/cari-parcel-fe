@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LocationStatusPill } from '@/components/sa/LocationStatusPill';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, daysSince, GRACE_DAYS, type CategoryInput, type SaParcel, type StorageRules } from '@/api';
@@ -117,7 +118,7 @@ export default function LocationDetails() {
         title={
           <span className="loc-h1">
             {name}
-            {loc && (loc.status && loc.status !== 'Active' ? <span className="pill pill-muted">{loc.status}</span> : <Pill tone="green">Active</Pill>)}
+            {loc && <LocationStatusPill status={loc.status} />}
             {loc && <button type="button" className="vbtn" onClick={() => setEditOpen(true)}><Icon name="edit" size={14} strokeWidth={1.8} />Edit details</button>}
           </span>
         }
