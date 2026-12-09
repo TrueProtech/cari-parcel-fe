@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { api, type Category, type CategoryInput } from '@/api';
 import { Icon } from '@/components/Icon';
 import { ConfirmDialog, Field, Modal, useToast, ExportActions } from '@/components/ui';
@@ -23,6 +24,7 @@ interface Props {
 
 /** "Parcel Types & Pricing" as cards + dashed "Add New Category" card (§6 Configuration). */
 export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onModalOpen }: Props) {
+  const { t } = useTranslation('config');
   const toast = useToast();
   const qc = useQueryClient();
   const key = ['categories', locationId ?? 'own'];
@@ -37,7 +39,7 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
   const del = useMutation({
     mutationFn: (id: number) => api.deleteCategory(id, locationId),
     onSuccess: () => {
-      toast.success('Category deleted', 'The parcel type has been removed.');
+      toast.success(t('types.deleted'), t('types.deletedBody'));
       qc.invalidateQueries({ queryKey: key });
     },
     onError: () => toast.error(),
@@ -60,9 +62,9 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
   const copy = async () => {
     try {
       const n = await copyRows(spec());
-      toast.success('Copied to clipboard', `${n} parcel type row${n === 1 ? '' : 's'} copied. Paste them into a spreadsheet or document.`);
+      toast.success(t('types.copied'), t('types.copiedBody', { count: n }));
     } catch {
-      toast.error("Couldn't copy", 'Your browser blocked clipboard access.');
+      toast.error(t('types.copyFailed'), t('types.copyFailedBody'));
     }
   };
 
@@ -73,18 +75,18 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
         <div className="pt-head">
           <h2 className="card-title">
             <Icon name="parcel" size={14} strokeWidth={1.8} />
-            Parcel Types &amp; Pricing
+            {t('types.title')}
           </h2>
           <label className="search" style={{ background: 'var(--card)' }}>
             <Icon name="search" size={14} strokeWidth={1.8} />
-            <span className="sr-only">Search</span>
-            <input type="search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 150 }} />
+            <span className="sr-only">{t('types.search')}</span>
+            <input type="search" placeholder={t('types.search')} value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 150 }} />
           </label>
           <ExportActions onCopy={copy} onExcel={() => exportExcel(spec()).catch(() => toast.error())} />
         </div>
       )}
 
-      <section aria-label="Parcel types" className="pt-grid" aria-busy={list.isPending || undefined}>
+      <section aria-label={t('types.aria')} className="pt-grid" aria-busy={list.isPending || undefined}>
         {list.isPending
           ? [0, 1, 2].map((i) => <div key={i} className="card pt-card shimmer" style={{ minHeight: 156 }} />)
           : rows.map((c) => (
@@ -93,29 +95,29 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
                   {/* Taped parcel (design), not the plain parcel icon. */}
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /><path d="M7.5 5.5l9 5" /></svg>
                   <h3>{c.type}</h3>
-                  <button type="button" className="btn-icon" aria-label={`Edit ${c.type}`} title="Edit" onClick={() => { onModalOpen?.(); setEditing(c); }}>
+                  <button type="button" className="btn-icon" aria-label={t('types.editAria', { type: c.type })} title={t('types.edit')} onClick={() => { onModalOpen?.(); setEditing(c); }}>
                     <Icon name="edit" size={15} strokeWidth={1.8} />
                   </button>
-                  <button type="button" className="btn-icon danger" aria-label={`Delete ${c.type}`} title="Delete" onClick={() => setDeleting(c)}>
+                  <button type="button" className="btn-icon danger" aria-label={t('types.deleteAria', { type: c.type })} title={t('types.delete')} onClick={() => setDeleting(c)}>
                     <Icon name="trash" size={15} strokeWidth={1.8} />
                   </button>
                 </div>
                 <div>
                   <span className="pt-price num">RM {money(c.price)}</span>
-                  <span className="pt-unit"> price</span>
+                  <span className="pt-unit">{t('types.price')}</span>
                 </div>
                 <div className="pt-stats">
-                  <div><span>Prefix</span><b>{c.prefix}</b></div>
-                  <div><span>Late Charge</span><b className="num">RM {money(c.lateCharge)}</b></div>
-                  <div><span>Max Box</span><b className="num">{c.maxBox}</b></div>
-                  <div><span>Max Items</span><b className="num">{c.maxItems}</b></div>
+                  <div><span>{t('types.prefix')}</span><b>{c.prefix}</b></div>
+                  <div><span>{t('types.lateCharge')}</span><b className="num">RM {money(c.lateCharge)}</b></div>
+                  <div><span>{t('types.maxBox')}</span><b className="num">{c.maxBox}</b></div>
+                  <div><span>{t('types.maxItems')}</span><b className="num">{c.maxItems}</b></div>
                 </div>
               </div>
             ))}
         {!list.isPending && (
           <button type="button" className="add-card" onClick={() => { onModalOpen?.(); setEditing('new'); }}>
             <Icon name="plus" size={20} strokeWidth={2} />
-            Add New Category
+            {t('types.add')}
           </button>
         )}
       </section>
@@ -128,7 +130,7 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
         onSaved={async (input) => {
           setEditing(null);
           if (afterSave) await afterSave(input);
-          else toast.success('Category saved', 'Parcel type and pricing have been updated.');
+          else toast.success(t('types.saved'), t('types.savedBody'));
           qc.invalidateQueries({ queryKey: ['categories'] });
         }}
       />
@@ -137,7 +139,7 @@ export function CategoryGrid({ locationId, modalExtra, afterSave, compact, onMod
         busy={del.isPending}
         onCancel={() => setDeleting(null)}
         onConfirm={() => deleting && del.mutate(deleting.id)}
-        message={<>You are about to delete category '<strong>{deleting?.type}</strong>'. This might affect existing parcels assigned to this type!</>}
+        message={<Trans t={t} i18nKey="types.confirmDelete" values={{ type: deleting?.type }} components={{ b: <strong /> }} />}
       />
     </>
   );
@@ -160,6 +162,7 @@ function CategoryModal({ category, locationId, extra, onClose, onSaved }: {
   onClose: () => void;
   onSaved: (input: CategoryInput) => void;
 }) {
+  const { t } = useTranslation('config');
   const form = useServerForm(toInput());
   const [seeded, setSeeded] = useState<Category | 'new' | null>(null);
   if (category !== seeded) {
@@ -174,14 +177,14 @@ function CategoryModal({ category, locationId, extra, onClose, onSaved }: {
   };
 
   return (
-    <Modal open={!!category} onClose={onClose} title={isEdit ? `Edit Category: ${category.type}` : 'Add New Category'} submitLabel="Save changes" onSubmit={save} submitting={form.busy}>
+    <Modal open={!!category} onClose={onClose} title={isEdit ? t('modal.editTitle', { type: category.type }) : t('modal.addTitle')} submitLabel={t('modal.save')} onSubmit={save} submitting={form.busy}>
       <div className="modal-grid" ref={form.ref}>
-        <Field label="Type" required placeholder="SMALL" value={v.type} onChange={(x) => set('type', x.target.value)} error={e.type} />
-        <Field label="Prefix" required placeholder="V" value={v.prefix} onChange={(x) => set('prefix', x.target.value)} error={e.prefix} />
-        <Field label="Max Box" required type="number" value={v.max_box} onChange={(x) => set('max_box', x.target.value)} error={e.max_box} />
-        <Field label="Max Items" required type="number" value={v.max_items} onChange={(x) => set('max_items', x.target.value)} error={e.max_items} />
-        <Field label="Price (RM)" required type="number" step="0.01" value={v.price} onChange={(x) => set('price', x.target.value)} error={e.price} />
-        <Field label="Late Charge (RM)" required type="number" step="0.01" value={v.late_charge} onChange={(x) => set('late_charge', x.target.value)} error={e.late_charge} />
+        <Field label={t('modal.type')} required placeholder="SMALL" value={v.type} onChange={(x) => set('type', x.target.value)} error={e.type} />
+        <Field label={t('modal.prefix')} required placeholder="V" value={v.prefix} onChange={(x) => set('prefix', x.target.value)} error={e.prefix} />
+        <Field label={t('modal.maxBox')} required type="number" value={v.max_box} onChange={(x) => set('max_box', x.target.value)} error={e.max_box} />
+        <Field label={t('modal.maxItems')} required type="number" value={v.max_items} onChange={(x) => set('max_items', x.target.value)} error={e.max_items} />
+        <Field label={t('modal.price')} required type="number" step="0.01" value={v.price} onChange={(x) => set('price', x.target.value)} error={e.price} />
+        <Field label={t('modal.lateCharge')} required type="number" step="0.01" value={v.late_charge} onChange={(x) => set('late_charge', x.target.value)} error={e.late_charge} />
         {extra && <div className="span-2">{extra(v)}</div>}
       </div>
     </Modal>

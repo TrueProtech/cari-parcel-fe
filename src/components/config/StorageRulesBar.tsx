@@ -1,16 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { api } from '@/api';
 import { Icon } from '@/components/Icon';
 import { FieldError, Tooltip, useToast } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
 import { DayInput } from './DayInput';
 import './config.css';
-
-const HELP = {
-  grace: 'Days a parcel can sit before late charges start.',
-  cap: 'Late charge stops increasing after this many late days.',
-};
 
 interface Props {
   locationId?: number;
@@ -22,6 +18,7 @@ interface Props {
 
 /** Slim Storage Rules bar: two day inputs with steppers + Save (§6 Configuration). */
 export function StorageRulesBar({ locationId, extra, onSave }: Props) {
+  const { t } = useTranslation('config');
   const toast = useToast();
   const qc = useQueryClient();
   const rules = useQuery({ queryKey: ['storage-rules', locationId ?? 'own'], queryFn: () => api.storageRules(locationId) });
@@ -37,7 +34,7 @@ export function StorageRulesBar({ locationId, extra, onSave }: Props) {
     if (onSave?.(payload)) return;
     const ok = await form.submit(() => api.saveStorageRules(payload, locationId));
     if (ok) {
-      toast.success('Storage rules saved', 'Free storage and max late days have been updated.');
+      toast.success(t('rules.saved'), t('rules.savedBody'));
       qc.invalidateQueries({ queryKey: ['storage-rules'] });
     }
   };
@@ -64,22 +61,22 @@ export function StorageRulesBar({ locationId, extra, onSave }: Props) {
     >
       <h2 id="rules-title" className="card-title">
         <Icon name="clock" size={14} strokeWidth={1.8} />
-        Storage Rules
+        {t('rules.title')}
       </h2>
       <div className="rules-ctl" ref={form.ref}>
-        {label('Free Storage Days (Grace Period)', 'grace-help', HELP.grace)}
-        <DayInput label="Free storage days" value={form.values.grace_days} onChange={(v) => form.set('grace_days', v)} describedBy="grace-help" />
+        {label(t('rules.grace'), 'grace-help', t('rules.graceHelp'))}
+        <DayInput label={t('rules.graceInput')} value={form.values.grace_days} onChange={(v) => form.set('grace_days', v)} describedBy="grace-help" />
         {form.errors.grace_days && <FieldError>{form.errors.grace_days}</FieldError>}
       </div>
       <div className="rules-ctl">
-        {label('Max Late Days (Charge Cap)', 'cap-help', HELP.cap)}
-        <DayInput label="Max late days" value={form.values.max_late_days} onChange={(v) => form.set('max_late_days', v)} describedBy="cap-help" />
+        {label(t('rules.cap'), 'cap-help', t('rules.capHelp'))}
+        <DayInput label={t('rules.capInput')} value={form.values.max_late_days} onChange={(v) => form.set('max_late_days', v)} describedBy="cap-help" />
         {form.errors.max_late_days && <FieldError>{form.errors.max_late_days}</FieldError>}
       </div>
       <div className="rules-save">
         {extra}
         <button type="submit" className="btn btn-primary" style={{ height: 36 }} disabled={form.busy || rules.isPending}>
-          Save Storage Rules
+          {t('rules.save')}
         </button>
       </div>
     </form>
