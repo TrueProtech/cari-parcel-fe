@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
+import type { Locale } from 'date-fns';
 import {
   addMonths, endOfMonth, endOfWeek, format, isAfter, isBefore, isSameDay, isSameMonth,
   isToday, startOfMonth, startOfWeek, eachDayOfInterval, setMonth,
 } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
+import { formatDate, type DateStyle } from '@/i18n/dates';
+import { useDates } from '@/i18n/useDates';
 
 export interface DateRange {
   start: Date;
@@ -12,12 +16,13 @@ export interface DateRange {
 }
 
 /** Display format used across the design: "Sep 28, 2026". */
-export const fmtDate = (d: Date) => format(d, 'MMM d, yyyy');
+export const fmtDate = (d: Date) => formatDate(d, 'day', 'en');
 /** Format sent to the API as startDate / endDate / date (unchanged from live). */
 export const toApiDate = (d: Date) => format(d, 'yyyy-MM-dd');
 
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+type Fmt = (d: Date, style: DateStyle) => string;
+
+const monthNames = (locale: Locale) => Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), 'MMM', { locale }));
 
 type Props =
   | { mode: 'range'; value: DateRange; onChange: (v: DateRange) => void; 'aria-label'?: string }
@@ -26,20 +31,22 @@ type Props =
 /** One field with a calendar icon that opens the calendar popover (§5 Date field). */
 export function DateField(props: Props) {
   const [open, setOpen] = useState(false);
-  const label = props['aria-label'] ?? (props.mode === 'range' ? 'Date range' : 'Date');
+  const { t } = useTranslation();
+  const { fmt } = useDates();
+  const label = props['aria-label'] ?? (props.mode === 'range' ? t('date.range') : t('date.date'));
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="drange num" aria-label={`${label}: ${describe(props)}`}>
+      <Popover.Trigger className="drange num" aria-label={`${label}: ${describe(props, fmt, t('date.to'))}`}>
         <Icon name="calendar" size={15} strokeWidth={1.8} />
         {props.mode === 'range' ? (
           <>
-            <span>{fmtDate(props.value.start)}</span>
+            <span>{fmt(props.value.start, 'day')}</span>
             <span className="sep">-</span>
-            <span>{fmtDate(props.value.end)}</span>
+            <span>{fmt(props.value.end, 'day')}</span>
           </>
         ) : (
-          <span>{fmtDate(props.value)}</span>
+          <span>{fmt(props.value, 'day')}</span>
         )}
       </Popover.Trigger>
       <Popover.Portal>
@@ -51,11 +58,13 @@ export function DateField(props: Props) {
   );
 }
 
-function describe(p: Props) {
-  return p.mode === 'range' ? `${fmtDate(p.value.start)} to ${fmtDate(p.value.end)}` : fmtDate(p.value);
+function describe(p: Props, fmt: Fmt, to: string) {
+  return p.mode === 'range' ? `${fmt(p.value.start, 'day')} ${to} ${fmt(p.value.end, 'day')}` : fmt(p.value, 'day');
 }
 
 function Calendar(props: Props & { onClose: () => void }) {
+  const { t } = useTranslation();
+  const { fmt, locale } = useDates();
   const initial = props.mode === 'range' ? props.value.start : props.value;
   const [view, setView] = useState(startOfMonth(initial));
   const [monthGrid, setMonthGrid] = useState(false);
@@ -64,6 +73,7 @@ function Calendar(props: Props & { onClose: () => void }) {
   const [end, setEnd] = useState<Date | null>(props.mode === 'range' ? props.value.end : null);
 
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(view)), end: endOfWeek(endOfMonth(view)) });
+  const weekdays = days.slice(0, 7).map((d) => format(d, 'EEE', { locale }).toUpperCase());
 
   const pick = (d: Date) => {
     if (props.mode === 'single') return setStart(d);
@@ -81,8 +91,8 @@ function Calendar(props: Props & { onClose: () => void }) {
   const complete = props.mode === 'single' ? !!start : !!start && !!end;
   const summary =
     props.mode === 'single'
-      ? start ? fmtDate(start) : ''
-      : start ? `${fmtDate(start)} – ${end ? fmtDate(end) : '…'}` : '';
+      ? start ? fmt(start, 'day') : ''
+      : start ? `${fmt(start, 'day')} – ${end ? fmt(end, 'day') : '…'}` : '';
 
   const ok = () => {
     if (!complete || !start) return;
@@ -95,14 +105,14 @@ function Calendar(props: Props & { onClose: () => void }) {
     <div className="cal">
       <div className="cal-h">
         <button type="button" className="cal-my" aria-expanded={monthGrid} onClick={() => setMonthGrid((m) => !m)}>
-          {format(view, 'MMMM yyyy')}
+          {fmt(view, 'month')}
           <Icon name="chevRight" size={16} strokeWidth={2.2} />
         </button>
         <div className="cal-navs">
-          <button type="button" className="cal-nav" aria-label={monthGrid ? 'Previous year' : 'Previous month'} onClick={() => setView((v) => addMonths(v, monthGrid ? -12 : -1))}>
+          <button type="button" className="cal-nav" aria-label={monthGrid ? t('date.prevYear') : t('date.prevMonth')} onClick={() => setView((v) => addMonths(v, monthGrid ? -12 : -1))}>
             <Icon name="chevLeft" size={18} strokeWidth={2} />
           </button>
-          <button type="button" className="cal-nav" aria-label={monthGrid ? 'Next year' : 'Next month'} onClick={() => setView((v) => addMonths(v, monthGrid ? 12 : 1))}>
+          <button type="button" className="cal-nav" aria-label={monthGrid ? t('date.nextYear') : t('date.nextMonth')} onClick={() => setView((v) => addMonths(v, monthGrid ? 12 : 1))}>
             <Icon name="chevRight" size={18} strokeWidth={2} />
           </button>
         </div>
@@ -110,9 +120,9 @@ function Calendar(props: Props & { onClose: () => void }) {
 
       {monthGrid ? (
         <div className="cal-mgrid">
-          {MONTHS.map((m, i) => (
+          {monthNames(locale).map((m, i) => (
             <button
-              key={m}
+              key={i}
               type="button"
               className={`cal-m${view.getMonth() === i ? ' cur' : ''}`}
               onClick={() => {
@@ -125,9 +135,9 @@ function Calendar(props: Props & { onClose: () => void }) {
           ))}
         </div>
       ) : (
-        <div className="cal-grid" role="grid" aria-label={format(view, 'MMMM yyyy')}>
-          {WEEKDAYS.map((w) => (
-            <span key={w} className="cal-wd">{w}</span>
+        <div className="cal-grid" role="grid" aria-label={fmt(view, 'month')}>
+          {weekdays.map((w, i) => (
+            <span key={i} className="cal-wd">{w}</span>
           ))}
           {days.map((d) => {
             if (!isSameMonth(d, view)) return <span key={d.toISOString()} />;
@@ -140,7 +150,7 @@ function Calendar(props: Props & { onClose: () => void }) {
             const cls = ['cal-d', isToday(d) && 'today', inRange && 'in', isS && !sOnly && 's', isE && 'e', (one || sOnly) && 'one']
               .filter(Boolean).join(' ');
             return (
-              <button key={d.toISOString()} type="button" className={cls} onClick={() => pick(d)} aria-pressed={!!(isS || isE || one)} aria-label={fmtDate(d)}>
+              <button key={d.toISOString()} type="button" className={cls} onClick={() => pick(d)} aria-pressed={!!(isS || isE || one)} aria-label={fmt(d, 'day')}>
                 <span>{d.getDate()}</span>
               </button>
             );
@@ -151,8 +161,8 @@ function Calendar(props: Props & { onClose: () => void }) {
       <div className="cal-ft">
         <small className="num">{summary}</small>
         <div>
-          <button type="button" className="cal-tb" onClick={props.onClose}>Cancel</button>
-          <button type="button" className="cal-tb" onClick={ok} disabled={!complete}>OK</button>
+          <button type="button" className="cal-tb" onClick={props.onClose}>{t('actions.cancel')}</button>
+          <button type="button" className="cal-tb" onClick={ok} disabled={!complete}>{t('actions.ok')}</button>
         </div>
       </div>
     </div>
@@ -160,17 +170,19 @@ function Calendar(props: Props & { onClose: () => void }) {
 }
 
 /** Month or year picker in the same field + popover style (Daily Report "Period" for Monthly / Yearly). */
-export function PeriodField({ mode, value, onChange, 'aria-label': ariaLabel = 'Period' }: {
+export function PeriodField({ mode, value, onChange, 'aria-label': ariaLabel }: {
   mode: 'month' | 'year';
   value: Date;
   onChange: (d: Date) => void;
   'aria-label'?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const shown = mode === 'month' ? format(value, 'MMM yyyy') : format(value, 'yyyy');
+  const { t } = useTranslation();
+  const { fmt } = useDates();
+  const shown = mode === 'month' ? fmt(value, 'monthShort') : format(value, 'yyyy');
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="drange num" aria-label={`${ariaLabel}: ${shown}`}>
+      <Popover.Trigger className="drange num" aria-label={`${ariaLabel ?? t('date.period')}: ${shown}`}>
         <Icon name="calendar" size={15} strokeWidth={1.8} />
         <span>{shown}</span>
       </Popover.Trigger>
@@ -185,23 +197,25 @@ export function PeriodField({ mode, value, onChange, 'aria-label': ariaLabel = '
 
 function PeriodGrid({ mode, value, onChange, onClose }: { mode: 'month' | 'year'; value: Date; onChange: (d: Date) => void; onClose: () => void }) {
   const [sel, setSel] = useState(value);
+  const { t } = useTranslation();
+  const { fmt, locale } = useDates();
   // Month mode pages by year; year mode pages by 12-year blocks.
   const [viewYear, setViewYear] = useState(mode === 'month' ? value.getFullYear() : value.getFullYear() - (value.getFullYear() % 12));
   const step = mode === 'month' ? 1 : 12;
   const heading = mode === 'month' ? String(viewYear) : `${viewYear} – ${viewYear + 11}`;
   const cells =
     mode === 'month'
-      ? MONTHS.map((m, i) => ({ label: m, date: new Date(viewYear, i, 1), cur: sel.getFullYear() === viewYear && sel.getMonth() === i }))
+      ? monthNames(locale).map((m, i) => ({ label: m, date: new Date(viewYear, i, 1), cur: sel.getFullYear() === viewYear && sel.getMonth() === i }))
       : Array.from({ length: 12 }, (_, i) => ({ label: String(viewYear + i), date: new Date(viewYear + i, 0, 1), cur: sel.getFullYear() === viewYear + i }));
   return (
     <div className="cal">
       <div className="cal-h">
         <span className="cal-my" style={{ cursor: 'default' }}>{heading}</span>
         <div className="cal-navs">
-          <button type="button" className="cal-nav" aria-label="Previous" onClick={() => setViewYear((y) => y - step)}>
+          <button type="button" className="cal-nav" aria-label={t('date.prev')} onClick={() => setViewYear((y) => y - step)}>
             <Icon name="chevLeft" size={18} strokeWidth={2} />
           </button>
-          <button type="button" className="cal-nav" aria-label="Next" onClick={() => setViewYear((y) => y + step)}>
+          <button type="button" className="cal-nav" aria-label={t('date.next')} onClick={() => setViewYear((y) => y + step)}>
             <Icon name="chevRight" size={18} strokeWidth={2} />
           </button>
         </div>
@@ -214,10 +228,10 @@ function PeriodGrid({ mode, value, onChange, onClose }: { mode: 'month' | 'year'
         ))}
       </div>
       <div className="cal-ft">
-        <small className="num">{mode === 'month' ? format(sel, 'MMMM yyyy') : format(sel, 'yyyy')}</small>
+        <small className="num">{mode === 'month' ? fmt(sel, 'month') : format(sel, 'yyyy')}</small>
         <div>
-          <button type="button" className="cal-tb" onClick={onClose}>Cancel</button>
-          <button type="button" className="cal-tb" onClick={() => { onChange(sel); onClose(); }}>OK</button>
+          <button type="button" className="cal-tb" onClick={onClose}>{t('actions.cancel')}</button>
+          <button type="button" className="cal-tb" onClick={() => { onChange(sel); onClose(); }}>{t('actions.ok')}</button>
         </div>
       </div>
     </div>
