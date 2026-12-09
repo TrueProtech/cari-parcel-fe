@@ -96,4 +96,7 @@ export const common: Messages<typeof en> = {
     genericTitle: 'Ada masalah berlaku',
     genericBody: 'Ralat tidak dijangka berlaku. Cuba muat semula halaman.',
   },
+  status: {
+    parcel: { Collection: 'Untuk diambil', Completed: 'Selesai' },
+  },
 };

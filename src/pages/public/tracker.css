@@ -101,3 +101,6 @@
   .tr-qr { padding: 16px 0 0; border-left: 0; border-top: 1px dashed #E0E0E8; }
 }
 @media (prefers-reduced-motion: reduce) { .tr * { animation: none !important; } }
+
+/* Language switch in the brand row, on the blue hero */
+.tr-lang { margin-left: auto; --card: rgba(255,255,255,.08); --border: rgba(255,255,255,.35); --muted: rgba(255,255,255,.85); --accent: #FFFFFF; --on-accent: #160CE6; }

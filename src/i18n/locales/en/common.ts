@@ -93,4 +93,7 @@ export const common = {
     genericTitle: 'Something went wrong',
     genericBody: 'An unexpected error occurred. Try reloading the page.',
   },
+  status: {
+    parcel: { Collection: 'Collection', Completed: 'Completed' },
+  },
 };

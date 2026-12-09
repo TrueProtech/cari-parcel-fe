@@ -91,7 +91,7 @@
   .lform { padding: 30px 18px 20px; }
 }
 @media (max-width: 480px) {
-  .lg { padding: 16px 12px; }
+  .lg { padding: 60px 12px 16px; }
   .lcard { padding: 10px; border-radius: 20px; }
   .lpanel { height: 220px; border-radius: 14px; }
   .lmark { transform: scale(.58); }
@@ -101,3 +101,6 @@
   .lg-bg svg { opacity: .1 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .lg *, .lg { animation: none !important; } }
+
+/* Language switch, top-right; fixed light colours like the rest of this page */
+.lg-lang { position: absolute; top: 16px; right: 16px; z-index: 2; --card: #FFFFFF; --border: #E3E5EE; --muted: #6B6F80; --accent: #160CE6; --on-accent: #FFFFFF; }
