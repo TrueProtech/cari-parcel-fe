@@ -4,7 +4,8 @@ import { ApiError, getToken, http, setToken } from './http';
 import type {
   ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
-import type { ChangePasswordInput } from './types';
+import type { BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus } from './types';
+import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mapParcel = (r: any): Parcel => ({
@@ -92,6 +93,55 @@ const ok = (r?: { message?: string }): ActionResult => ({ status: 'success', mes
 
 /** Admin: own location. Super admin passes a location id. */
 const cfgBase = (locationId?: number) => (locationId ? `/api/super/locations/${locationId}` : '/api/web');
+
+const monthStart = (period: string) => `${period}-01`;
+const monthEnd = (period: string) => format(endOfMonth(parseISO(monthStart(period))), 'yyyy-MM-dd');
+
+/** Backend invoice (one bill per owner, money as "6.00" strings) -> UI Invoice. */
+const mapInvoice = (r: any, bill: any): Invoice => {
+  const locs: any[] = bill.account?.locations ?? [];
+  const status: InvoiceStatus = r.status === 'Unpaid' && r.overdue ? 'Overdue' : r.status;
+  const carried = Number(r.carried_in ?? 0);
+  return {
+    id: r.invoice_no,
+    locationId: Number(locs[0]?.id ?? 0),
+    locationName: locs.map((l) => l.name).join(', '),
+    attn: bill.account?.full_name ?? '',
+    email: bill.account?.email ?? '',
+    periodStart: monthStart(r.period),
+    periodEnd: monthEnd(r.period),
+    parcels: Number(r.parcel_count ?? 0),
+    rate: Number(locs[0]?.rate ?? 0),
+    amount: Number(r.amount ?? 0),
+    issuedAt: String(r.issued_at ?? '').slice(0, 10),
+    dueAt: r.due_date ?? '',
+    status,
+    note: carried > 0 ? `Includes RM${carried.toFixed(2)} carried from the previous invoice.` : null,
+    failedAt: null,
+    // Backend records when, not how; method/reference show as Sample.
+    payment: r.paid_at ? { paidAt: String(r.paid_at).slice(0, 10), method: '', reference: '' } : null,
+  };
+};
+
+const mapBilling = (b: any): BillingSummary => {
+  const period: string = b.current?.period ?? format(new Date(), 'yyyy-MM');
+  return {
+    settings: { rate: Number(b.account?.locations?.[0]?.rate ?? 0), minimum: Number(b.minimum_payable ?? 0) },
+    running: {
+      periodStart: monthStart(period),
+      periodEnd: format(new Date(), 'yyyy-MM-dd'),
+      parcels: Number(b.current?.parcel_count ?? 0),
+      amount: Number(b.current?.amount ?? 0),
+      carriedParcels: 0,
+      nextInvoiceDate: format(addMonths(parseISO(monthStart(period)), 1), 'yyyy-MM-dd'),
+    },
+    locations: b.account?.locations?.length ?? 1,
+    onlinePayment: b.online_payment === true,
+    paymentGraceDays: Number(b.payment_grace_days ?? 0),
+    suspended: b.suspended === true,
+    suspendReason: b.suspend_reason ?? null,
+  };
+};
 
 const mapAuthUser = (u: any): AuthUser => ({
   id: Number(u.id),
@@ -238,5 +288,25 @@ export const liveApi = {
     }
     const me: any = await http.get('/api/web/auth/me');
     return http.put<ActionResult>(`/api/web/users/${me.user.id}/password`, { password: input.password }).then(ok);
+  },
+
+  async billingSummary(): Promise<BillingSummary> {
+    return mapBilling(await http.get('/api/web/billing'));
+  },
+
+  async invoices(): Promise<Invoice[]> {
+    const b: any = await http.get('/api/web/billing');
+    return (b.invoices ?? []).map((r: any) => mapInvoice(r, b));
+  },
+
+  /** Starts a CHIP checkout. Null URL means the invoice was already paid. */
+  async payInvoice(id: string): Promise<{ checkoutUrl: string | null }> {
+    const r: any = await http.post(`/api/web/billing/invoices/${encodeURIComponent(id)}/pay`);
+    return { checkoutUrl: r.invoice?.status === 'Paid' ? null : r.payment?.checkout_url ?? null };
+  },
+
+  async invoicePayment(id: string): Promise<Invoice> {
+    const [r, b]: any[] = await Promise.all([http.get(`/api/web/billing/invoices/${encodeURIComponent(id)}/payment`), http.get('/api/web/billing')]);
+    return mapInvoice(r.invoice, b);
   },
 };

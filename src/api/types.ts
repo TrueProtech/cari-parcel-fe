@@ -234,7 +234,7 @@ export interface SuperAdminInput {
 /* ---------------- Billing (location invoices) ---------------- */
 
 /** Shown status. "Overdue" = still open after the due date; "Failed" = last ChipPay attempt failed. */
-export type InvoiceStatus = 'Unpaid' | 'Processing' | 'Failed' | 'Overdue' | 'Paid';
+export type InvoiceStatus = 'Unpaid' | 'Processing' | 'Failed' | 'Overdue' | 'Paid' | 'Carried forward';
 
 export interface InvoicePayment {
   paidAt: string; // yyyy-MM-dd
@@ -295,6 +295,12 @@ export interface BillingSummary {
   running: RunningCharges;
   /** Number of locations billed (Super Admin: all; admin: 1). */
   locations: number;
+  /** Live only. False when CHIP is not configured. */
+  onlinePayment?: boolean;
+  /** Live only. Days after month end an invoice is due. */
+  paymentGraceDays?: number;
+  suspended?: boolean;
+  suspendReason?: string | null;
 }
 
 /** Super Admin "Record payment" for payments made outside ChipPay. */

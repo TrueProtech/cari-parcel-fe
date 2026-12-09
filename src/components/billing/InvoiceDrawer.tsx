@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Invoice } from '@/api';
-import { Pill, useToast } from '@/components/ui';
+import { Pill, useToast, SampleTag } from '@/components/ui';
 import { Drawer, DrawerHead, Kv } from '@/components/sa/ParcelDrawer';
 import { downloadInvoicePdf } from '@/lib/invoicePdf';
 import { BillIcon } from './BillIcon';
@@ -128,7 +128,7 @@ export function InvoiceDrawer({ invoice: i, onClose, role, onPay, paying, onRemi
                 <div className="inv-paid">
                   <BillIcon name="check" size={16} strokeWidth={2} />
                   <span>
-                    Paid on {day(i.payment.paidAt)} · {i.payment.method} · Ref {i.payment.reference}
+                    Paid on {day(i.payment.paidAt)} · {i.payment.method || <SampleTag />}{i.payment.reference && ` · Ref ${i.payment.reference}`}
                   </span>
                 </div>
               ) : (

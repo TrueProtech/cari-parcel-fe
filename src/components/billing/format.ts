@@ -7,9 +7,9 @@ import type { PillTone } from '@/components/ui';
 export const money = (n: number) => n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** yyyy-MM-dd → "Oct 31, 2026". */
-export const day = (iso: string) => format(parseISO(iso), 'MMM d, yyyy');
+export const day = (iso: string) => (iso ? format(parseISO(iso), 'MMM d, yyyy') : '—');
 /** yyyy-MM-dd → "Nov 1". */
-export const dayShort = (iso: string) => format(parseISO(iso), 'MMM d');
+export const dayShort = (iso: string) => (iso ? format(parseISO(iso), 'MMM d') : '—');
 /** yyyy-MM-dd → "October 2026". */
 export const monthLong = (iso: string) => format(parseISO(iso), 'MMMM yyyy');
 
@@ -35,6 +35,7 @@ export const STATUS_TONE: Record<InvoiceStatus, PillTone> = {
   Failed: 'red',
   Processing: 'accent',
   Unpaid: 'amber',
+  'Carried forward': 'accent',
 };
 
 export const STATUS_OPTIONS = [
@@ -44,9 +45,11 @@ export const STATUS_OPTIONS = [
   { value: 'Failed', label: 'Payment failed' },
   { value: 'Overdue', label: 'Overdue' },
   { value: 'Paid', label: 'Paid' },
+  { value: 'Carried forward', label: 'Carried forward' },
 ];
 
-export const isOpen = (i: Invoice) => i.status !== 'Paid';
+// Carried-forward invoices owe nothing; their amount moves to the next invoice.
+export const isOpen = (i: Invoice) => i.status !== 'Paid' && i.status !== 'Carried forward';
 export const canPay = (i: Invoice) => i.status === 'Unpaid' || i.status === 'Overdue' || i.status === 'Failed';
 export const sum = (xs: Invoice[]) => xs.reduce((a, i) => a + i.amount, 0);
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

@@ -180,6 +180,11 @@ export const billingMock = {
     return delay({ checkoutUrl: null }, 600);
   },
 
+  /** Admin: the invoice after returning from the payment page. */
+  async invoicePayment(id: string): Promise<Invoice> {
+    return delay(shown(find(id)));
+  },
+
   /* ---------- Super Admin ---------- */
 
   async saBillingSummary(): Promise<BillingSummary> {
