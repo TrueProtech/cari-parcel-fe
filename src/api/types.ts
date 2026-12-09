@@ -334,7 +334,7 @@ export interface SaDailyReport extends DailyReport {
   transactions: SaParcel[];
 }
 
-export type LocationStatus = 'Active' | 'Suspended';
+export type LocationStatus = 'Active' | 'Suspended' | 'Inactive';
 
 /** Super Admin "New location" drawer payload (design SA-Locations): campus + copied settings + first admin. */
 export interface LocationInput {

@@ -207,7 +207,7 @@ const mapLocation = (l: any): LocationSummary => ({
   sales: Number(l.kpis?.totalSales ?? 0),
   last14: (l.trend ?? []).map(Number),
   monthly: (l.monthly ?? []).map((m: any) => ({ month: String(m.month), received: Number(m.received ?? 0) })),
-  status: (l.suspended ? 'Suspended' : 'Active') as LocationStatus,
+  status: (l.suspended ? 'Suspended' : (l.status ?? 'Active')) as LocationStatus,
 });
 
 /** Merchant 422 keys -> LocationDrawer field names. */
@@ -451,8 +451,12 @@ export const liveApi = {
 
   async saLocations(startDate?: string, endDate?: string): Promise<LocationSummary[]> {
     const [r, merchants] = await Promise.all([http.get<any>('/api/super/overview', { startDate, endDate }), getAll('/api/super/merchants')]);
-    const fee = new Map(merchants.map((m) => [Number(m.id), Number(m.platform_fee)]));
-    return (r.locations ?? []).map((l: any) => ({ ...mapLocation(l), feeRate: fee.get(Number(l.id)) }));
+    const byId = new Map(merchants.map((m) => [Number(m.id), m]));
+    return (r.locations ?? []).map((l: any) => {
+      const m = byId.get(Number(l.id));
+      const loc = mapLocation({ ...l, status: m?.status ?? l.status });
+      return { ...loc, shortName: m?.short_name || loc.shortName, feeRate: m ? Number(m.platform_fee) : undefined };
+    });
   },
 
   async saLocationStorage(locationId: number): Promise<{ total: number; types: StorageType[] }> {
@@ -513,6 +517,7 @@ export const liveApi = {
         name: input.name,
         client_code: input.client_code,
         platform_fee: input.platform_fee || undefined,
+        copy_from_location_id: input.copy_from || undefined,
         username: input.admin_username,
         password: input.admin_password,
         full_name: input.admin_full_name,

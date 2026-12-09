@@ -117,7 +117,7 @@ export default function LocationDetails() {
         title={
           <span className="loc-h1">
             {name}
-            {loc && (loc.status === 'Suspended' ? <span className="pill pill-muted">Suspended</span> : <Pill tone="green">Active</Pill>)}
+            {loc && (loc.status && loc.status !== 'Active' ? <span className="pill pill-muted">{loc.status}</span> : <Pill tone="green">Active</Pill>)}
             {loc && <button type="button" className="vbtn" onClick={() => setEditOpen(true)}><Icon name="edit" size={14} strokeWidth={1.8} />Edit details</button>}
           </span>
         }

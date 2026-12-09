@@ -23,6 +23,7 @@ type Values = {
 const STATUS = [
   { value: 'Active', label: 'Active' },
   { value: 'Suspended', label: 'Suspended' },
+  { value: 'Inactive', label: 'Inactive' },
 ];
 
 const blank = (locations: LocationSummary[]): Values => ({
@@ -101,7 +102,7 @@ export function LocationDrawer({ open, locations, edit, onClose }: { open: boole
               </span>
             </span>
             <Field
-              label={<>Copy settings from <SampleTag /></>}
+              label="Copy settings from"
               control={<Select aria-label="Copy settings from" value={v.copy_from} onChange={(x) => set('copy_from', x)} options={locations.map((l) => ({ value: String(l.id), label: l.name }))} />}
             />
           </div>
