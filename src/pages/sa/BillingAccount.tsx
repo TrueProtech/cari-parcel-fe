@@ -78,6 +78,7 @@ export default function BillingAccount() {
   const s = bill.data?.summary;
   const loading = bill.isPending;
   const graceValue = grace ?? String(a?.paymentGraceDays ?? '');
+  const graceOk = /^\d+$/.test(graceValue.trim());
   const selected = invoices.find((i) => i.id === openId) ?? null;
 
   return (
@@ -140,11 +141,11 @@ export default function BillingAccount() {
               style={{ alignItems: 'end', maxWidth: 420 }}
               onSubmit={(e) => {
                 e.preventDefault();
-                saveGrace.mutate(Number(graceValue));
+                if (graceOk) saveGrace.mutate(Number(graceValue));
               }}
             >
               <Field label="Payment grace days" inputMode="numeric" value={graceValue} onChange={(x) => setGrace(x.target.value)} />
-              <button type="submit" className="btn" disabled={grace === null || saveGrace.isPending}>
+              <button type="submit" className="btn" disabled={grace === null || !graceOk || saveGrace.isPending}>
                 Save grace days
               </button>
             </form>
