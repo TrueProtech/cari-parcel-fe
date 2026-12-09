@@ -304,3 +304,16 @@ html.dark .tip { background: #F4F4F6; color: #111114; }
 /* ---------- Money ---------- */
 .rm { font-size: .6em; color: var(--muted); font-weight: 600; margin-right: 4px; }
 .opt-lbl { font-weight: 600; }
+
+/* ---------- Error / 404 page ---------- */
+.error-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); }
+.error-card {
+  width: 100%; max-width: 440px; padding: 32px 28px; text-align: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card);
+}
+.error-ic { display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 50%; background: var(--red-bg); color: var(--red); }
+.error-code { margin: 14px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.error-card h1 { margin: 6px 0 8px; font-size: 22px; }
+.error-card p { margin: 0; color: var(--muted); font-size: 14px; }
+.error-detail { margin: 16px 0 0; padding: 12px; max-height: 200px; overflow: auto; text-align: left; font-size: 12px; background: var(--card-2); border-radius: 8px; }
+.error-actions { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
