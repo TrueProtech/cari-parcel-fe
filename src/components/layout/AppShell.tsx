@@ -4,6 +4,7 @@ import { Icon, SidePanelIcon } from '@/components/Icon';
 import { useTheme } from '@/theme/themeContext';
 import type { NavItem } from '@/app/nav';
 import { BillIcon } from '@/components/billing/BillIcon';
+import { Pill } from '@/components/ui/Pill';
 import { ChangePasswordModal } from './ChangePasswordModal';
 import './shell.css';
 
@@ -93,7 +94,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
             {nav.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={item.label} onClick={(e) => onNavClick?.(item, e)}>
                 <NavIcon name={item.icon} />
-                <span className="lbl">{item.label}</span>
+                <span className="lbl">{item.label}{item.badge && <> <Pill tone="amber">{item.badge}</Pill></>}</span>
               </NavLink>
             ))}
           </nav>

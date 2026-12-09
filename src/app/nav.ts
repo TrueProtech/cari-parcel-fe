@@ -5,6 +5,7 @@ export interface NavItem {
   label: string;
   /** Shared icon name, or 'receipt' (Billing; drawn by AppShell). */
   icon: IconName | 'receipt';
+  badge?: string;
 }
 
 /** Admin area — HANDOVER §5 (+ Billing, design-source Billing.dc.html). */
@@ -26,4 +27,5 @@ export const SA_NAV: NavItem[] = [
   { to: '/super-admin/merchants', label: 'Merchants', icon: 'pin' },
   { to: '/super-admin/billing', label: 'Billing', icon: 'receipt' },
   { to: '/super-admin/users', label: 'Users', icon: 'users' },
+  { to: '/super-admin/test-tools', label: 'Test Tools', icon: 'config', badge: 'TEMP' },
 ];

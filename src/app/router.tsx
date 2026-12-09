@@ -100,6 +100,7 @@ export const router = createBrowserRouter([
               { path: 'billing', element: page(() => import('@/pages/sa/Billing')) },
               { path: 'billing/:id', element: page(() => import('@/pages/sa/BillingAccount')) },
               { path: 'users', element: page(() => import('@/pages/sa/Users')) },
+              { path: 'test-tools', element: page(() => import('@/features/test-tools/TestTools')) },
             ],
           },
         ],
