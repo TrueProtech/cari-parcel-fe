@@ -33,6 +33,7 @@ html.dark { --overlay: rgba(0, 0, 0, .6); }
 .btn-icon:hover, .btn-icon:active { background: var(--accent-soft); color: var(--link); }
 .btn-icon.danger { color: var(--red); }
 .btn-icon.danger:hover, .btn-icon.danger:active { background: var(--red); color: #FFFFFF; }
+.btn-icon:disabled, .btn-icon:disabled:hover, .btn-icon.danger:disabled:hover {opacity: .4; cursor: not-allowed; background: transparent; color: var(--muted); }
 .btn-icon.plain { border: 0; background: transparent; color: var(--muted); }
 
 .link-btn {

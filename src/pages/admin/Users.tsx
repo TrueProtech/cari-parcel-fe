@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
+import { useAuth } from '@/app/authContext';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 
 // Admins are created by CariParcel; an admin row keeps its level.
@@ -14,6 +15,9 @@ export const LEVEL_OPTIONS: { value: UserLevel; label: string }[] = [
   { value: 'manager', label: 'Manager' },
 ];
 const ADMIN_LEVEL: { value: UserLevel; label: string }[] = [{ value: 'admin', label: 'Admin' }];
+// Only the admin may edit their own row; nobody here can deactivate it.
+const adminRow = (u: User) => u.level === 'admin';
+const ADMIN_LOCKED = 'Admins are managed by CariParcel.';
 
 type Row = User & { n: number };
 const col = createColumnHelper<Row>();
@@ -26,6 +30,7 @@ export default function Users() {
   const [editing, setEditing] = useState<User | null>(null);
   const [resetting, setResetting] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
+  const isAdmin = useAuth().user?.level === 'admin';
 
   const list = useQuery({ queryKey: ['users'], queryFn: api.users });
   const rows: Row[] = useMemo(() => (list.data ?? []).map((u, i) => ({ ...u, n: i + 1 })), [list.data]);
@@ -55,17 +60,17 @@ export default function Users() {
         header: () => <span style={{ display: 'block', textAlign: 'right' }}>Action</span>,
         cell: (c) => (
           <div className="row-actions">
-            <button type="button" className="btn-icon" aria-label={`Edit user ${c.row.original.username}`} title="Edit" onClick={() => setEditing(c.row.original)}>
+            <button type="button" className="btn-icon" aria-label={`Edit user ${c.row.original.username}`} title={adminRow(c.row.original) && !isAdmin ? ADMIN_LOCKED : 'Edit'} disabled={adminRow(c.row.original) && !isAdmin} onClick={() => setEditing(c.row.original)}>
               <Icon name="edit" size={15} strokeWidth={1.8} />
             </button>
-            <button type="button" className="btn-icon danger" aria-label={`Delete user ${c.row.original.username}`} title="Delete" onClick={() => setDeleting(c.row.original)}>
+            <button type="button" className="btn-icon danger" aria-label={`Delete user ${c.row.original.username}`} title={adminRow(c.row.original) ? ADMIN_LOCKED : 'Delete'} disabled={adminRow(c.row.original)} onClick={() => setDeleting(c.row.original)}>
               <Icon name="trash" size={15} strokeWidth={1.8} />
             </button>
           </div>
         ),
       }),
     ],
-    [],
+    [isAdmin],
   );
 
   // Copy / Excel act on the rows matching the search (DataTables client-side behaviour).
@@ -217,7 +222,7 @@ function UserModal({ open, user, onClose, onSaved, onResetPassword }: {
           error={e.level}
           control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={v.level === 'admin' ? ADMIN_LEVEL : LEVEL_OPTIONS} invalid={!!e.level} />}
         />
-        {isEdit && (
+        {isEdit && v.level !== 'admin' && (
           <Field
             label="Status"
             error={e.status}
