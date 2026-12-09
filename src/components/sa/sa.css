@@ -82,8 +82,6 @@ html.dark .tone-violet { color: #9C98FF; }
 }
 
 /* Back button (step 2 / Location details) */
-.back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: none; align-self: flex-start; margin-bottom: 10px; cursor: pointer; }
-.back:hover { border-color: var(--accent); color: var(--link); }
 
 /* Step-2 header location switcher (boxed "Location [select]") */
 .loc-sw { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }

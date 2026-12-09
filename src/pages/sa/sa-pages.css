@@ -27,6 +27,7 @@
 
 /* Location Details — design SA-Location.dc.html */
 .loc-h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.loc-h1 .pill { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding: 3px 10px; }
 .perf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; padding: 14px 16px 16px; }
 .perf-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
 .perf-tiles > div, .bill-stats > div { padding: 12px 14px; border-radius: 10px; background: var(--card-2); display: flex; flex-direction: column; gap: 4px; min-width: 0; }

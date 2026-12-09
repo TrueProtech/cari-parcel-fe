@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Card, DataTable, Select, StatusPill, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { ParcelDrawer } from '@/components/sa/ParcelDrawer';
-import { BackToLocations, LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
+import { LocationPicker, LocationSwitcher, useLocationParam } from '@/components/sa/LocationFirst';
 import { fmtInt } from '@/components/sa/storage';
 import { exportExcel } from '@/lib/exportTable';
 import './sa-pages.css';
@@ -37,10 +37,10 @@ function ParcelKpis({ ls, scope, loading }: { ls: LocationSummary[]; scope: stri
   const t = s('total');
   return (
     <section aria-label="Summary" className="sa-kpis">
-      <SaKpi label="Total Parcels" icon="parcel" tone="accent" loading={loading} value={fmtInt(t)} context={scope} />
-      <SaKpi label="Completed" icon="check" tone="green" loading={loading} value={fmtInt(s('completed'))} context={`${pc(s('completed'), t)} of parcels`} contextTone="green" />
-      <SaKpi label="In Collection" icon="clock" tone="amber" loading={loading} value={fmtInt(s('inCollection'))} context={`awaiting pickup · ${pc(s('inCollection'), t)}`} />
-      <SaKpi alert label="Overdue" icon="alert" tone="red" loading={loading} value={fmtInt(s('overdue'))} context={`${GRACE_DAYS}+ days · ${pc(s('overdue'), t)} of parcels`} />
+      <SaKpi label="Total Parcels" hint="Parcels added or collected in the last 30 days." icon="parcel" tone="accent" loading={loading} value={fmtInt(t)} context={scope} />
+      <SaKpi label="Completed" hint="Parcels collected by recipients in the last 30 days." icon="check" tone="green" loading={loading} value={fmtInt(s('completed'))} context={`${pc(s('completed'), t)} of parcels`} contextTone="green" />
+      <SaKpi label="In Collection" hint="Parcels on the shelf right now, waiting for pickup." icon="clock" tone="amber" loading={loading} value={fmtInt(s('inCollection'))} context={`awaiting pickup · ${pc(s('inCollection'), t)}`} />
+      <SaKpi alert label="Overdue" hint="Parcels on the shelf right now for more than the grace days." icon="alert" tone="red" loading={loading} value={fmtInt(s('overdue'))} context={`${GRACE_DAYS}+ days · ${pc(s('overdue'), t)} of parcels`} />
     </section>
   );
 }
@@ -53,9 +53,8 @@ export default function SaParcels() {
   return (
     <>
       <PageHeader
-        crumb={location ? `Super Admin / Parcels / ${location.name}` : 'Super Admin / Parcels'}
+        crumbs={listOn ? [{ label: 'Parcels', to: '/super-admin/parcels' }, { label: location?.name ?? '…' }] : undefined}
         title={location?.name ?? (listOn ? '…' : 'Parcels')}
-        back={listOn ? <BackToLocations onClick={() => choose(null)} /> : undefined}
         sub={listOn ? 'Parcels at this location' : 'Choose a location to see its parcels.'}
       >
         {listOn && all.length > 0 && (
