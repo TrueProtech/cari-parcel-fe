@@ -59,12 +59,16 @@ export interface DashboardData {
 }
 
 /** DataTables server-side request (unchanged from live). */
-export interface ParcelQuery {
+/** One page of a server list. `length` of ALL_ROWS asks for every row (exports). */
+export interface ListQuery {
   start: number;
   length: number;
   orderColumn?: string;
   orderDir?: 'asc' | 'desc';
   search?: string;
+}
+
+export interface ParcelQuery extends ListQuery {
   startDate?: string;
   endDate?: string;
   status?: '' | ParcelStatus;

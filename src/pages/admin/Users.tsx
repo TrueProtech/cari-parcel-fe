@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, ApiError, type User, type UserInput, type UserLevel } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
 import { Card, ConfirmDialog, DataTable, Field, Modal, Pill, Select, useToast, ExportActions } from '@/components/ui';
 import { useServerForm } from '@/hooks/useServerForm';
+import { useServerList } from '@/hooks/useServerList';
 import { useAuth } from '@/app/authContext';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 
@@ -25,15 +26,15 @@ const col = createColumnHelper<Row>();
 export default function Users() {
   const qc = useQueryClient();
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [resetting, setResetting] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
   const isAdmin = useAuth().user?.level === 'admin';
 
-  const list = useQuery({ queryKey: ['users'], queryFn: api.users });
-  const rows: Row[] = useMemo(() => (list.data ?? []).map((u, i) => ({ ...u, n: i + 1 })), [list.data]);
+  const { table, search, setSearch, allRows } = useServerList(['users'], api.users);
+  const first = table.pagination.pageIndex * table.pagination.pageSize;
+  const rows: Row[] = useMemo(() => table.data.map((u, i) => ({ ...u, n: first + i + 1 })), [table.data, first]);
   const refresh = () => qc.invalidateQueries({ queryKey: ['users'] });
 
   const del = useMutation({
@@ -48,7 +49,7 @@ export default function Users() {
 
   const columns = useMemo(
     () => [
-      col.accessor('n', { header: '#', meta: { width: 48, lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('n', { header: '#', enableSorting: false, meta: { width: 48, lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
       col.accessor('username', { header: 'Username', cell: (c) => <span style={{ fontWeight: 700 }}>{c.getValue()}</span> }),
       col.accessor('fullName', { header: 'Full Name' }),
       col.accessor('level', { header: 'Level', cell: (c) => <Pill tone="accent">{c.getValue()}</Pill> }),
@@ -73,14 +74,13 @@ export default function Users() {
     [isAdmin],
   );
 
-  // Copy / Excel act on the rows matching the search (DataTables client-side behaviour).
-  const exportSpec = (): ExportSpec<Row> => {
-    const q = search.trim().toLowerCase();
-    const visible = q ? rows.filter((u) => [u.username, u.fullName, u.level, u.email, u.status].some((v) => v.toLowerCase().includes(q))) : rows;
+  // Copy / Excel cover every row matching the search.
+  const exportSpec = async (): Promise<ExportSpec<Row>> => {
+    const all = (await allRows()).map((u, i) => ({ ...u, n: i + 1 }));
     return {
       title: 'User List',
       filename: 'users',
-      rows: visible,
+      rows: all,
       columns: [
         { header: '#', value: (u) => u.n },
         { header: 'Username', value: (u) => u.username },
@@ -93,7 +93,7 @@ export default function Users() {
   };
   const copy = async () => {
     try {
-      const n = await copyRows(exportSpec());
+      const n = await copyRows(await exportSpec());
       toast.success('Copied to clipboard', `${n} user row${n === 1 ? '' : 's'} copied. Paste it into a spreadsheet or document.`);
     } catch {
       toast.error("Couldn't copy", 'Your browser blocked clipboard access.');
@@ -122,11 +122,11 @@ export default function Users() {
               <input type="search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onCopy={copy} onExcel={() => exportExcel(exportSpec()).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'))} />
+            <ExportActions onCopy={copy} onExcel={() => exportSpec().then(exportExcel).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'))} />
           </div>
         }
       >
-        <DataTable columns={columns} data={rows} globalFilter={search} pageSize={10} loading={list.isPending} minWidth={820} responsive />
+        <DataTable {...table} columns={columns} data={rows} minWidth={820} responsive />
       </Card>
 
       <UserModal

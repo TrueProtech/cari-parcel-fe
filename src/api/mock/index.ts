@@ -1,6 +1,6 @@
 // Mock implementation of the API contract in src/api/index.ts.
 import type {
-  ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType,
+  ActionResult, AuthUser, Category, CategoryInput, DailyPoint, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType,
   PublicParcel, StorageRules, User, UserInput, ChangePasswordInput,
 } from '../types';
 import { validate } from './validate';
@@ -10,7 +10,7 @@ import { billingMock } from './billing';
 import { buildReport } from './report';
 import { ApiError } from '../http';
 import { daysSince, GRACE_DAYS } from '../dates';
-import { db, delay, STORAGE_TYPES } from './db';
+import { db, delay, pageRows, STORAGE_TYPES } from './db';
 
 const SESSION_KEY = 'pms-mock-session';
 
@@ -120,8 +120,8 @@ const baseMock = {
     return delay(buildReport(db.parcels, type, date));
   },
 
-  async users(): Promise<User[]> {
-    return delay([...db.users]);
+  async users(q: ListQuery): Promise<Paged<User>> {
+    return delay(pageRows(db.users, q, (u) => [u.username, u.fullName, u.shortName, u.email]));
   },
 
   async saveUser(input: UserInput): Promise<ActionResult> {

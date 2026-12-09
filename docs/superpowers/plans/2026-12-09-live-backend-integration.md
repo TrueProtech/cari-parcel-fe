@@ -183,6 +183,17 @@ One task per row of the "Served" table for admin methods: rewrite method + mappe
 
 ---
 
+## Phase 7 — Server-side lists (backend 650fbb5; on `feat/live-auth`)
+
+Backend lists now return `{ data, total, page, limit }` and take `page`, `limit` (`all` for exports), `search`, `sort`, `order`. Sort keys are probed live (updated API.md not available); an unknown key keeps the default order.
+
+- [x] **7.1 Shape fix** — `getAll()` reads `.data` with `limit=all` (users, super users, merchants, accounts).
+- [ ] **7.2 Shared** — `ListQuery` (start, length, orderColumn, orderDir, search); live `listParams(q, sortMap)` + `toPaged`; mock `pageLocal(rows, q, text)`; `useServerList` hook (pagination, sorting, debounced search, query, keepPreviousData).
+- [ ] **7.3 Admin** — Users (`/api/web/users`), Billing invoices (`/api/web/billing/invoices`, KPIs stay on `/billing`), Daily Report transactions (`/api/web/reports/sales/parcels`).
+- [ ] **7.4 Super admin** — Users (`/api/super/users`), Merchants, Billing accounts (`/api/super/accounts`, KPIs from an all-rows call), account invoices (`/accounts/:id/billing/invoices`), Locations (`/overview/locations`), Report transactions (`/api/super/reports/sales/parcels`).
+- [ ] **7.5 Exports** — Excel/PDF/Print fetch `limit=all` with the current filters.
+- Gate per task: build + lint, live read-only check, mock check for writes. No design changes (same controls, data source moves to the server).
+
 ## Open Questions
 
 1. **Branch base:** you're on `production`; plan branches off `main`. OK?

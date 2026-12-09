@@ -1,7 +1,7 @@
 // Real backend endpoints (docs/API.md). Backend JSON is adapted in the `map*` functions, not in the pages.
 import { ApiError, getToken, http, setToken } from './http';
 import type {
-  ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
+  ActionResult, AuthUser, Category, CategoryInput, PublicParcel, StorageRules, DailyReport, DashboardData, ListQuery, Paged, Parcel, ParcelQuery, ReportType, User, UserInput,
 } from './types';
 import type { AccountBilling, BillingAccount, BillingPeriod, BillingSummary, ChangePasswordInput, Invoice, InvoiceStatus, LocationInput, LocationStatus, LocationSummary, Merchant, MerchantPatch, SaDailyReport, SaParcel, SaParcelQuery, SaUser, StorageType } from './types';
 import { addMonths, endOfMonth, format, parseISO } from 'date-fns';
@@ -52,19 +52,25 @@ const PARCEL_SORT: Record<string, string> = {
   dateProcessed: 'date_received',
 };
 
-/** Exports ask for ALL_ROWS (100000) rows; the backend's word for that is limit=all. */
-const parcelPage = (q: ParcelQuery) =>
-  q.length >= 100000 ? { page: 1, limit: 'all' } : { page: Math.floor(q.start / q.length) + 1, limit: q.length };
+const USER_SORT: Record<string, string> = { fullName: 'full_name', shortName: 'short_name', dateRegistered: 'date_registered' };
+
+/** page/limit/search/sort/order for any backend list. Exports ask for ALL_ROWS (100000), which is limit=all. */
+const listParams = (q: ListQuery, sortKeys: Record<string, string> = {}) => ({
+  ...(q.length >= 100000 ? { page: 1, limit: 'all' } : { page: Math.floor(q.start / q.length) + 1, limit: q.length }),
+  search: q.search?.trim() || undefined,
+  sort: q.orderColumn ? sortKeys[q.orderColumn] ?? q.orderColumn : undefined,
+  order: q.orderColumn ? q.orderDir : undefined,
+});
+
+// ponytail: backend returns one filtered count; no separate unfiltered total.
+const toPaged = <T,>(r: any, map: (x: any) => T): Paged<T> => ({ data: (r.data ?? []).map(map), recordsTotal: Number(r.total ?? 0), recordsFiltered: Number(r.total ?? 0) });
 
 const parcelParams = (q: ParcelQuery) => ({
-  ...parcelPage(q),
-  search: q.search,
+  ...listParams(q, PARCEL_SORT),
   startDate: q.startDate,
   endDate: q.endDate,
   status: q.status || undefined,
   overdue: q.overdue ? 'true' : undefined,
-  sort: q.orderColumn ? PARCEL_SORT[q.orderColumn] ?? q.orderColumn : undefined,
-  order: q.orderColumn ? q.orderDir : undefined,
 });
 
 /** Every row of a paged list ({ data, total, page, limit }). */
@@ -320,9 +326,7 @@ export const liveApi = {
   },
 
   async parcels(q: ParcelQuery): Promise<Paged<Parcel>> {
-    const r: any = await http.get('/api/web/parcels', parcelParams(q));
-    // ponytail: backend returns one filtered count; no separate unfiltered total.
-    return { data: r.data.map(mapParcel), recordsTotal: Number(r.total), recordsFiltered: Number(r.total) };
+    return toPaged(await http.get('/api/web/parcels', parcelParams(q)), mapParcel);
   },
 
   async dailyReport(type: ReportType, date: string): Promise<DailyReport> {
@@ -330,9 +334,8 @@ export const liveApi = {
     return mapReport(r, prefixTypes(cfg.categories ?? []));
   },
 
-  async users(): Promise<User[]> {
-    const r = await getAll('/api/web/users');
-    return r.map(mapUser);
+  async users(q: ListQuery): Promise<Paged<User>> {
+    return toPaged(await http.get('/api/web/users', listParams(q, USER_SORT)), mapUser);
   },
 
   async saveUser(input: UserInput): Promise<ActionResult> {
@@ -440,8 +443,7 @@ export const liveApi = {
   },
 
   async saParcels(q: SaParcelQuery): Promise<Paged<SaParcel>> {
-    const r: any = await http.get('/api/super/parcels', { ...parcelParams(q), location_id: q.locationId });
-    return { data: r.data.map(mapSaParcel), recordsTotal: Number(r.total), recordsFiltered: Number(r.total) };
+    return toPaged(await http.get('/api/super/parcels', { ...parcelParams(q), location_id: q.locationId }), mapSaParcel);
   },
 
   saDeleteParcel: (id: number) => http.delete<ActionResult>(`/api/super/parcels/${id}`).then(ok),
