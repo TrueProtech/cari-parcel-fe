@@ -96,8 +96,11 @@
   .tr-form { padding: 16px; margin-top: -80px; }
   .tr-row { flex-direction: column; align-items: stretch; }
   .tr-row label, .tr-row label:first-child, .tr-row label:nth-child(2) { flex: 0 0 auto; }
-  .tr-btn { align-self: flex-end; }
+  .tr-btn { align-self: stretch; width: 100%; }
   .tr-card { flex-direction: column; align-items: stretch; gap: 16px; }
   .tr-qr { padding: 16px 0 0; border-left: 0; border-top: 1px dashed #E0E0E8; }
 }
 @media (prefers-reduced-motion: reduce) { .tr * { animation: none !important; } }
+
+/* Language switch in the brand row, on the blue hero */
+.tr-lang { margin-left: auto; --card: rgba(255,255,255,.08); --border: rgba(255,255,255,.35); --muted: rgba(255,255,255,.85); --accent: #FFFFFF; --on-accent: #160CE6; }

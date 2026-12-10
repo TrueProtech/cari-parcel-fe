@@ -1,5 +1,6 @@
 import * as Popover from '@radix-ui/react-popover';
 import { Icon } from '@/components/Icon';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onCopy?: () => void;
@@ -18,6 +19,7 @@ const pdfIcon = <Icon name="pdf" size={14} strokeWidth={1.8} />;
 
 /** Table toolbar exports: labelled buttons on desktop, icon-only on phones (Excel + PDF share a Download menu). */
 export function ExportActions({ onCopy, onExcel, onPdf, onPrint, disabled }: Props) {
+  const { t } = useTranslation();
   const both = onExcel && onPdf;
   const iconBtn = (label: string, icon: React.ReactNode, onClick: () => void) => (
     <button type="button" className="btn btn-sm btn-phone-sq" aria-label={label} onClick={onClick} disabled={disabled}>
@@ -34,13 +36,13 @@ export function ExportActions({ onCopy, onExcel, onPdf, onPrint, disabled }: Pro
 
   return (
     <>
-      {onCopy && iconBtn('Copy', <Icon name="copy" size={14} strokeWidth={1.8} />, onCopy)}
+      {onCopy && iconBtn(t('actions.copy'), <Icon name="copy" size={14} strokeWidth={1.8} />, onCopy)}
       {both ? (
         <>
           {deskBtn('Excel', excelIcon, onExcel)}
           {deskBtn('PDF', pdfIcon, onPdf)}
           <Popover.Root>
-            <Popover.Trigger className="btn btn-sm btn-sq on-phone" aria-label="Download" disabled={disabled}>
+            <Popover.Trigger className="btn btn-sm btn-sq on-phone" aria-label={t('actions.download')} disabled={disabled}>
               <Icon name="download" size={16} strokeWidth={1.8} />
             </Popover.Trigger>
             <Popover.Portal>
@@ -57,7 +59,7 @@ export function ExportActions({ onCopy, onExcel, onPdf, onPrint, disabled }: Pro
           {onPdf && iconBtn('PDF', pdfIcon, onPdf)}
         </>
       )}
-      {onPrint && iconBtn('Print', <Icon name="print" size={14} strokeWidth={1.8} />, onPrint)}
+      {onPrint && iconBtn(t('actions.print'), <Icon name="print" size={14} strokeWidth={1.8} />, onPrint)}
     </>
   );
 }

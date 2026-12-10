@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@/components/Icon';
+import { useTranslation } from 'react-i18next';
 
 interface ModalProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface ModalProps {
 
 /** Centred card, title + ✕, body, Close + primary footer (§5 Modals). Esc / overlay closes. */
 export function Modal({ open, onClose, title, size = 'md', submitLabel, onSubmit, submitting, children }: ModalProps) {
+  const { t } = useTranslation();
   const handle = (e: FormEvent) => {
     e.preventDefault();
     onSubmit?.();
@@ -30,13 +32,13 @@ export function Modal({ open, onClose, title, size = 'md', submitLabel, onSubmit
                 <Dialog.Title asChild>
                   <h2>{title}</h2>
                 </Dialog.Title>
-                <Dialog.Close className="btn-icon plain" aria-label="Close">
+                <Dialog.Close className="btn-icon plain" aria-label={t('actions.close')}>
                   <Icon name="close" size={16} strokeWidth={2} />
                 </Dialog.Close>
               </div>
               <div className="modal-body">{children}</div>
               <div className="modal-foot">
-                <button type="button" className="btn" onClick={onClose}>Close</button>
+                <button type="button" className="btn" onClick={onClose}>{t('actions.close')}</button>
                 {submitLabel && (
                   <button type="submit" className="btn btn-primary" disabled={submitting}>
                     {submitLabel}
@@ -66,7 +68,8 @@ interface ConfirmProps {
 }
 
 /** "Are you sure?" dialog with the live SweetAlert wording (§5). */
-export function ConfirmDialog({ open, onCancel, onConfirm, message, confirmLabel = 'Yes, delete it!', busy, title = 'Are you sure?', tone = 'danger' }: ConfirmProps) {
+export function ConfirmDialog({ open, onCancel, onConfirm, message, confirmLabel, busy, title, tone = 'danger' }: ConfirmProps) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onCancel()}>
       <Dialog.Portal>
@@ -76,15 +79,15 @@ export function ConfirmDialog({ open, onCancel, onConfirm, message, confirmLabel
               <Icon name="alert" size={24} strokeWidth={1.8} />
             </span>
             <Dialog.Title asChild>
-              <h2>{title}</h2>
+              <h2>{title ?? t('confirm.title')}</h2>
             </Dialog.Title>
             <Dialog.Description asChild>
               <p>{message}</p>
             </Dialog.Description>
             <div className="confirm-actions">
-              <button type="button" className="btn" onClick={onCancel} style={{ padding: '0 18px' }}>Cancel</button>
+              <button type="button" className="btn" onClick={onCancel} style={{ padding: '0 18px' }}>{t('actions.cancel')}</button>
               <button type="button" className={`btn ${tone === 'warning' ? 'btn-primary' : 'btn-danger'}`} onClick={onConfirm} disabled={busy} style={{ padding: '0 18px' }}>
-                {confirmLabel}
+                {confirmLabel ?? t('confirm.delete')}
               </button>
             </div>
           </Dialog.Content>

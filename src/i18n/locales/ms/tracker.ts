@@ -1,0 +1,30 @@
+import type { Messages } from '@/i18n/lang';
+import type { tracker as en } from '@/i18n/locales/en/tracker';
+
+export const tracker: Messages<typeof en> = {
+  title: 'Semakan Status Bungkusan',
+  intro: 'Masukkan nombor penjejakan untuk menyemak bungkusan anda dengan segera.',
+  formLabel: 'Semak bungkusan',
+  matric: 'Nombor matrik',
+  matricPlaceholder: 'Masukkan nombor matrik',
+  tracking: 'Nombor penjejakan',
+  trackingPlaceholder: 'Masukkan nombor penjejakan (cth. P-1-001)',
+  check: 'Semak Sekarang',
+  help: 'Nombor penjejakan dan nombor matrik diperlukan. Anda boleh masukkan beberapa nombor penjejakan, dipisahkan dengan koma.',
+  idleTitle: 'Semak bungkusan anda',
+  idleText: 'Masukkan nombor matrik dan nombor penjejakan di atas, kemudian tekan Semak Sekarang untuk melihat status bungkusan anda.',
+  emptyTitle: 'Bungkusan tidak dijumpai',
+  emptyText: 'Kami tidak menjumpai bungkusan untuk nombor penjejakan dan nombor matrik ini. Semak kedua-duanya dan cuba lagi.',
+  errorTitle: 'Ada masalah berlaku',
+  errorText: 'Kami tidak dapat menyemak bungkusan anda sekarang. Sila cuba lagi.',
+  found_one: '{{count}} bungkusan dijumpai',
+  found_other: '{{count}} bungkusan dijumpai',
+  checking: 'Menyemak status bungkusan…',
+  trackingLabel: 'Penjejakan',
+  added: 'Tiba',
+  awaiting: 'Menunggu untuk diambil',
+  received: 'Diambil pada',
+  qrAlt: 'Kod QR untuk {{value}}',
+  qrHint: 'Imbas untuk proses yang lancar',
+  footer: '© {{year}} Sistem Pengurusan Bungkusan. Dihasilkan oleh Xvancedev',
+};

@@ -1,6 +1,8 @@
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import type { DailyPoint } from '@/api';
+import { useTranslation } from 'react-i18next';
+import { useDates } from '@/i18n/useDates';
 import { useTokens } from '@/theme/useTokens';
 import { baseOptions, ts } from './chartBase';
 
@@ -9,7 +11,9 @@ const VIOLET = '#7B74FF';
 /** Sales Analytics: smooth violet line, gradient fill, dotted grid, hover guide + RM tooltip. */
 export function SalesChart({ days, height = 230 }: { days: DailyPoint[]; height?: number }) {
   const t = useTokens();
-  const base = baseOptions(t, 'sales-analytics');
+  const { t: tr } = useTranslation();
+  const { lng } = useDates();
+  const base = baseOptions(t, 'sales-analytics', lng);
   const options: ApexOptions = {
     ...base,
     chart: { ...base.chart, id: 'sales', type: 'area' },
@@ -22,11 +26,11 @@ export function SalesChart({ days, height = 230 }: { days: DailyPoint[]; height?
     legend: { ...base.legend, showForSingleSeries: true },
     tooltip: { ...base.tooltip, y: { formatter: (v) => `RM ${v.toFixed(2)}` } },
   };
-  const series = [{ name: 'Sales Amount (RM)', data: days.map((d) => [ts(d.date), Number(d.sales.toFixed(2))]) }];
+  const series = [{ name: tr('chart.sales'), data: days.map((d) => [ts(d.date), Number(d.sales.toFixed(2))]) }];
   return (
     <div className="chart-wrap">
       {/* key: Apex ignores foreColor changes on update, so remount on theme change. */}
-      <Chart key={t.muted} type="area" options={options} series={series} height={height} />
+      <Chart key={`${t.muted}-${lng}`} type="area" options={options} series={series} height={height} />
     </div>
   );
 }

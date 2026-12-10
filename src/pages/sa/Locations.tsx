@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import { LocationStatusPill } from '@/components/sa/LocationStatusPill';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, type LocationSummary } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Icon } from '@/components/Icon';
-import { Card, DataTable, Pill, Select, useToast, ExportActions } from '@/components/ui';
+import { Card, DataTable, Select, useToast, ExportActions } from '@/components/ui';
 import { SaKpi } from '@/components/sa/SaKpi';
 import { fmtInt, fmtMoney, monLong, monShort, monthPerf, pctOf, storageColor } from '@/components/sa/storage';
 import { LocationDrawer } from '@/components/sa/LocationDrawer';
@@ -64,7 +65,7 @@ export default function Locations() {
       }),
       col.accessor((l) => l.status ?? 'Active', {
         id: 'status', header: 'Status', enableSorting: false, meta: { lo: true },
-        cell: (c) => (c.getValue() === 'Active' ? <Pill tone="green">Active</Pill> : <span className="pill pill-muted">{c.getValue()}</span>),
+        cell: (c) => <LocationStatusPill status={c.getValue()} />,
       }),
       col.accessor('total', { header: 'Total Parcels', enableSorting: false, meta: { align: 'right' }, cell: (c) => <span style={{ fontWeight: 600 }}>{fmtInt(c.getValue())}</span> }),
       col.accessor('inCollection', { header: 'In Collection', enableSorting: false, meta: { align: 'right', lo: true }, cell: (c) => fmtInt(c.getValue()) }),

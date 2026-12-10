@@ -91,7 +91,7 @@
   .page-actions .drange { flex: 1 1 100%; justify-content: flex-start; }
   /* Always in the top-right corner, whatever the header wraps to. */
   .hamb { display: flex; position: fixed; top: 16px; right: 16px; z-index: 45; box-shadow: 0 4px 14px rgba(20,20,40,.08); }
-  .page-title { padding-right: 52px; }
+  .page-title { flex: 1 1 100%; padding-right: 52px; }
 
   /* Sidebar becomes the hamburger dropdown; hidden until opened. */
   .side, .side.collapsed {

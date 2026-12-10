@@ -1,0 +1,16 @@
+export const auth = {
+  system: 'Parcel Management System',
+  welcome: 'Welcome Back !',
+  subtitle: 'Sign in to continue to Parcel Management System.',
+  username: 'Username',
+  usernamePlaceholder: 'Enter your username',
+  password: 'Password',
+  passwordPlaceholder: 'Enter your password',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  logIn: 'Log In',
+  loggingIn: 'Logging in…',
+  lookingForParcel: 'Looking for your parcel?',
+  trackParcel: 'Track your parcel',
+  footer: '© {{year}} Parcel Management System. Crafted with <heart>♥</heart> by Xvancedev',
+};

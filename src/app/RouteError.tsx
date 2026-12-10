@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 
 function ErrorScreen({ code, title, message, detail, children, home = true }: { code: string; title: string; message: string; detail?: ReactNode; children?: ReactNode; home?: boolean }) {
+  const { t } = useTranslation();
   return (
     <main className="error-page">
       <div className="error-card">
@@ -17,7 +19,7 @@ function ErrorScreen({ code, title, message, detail, children, home = true }: { 
           {children}
           {home && (
             <Link to="/" className="btn btn-primary">
-              Go to home
+              {t('errors.goHome')}
             </Link>
           )}
         </div>
@@ -27,15 +29,17 @@ function ErrorScreen({ code, title, message, detail, children, home = true }: { 
 }
 
 export function NotFound() {
-  return <ErrorScreen code="404" title="Page not found" message="The page you're looking for doesn't exist or has been moved." />;
+  const { t } = useTranslation();
+  return <ErrorScreen code="404" title={t('errors.notFoundTitle')} message={t('errors.notFoundBody')} />;
 }
 
 /** Shown to everyone but the billing owner while the location is suspended. */
 export function Suspended({ message, onSignOut }: { message: string; onSignOut: () => void }) {
+  const { t } = useTranslation();
   return (
-    <ErrorScreen code="Suspended" title="Account suspended" message={message} home={false}>
+    <ErrorScreen code={t('errors.suspendedCode')} title={t('errors.suspendedTitle')} message={message} home={false}>
       <button type="button" className="btn btn-primary" onClick={onSignOut}>
-        Sign out
+        {t('errors.signOut')}
       </button>
     </ErrorScreen>
   );
@@ -44,6 +48,7 @@ export function Suspended({ message, onSignOut }: { message: string; onSignOut: 
 /** Router errorElement: catches render and lazy-load errors in any route. */
 export function RouteError() {
   const err = useRouteError();
+  const { t } = useTranslation();
   if (isRouteErrorResponse(err) && err.status === 404) return <NotFound />;
 
   console.error(err);
@@ -53,13 +58,13 @@ export function RouteError() {
 
   return (
     <ErrorScreen
-      code={isRouteErrorResponse(err) ? String(err.status) : 'Error'}
-      title={staleChunk ? 'A new version is available' : 'Something went wrong'}
-      message={staleChunk ? 'Reload the page to get the latest version.' : 'An unexpected error occurred. Try reloading the page.'}
+      code={isRouteErrorResponse(err) ? String(err.status) : t('errors.code')}
+      title={staleChunk ? t('errors.newVersionTitle') : t('errors.genericTitle')}
+      message={staleChunk ? t('errors.newVersionBody') : t('errors.genericBody')}
       detail={import.meta.env.DEV && <pre className="error-detail">{err instanceof Error ? err.stack : msg}</pre>}
     >
       <button type="button" className="btn" onClick={() => window.location.reload()}>
-        Reload page
+        {t('errors.reload')}
       </button>
     </ErrorScreen>
   );
