@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
+import { formatDate } from '@/i18n/dates';
+import { useDates } from '@/i18n/useDates';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type Invoice } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -11,13 +14,15 @@ import { BillIcon } from '@/components/billing/BillIcon';
 import { InvoiceDrawer } from '@/components/billing/InvoiceDrawer';
 import { MonthDrawer } from '@/components/billing/MonthBreakdown';
 import { invoiceColumns, invoiceRowClass } from '@/components/billing/columns';
-import { day, dayShort, isOpen, money, monthLong, periodLabel, plural, STATUS_OPTIONS, sum } from '@/components/billing/format';
+import { day, dayShort, isOpen, money, monthLong, periodLabel, STATUS_OPTIONS, sum } from '@/components/billing/format';
 import { format, parseISO } from 'date-fns';
 import { useAuth } from '@/app/authContext';
 import '@/components/billing/billing.css';
 
 /** Location admin Billing (design: Billing.dc.html): rules note, 4 KPIs, invoice list + drawer, ChipPay. */
 export default function Billing() {
+  const { t } = useTranslation(['billing', 'common']);
+  const { lng, locale } = useDates();
   const toast = useToast();
   const qc = useQueryClient();
   const [status, setStatus] = useState('All');
@@ -65,7 +70,7 @@ export default function Billing() {
         { header: 'Paid On', value: (i) => (i.payment ? day(i.payment.paidAt) : '') },
         { header: 'Payment Ref', value: (i) => i.payment?.reference ?? '' },
       ],
-    }).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'));
+    }).catch(() => toast.error(t('common:toast.exportFailed'), t('common:toast.tryAgain')));
   const selected = all.find((i) => i.id === openId) ?? null;
 
   const pay = useMutation({
@@ -73,17 +78,17 @@ export default function Billing() {
     onSuccess: (r) => {
       // No checkout URL means the invoice is already paid (the mock pays at once).
       if (r.checkoutUrl) {
-        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        toast.success(t('toast.redirectTitle'), t('toast.redirectBody'));
         window.location.assign(r.checkoutUrl);
       } else {
-        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        toast.success(t('toast.paidTitle'), t('toast.paidBody'));
         qc.invalidateQueries({ queryKey: ['billing'] });
       }
     },
-    onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
+    onError: (err) => toast.error(t('toast.payFailed'), err instanceof ApiError ? err.message : t('toast.payFailedBody')),
   });
 
-  const columns = useMemo(() => invoiceColumns((i) => setOpenId(i.id)), []);
+  const columns = useMemo(() => invoiceColumns((i) => setOpenId(i.id), false, lng), [lng]);
 
   // Back from the payment page with ?invoice=&payment=success|failed|cancelled.
   // "success" only means CHIP accepted it; poll every 3s for up to 60s until the invoice is Paid.
@@ -107,18 +112,18 @@ export default function Billing() {
       setParams({}, { replace: true });
     };
     if (returnState !== 'success') {
-      toast.error(returnState === 'cancelled' ? 'Payment cancelled' : 'Payment failed', 'No money was taken. You can try again.');
+      toast.error(returnState === 'cancelled' ? t('toast.cancelled') : t('toast.failed'), t('toast.failedBody'));
       done();
     } else if (confirm.data?.status === 'Paid') {
       handled.current = true;
-      toast.success('Payment received', `Invoice ${returnNo} is paid.`);
+      toast.success(t('toast.received'), t('toast.receivedBody', { id: returnNo }));
       // Reload so a lifted suspension and fresh invoices are picked up.
       window.location.replace('/billing');
     } else if (confirm.isError || (confirm.dataUpdatedAt && Date.now() - startedAt.current > 60_000)) {
-      toast.error('Payment not confirmed yet', 'The invoice updates once CHIP confirms. Check again in a few minutes.');
+      toast.error(t('toast.notConfirmed'), t('toast.notConfirmedBody'));
       done();
     }
-  }, [returnNo, returnState, confirm.data, confirm.dataUpdatedAt, confirm.isError, setParams, toast]);
+  }, [returnNo, returnState, confirm.data, confirm.dataUpdatedAt, confirm.isError, setParams, toast, t]);
   const confirming = !!returnNo && returnState === 'success';
 
   // KPIs
@@ -129,8 +134,9 @@ export default function Billing() {
     ? (() => {
         const a = parseISO(paid.map((i) => i.periodStart).sort()[0]);
         const b = parseISO(paid.map((i) => i.periodEnd).sort().slice(-1)[0]);
-        if (format(a, 'yyyy-MM') === format(b, 'yyyy-MM')) return format(a, 'MMM yyyy');
-        return format(a, 'yyyy') === format(b, 'yyyy') ? `${format(a, 'MMM')}–${format(b, 'MMM yyyy')}` : `${format(a, 'MMM yyyy')}–${format(b, 'MMM yyyy')}`;
+        const f = (d: Date, p: string) => format(d, p, { locale });
+        if (f(a, 'yyyy-MM') === f(b, 'yyyy-MM')) return f(a, 'MMM yyyy');
+        return f(a, 'yyyy') === f(b, 'yyyy') ? `${f(a, 'MMM')}–${f(b, 'MMM yyyy')}` : `${f(a, 'MMM yyyy')}–${f(b, 'MMM yyyy')}`;
       })()
     : '';
   const s = summary.data;
@@ -140,14 +146,17 @@ export default function Billing() {
 
   return (
     <>
-      <PageHeader title="Billing" />
+      <PageHeader title={t('title')} />
 
       <div role="note" className="hint bill-note">
         <BillIcon name="info" size={16} strokeWidth={1.8} />
         <span>
-          <strong>{rateTxt} per parcel received.</strong> Invoices are issued on the 1st for the previous month and are due{' '}
-          {s?.paymentGraceDays !== undefined ? `${plural(s.paymentGraceDays, 'day')} after that` : 'at the end of that month'}. Charges under {minTxt} roll over to the next
-          invoice. Pay online with ChipPay.
+          <Trans
+            t={t}
+            i18nKey="note"
+            values={{ rate: rateTxt, min: minTxt, due: s?.paymentGraceDays !== undefined ? t('dueAfter', { count: s.paymentGraceDays }) : t('dueMonthEnd') }}
+            components={{ b: <strong /> }}
+          />
         </span>
       </div>
 
@@ -156,33 +165,33 @@ export default function Billing() {
           <BillIcon name="info" size={16} strokeWidth={1.8} />
           <span>
             {s.suspendedManually
-              ? `Your account was suspended by CariParcel${s.suspendReason ? `: ${s.suspendReason}` : ''}. Contact CariParcel to restore access for your team.`
-              : 'Your account is suspended because an invoice is overdue. Pay it to restore access for your team.'}
+              ? s.suspendReason ? t('suspendedManualReason', { reason: s.suspendReason }) : t('suspendedManual')
+              : t('suspendedOverdue')}
           </span>
         </div>
       )}
       {confirming && (
         <div role="status" className="inv-note accent">
           <BillIcon name="clock" size={16} strokeWidth={1.8} />
-          <span>Confirming your payment for {returnNo}…</span>
+          <span>{t('confirming', { id: returnNo })}</span>
         </div>
       )}
 
-      <section aria-label="Summary" className="sa-kpis">
+      <section aria-label={t('summary')} className="sa-kpis">
         <BillKpi
-          label="Amount due"
-          hint="Unpaid invoices to pay now."
+          label={t('kpi.due')}
+          hint={t('kpi.dueHint')}
           icon="receipt"
           tone="amber"
           highlight={open.length ? 'amber' : undefined}
           rm
           loading={loading}
           value={money(sum(open))}
-          context={open.length ? `${plural(open.length, 'unpaid invoice')}${nextDue ? (nextDue.status === 'Overdue' ? ` · overdue since ${day(nextDue.dueAt)}` : ` · due ${dayShort(nextDue.dueAt)}`) : ''}` : 'Nothing to pay'}
+          context={open.length ? t('kpi.unpaid', { count: open.length }) + (nextDue ? (nextDue.status === 'Overdue' ? t('kpi.overdueSince', { date: day(nextDue.dueAt, lng) }) : t('kpi.dueOn', { date: dayShort(nextDue.dueAt, lng) })) : '') : t('kpi.nothing')}
         />
         <BillKpi
-          label={s ? `${format(parseISO(s.running.periodStart), 'MMMM')} so far` : 'This month so far'}
-          hint="Platform fees for parcels checked in this month."
+          label={s ? t('kpi.soFar', { month: formatDate(parseISO(s.running.periodStart), 'monthName', lng) }) : t('kpi.thisMonth')}
+          hint={t('kpi.soFarHint')}
           icon="coins"
           tone="accent"
           rm
@@ -191,30 +200,30 @@ export default function Billing() {
           context={
             s && (
               <>
-                {s.running.parcels} parcels × RM{money(s.settings.rate)} ·{' '}
-                <button type="button" className="link-btn" onClick={() => setMonth(s.running.periodStart.slice(0, 7))}>Breakdown</button>
+                {t('kpi.parcelsRate', { count: s.running.parcels, rate: money(s.settings.rate) })} ·{' '}
+                <button type="button" className="link-btn" onClick={() => setMonth(s.running.periodStart.slice(0, 7))}>{t('kpi.breakdown')}</button>
               </>
             )
           }
         />
         <BillKpi
-          label="Next invoice"
-          hint="When this month's fees are invoiced."
+          label={t('kpi.next')}
+          hint={t('kpi.nextHint')}
           icon="clock"
           tone="violet"
           loading={loading}
-          value={s ? dayShort(s.running.nextInvoiceDate) : '—'}
-          context={s ? `for ${monthLong(s.running.periodStart)}` : undefined}
+          value={s ? dayShort(s.running.nextInvoiceDate, lng) : '—'}
+          context={s ? t('kpi.forMonth', { month: monthLong(s.running.periodStart, lng) }) : undefined}
         />
         <BillKpi
-          label="Paid to date"
-          hint="Total of invoices you have paid."
+          label={t('kpi.paid')}
+          hint={t('kpi.paidHint')}
           icon="check"
           tone="green"
           rm
           loading={loading}
           value={money(sum(paid))}
-          context={paid.length ? `${plural(paid.length, 'invoice')} · ${paidSpan}` : 'No payments yet'}
+          context={paid.length ? `${t('kpi.invoices', { count: paid.length })} · ${paidSpan}` : t('kpi.noPayments')}
         />
       </section>
 
@@ -222,17 +231,17 @@ export default function Billing() {
         id="inv"
         ruled
         icon={<BillIcon name="receipt" size={14} strokeWidth={1.8} />}
-        title={<span style={{ color: 'var(--text)' }}>Invoices</span>}
-        empty={!invoices.isPending && all.length === 0 ? 'No invoices yet' : false}
+        title={<span style={{ color: 'var(--text)' }}>{t('invoices')}</span>}
+        empty={!invoices.isPending && all.length === 0 ? t('none') : false}
         action={
           <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
-              <input type="search" placeholder="Search invoice no." aria-label="Search invoice no." value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 180 }} />
+              <input type="search" placeholder={t('search')} aria-label={t('search')} value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 180 }} />
             </label>
             <label className="filter-lbl" style={{ paddingLeft: 0 }}>
-              Status
-              <Select size="sm" aria-label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} style={{ minWidth: 130 }} />
+              {t('status')}
+              <Select size="sm" aria-label={t('status')} value={status} onChange={setStatus} options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: t(`common:status.billingFilter.${o.value}`, { defaultValue: o.label }) }))} style={{ minWidth: 130 }} />
             </label>
             <span className="vsep" aria-hidden="true" />
             <ExportActions onExcel={excel} disabled={!rows.length} />
@@ -245,7 +254,7 @@ export default function Billing() {
           data={rows}
           loading={invoices.isPending}
           minWidth={720}
-          emptyMessage="No invoices match this status"
+          emptyMessage={t('noMatch')}
           rowClassName={invoiceRowClass}
         />
       </Card>

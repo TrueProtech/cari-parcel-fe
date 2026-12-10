@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, type MouseEvent, type R
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, SidePanelIcon } from '@/components/Icon';
 import { useTheme } from '@/theme/themeContext';
+import { setLanguage } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import type { NavItem } from '@/app/nav';
 import { BillIcon } from '@/components/billing/BillIcon';
 import { Pill } from '@/components/ui/Pill';
@@ -28,10 +30,14 @@ export interface AppShellProps {
   onLogout: () => void;
   /** Called on a nav click; call e.preventDefault() to stay put. */
   onNavClick?: (item: NavItem, e: MouseEvent) => void;
+  /** Shows the language row in the sidebar settings. */
+  languageSwitch?: boolean;
 }
 
-export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: AppShellProps) {
+export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick, languageSwitch = false }: AppShellProps) {
   const { theme, toggle } = useTheme();
+  const { t, i18n } = useTranslation();
+  const otherLang = i18n.language === 'ms' ? 'en' : 'ms';
   const location = useLocation();
   // Desktop starts expanded; tablet starts as the 72px icon rail (§4).
   const [collapsed, setCollapsed] = useState(() => window.matchMedia(TABLET).matches);
@@ -63,7 +69,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
     };
   }, [menuOpen]);
 
-  const sideLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const sideLabel = collapsed ? t('shell.expand') : t('shell.collapse');
 
   return (
     <ShellContext.Provider value={{ menuOpen, toggleMenu: () => setMenuOpen((o) => !o) }}>
@@ -91,23 +97,29 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
             </button>
           </div>
 
-          <nav aria-label="Main" className="side-nav">
+          <nav aria-label={t('shell.main')} className="side-nav">
             {nav.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={item.label} onClick={(e) => onNavClick?.(item, e)}>
+              <NavLink key={item.to} to={item.to} end={item.to === homeTo} className="nav-a" title={t(item.labelKey)} onClick={(e) => onNavClick?.(item, e)}>
                 <NavIcon name={item.icon} />
-                <span className="lbl">{item.label}{item.badge && <> <Pill tone="amber">{item.badge}</Pill></>}</span>
+                <span className="lbl">{t(item.labelKey)}{item.badge && <> <Pill tone="amber">{item.badge}</Pill></>}</span>
               </NavLink>
             ))}
           </nav>
 
           <div className="side-section">
-            <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={toggle} className="nav-a" title="Dark mode">
+            <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={toggle} className="nav-a" title={t('shell.darkMode')}>
               <Icon name="moon" />
-              <span className="lbl grow">Dark mode</span>
+              <span className="lbl grow">{t('shell.darkMode')}</span>
               <span className="lbl switch" aria-hidden="true">
                 <span />
               </span>
             </button>
+            {languageSwitch && (
+              <button type="button" className="nav-a" onClick={() => setLanguage(otherLang)} title={t('language.switchTo', { lang: t(`language.${otherLang}`) })}>
+                <Icon name="globe" />
+                <span className="lbl grow">{t(`language.${otherLang}`)}</span>
+              </button>
+            )}
           </div>
 
           <div className="side-section side-bottom">
@@ -122,8 +134,8 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Change password"
-                title="Change password"
+                aria-label={t('shell.changePassword')}
+                title={t('shell.changePassword')}
                 onClick={() => {
                   setMenuOpen(false);
                   setPwOpen(true);
@@ -131,7 +143,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
               >
                 <Icon name="key" />
               </button>
-              <button type="button" className="icon-btn" aria-label="Logout" title="Logout" onClick={onLogout}>
+              <button type="button" className="icon-btn" aria-label={t('shell.logout')} title={t('shell.logout')} onClick={onLogout}>
                 <Icon name="logout" />
               </button>
             </div>
@@ -142,7 +154,7 @@ export function AppShell({ nav, subtitle, user, homeTo, onLogout, onNavClick }: 
           <Outlet />
           <footer className="foot">
             <span>{new Date().getFullYear()} © Xvancedev.</span>
-            <span>Parcel System by Xvancedev</span>
+            <span>{t('shell.footer')}</span>
           </footer>
         </main>
       </div>
@@ -156,12 +168,13 @@ export type Crumb = { label: string; to?: string };
 /** Title on the left (with a clickable breadcrumb on sub-pages), actions/filters on the right (§5). */
 export function PageHeader({ crumbs, title, sub, children }: { crumbs?: Crumb[]; title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   const { menuOpen, toggleMenu } = useShell();
-  const label = menuOpen ? 'Close menu' : 'Open menu';
+  const { t } = useTranslation();
+  const label = menuOpen ? t('shell.closeMenu') : t('shell.openMenu');
   return (
     <header className="page-head">
       <div className="page-title">
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="crumb">
+          <nav aria-label={t('shell.breadcrumb')} className="crumb">
             {crumbs.map((c, i) => (
               <span key={i} className="crumb-part">
                 {i > 0 && <span className="crumb-sep" aria-hidden="true">/</span>}

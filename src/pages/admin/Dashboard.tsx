@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { addMonths, format, parseISO } from 'date-fns';
+import { formatDate } from '@/i18n/dates';
+import { useDates } from '@/i18n/useDates';
 import { canPay, day, isOpen, money as billMoney, sum } from '@/components/billing/format';
 import { isBillingOwner, useAuth } from '@/app/authContext';
 import { api, ApiError, fillDays, daysSince, GRACE_DAYS, type Parcel, type StorageType } from '@/api';
@@ -26,6 +29,7 @@ const ICON_STORAGE = svg14(<><rect x="3" y="4" width="18" height="5" rx="1" /><p
 const ICON_BARS = svg14(<path d="M4 20V11M10 20V5M16 20v-8M21 20H3" />);
 
 export default function Dashboard() {
+  const { t } = useTranslation('dashboard');
   const { user } = useAuth();
   const { draft, setDraft, applied, apply, reset } = useAppliedRange(defaultRange());
   const startDate = toApiDate(applied.start);
@@ -51,62 +55,62 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard">
-        <FilterBox label="Filter by Date Added" onSubmit={apply}>
-          <DateField mode="range" value={draft} onChange={setDraft} aria-label="Date Added" />
-          <button type="button" className="btn btn-ghost btn-md" onClick={reset}>Reset</button>
-          <button type="submit" className="btn btn-primary btn-md">Filter</button>
+      <PageHeader title={t('title')}>
+        <FilterBox label={t('filter.label')} onSubmit={apply}>
+          <DateField mode="range" value={draft} onChange={setDraft} aria-label={t('filter.field')} />
+          <button type="button" className="btn btn-ghost btn-md" onClick={reset}>{t('filter.reset')}</button>
+          <button type="submit" className="btn btn-primary btn-md">{t('filter.submit')}</button>
         </FilterBox>
       </PageHeader>
 
       {isBillingOwner(user) && <AmountDue />}
 
-      <section aria-label="Summary" className="grid-4">
-        <KpiCard icon="total" label="Total Parcel" hint="Parcels added or collected in the selected dates." value={d?.totalParcel ?? 0} spark={tail.map((x) => x.collection + x.completed)} color="var(--accent)" to="/parcels" linkLabel="Open all parcels in Parcels" loading={loading} />
-        <KpiCard icon="processed" label="Processed Parcel" hint="Parcels collected by recipients in the selected dates." value={d?.processedParcel ?? 0} spark={tail.map((x) => x.completed)} color="#2FB672" to="/parcels?status=Completed" linkLabel="Open processed parcels in Parcels" loading={loading} />
-        <KpiCard icon="collection" label="Collection Parcel" hint="Parcels from the selected dates still waiting for pickup." value={d?.collectionParcel ?? 0} spark={tail.map((x) => x.collection)} color="#FFB020" to="/parcels?status=Collection" linkLabel="Open Collection parcels in Parcels" loading={loading} />
-        <KpiCard icon="sales" label="Total Sales" hint="What recipients paid for parcels collected in the selected dates." value={<Money value={d?.totalSales ?? 0} />} spark={tail.map((x) => x.sales)} color="#7B74FF" to="/daily-report" linkLabel="Open Daily Report" loading={loading} />
+      <section aria-label={t('summary')} className="grid-4">
+        <KpiCard icon="total" label={t('kpi.total')} hint={t('kpi.totalHint')} value={d?.totalParcel ?? 0} spark={tail.map((x) => x.collection + x.completed)} color="var(--accent)" to="/parcels" linkLabel={t('kpi.totalLink')} loading={loading} />
+        <KpiCard icon="processed" label={t('kpi.processed')} hint={t('kpi.processedHint')} value={d?.processedParcel ?? 0} spark={tail.map((x) => x.completed)} color="#2FB672" to="/parcels?status=Completed" linkLabel={t('kpi.processedLink')} loading={loading} />
+        <KpiCard icon="collection" label={t('kpi.collection')} hint={t('kpi.collectionHint')} value={d?.collectionParcel ?? 0} spark={tail.map((x) => x.collection)} color="#FFB020" to="/parcels?status=Collection" linkLabel={t('kpi.collectionLink')} loading={loading} />
+        <KpiCard icon="sales" label={t('kpi.sales')} hint={t('kpi.salesHint')} value={<Money value={d?.totalSales ?? 0} />} spark={tail.map((x) => x.sales)} color="#7B74FF" to="/daily-report" linkLabel={t('kpi.salesLink')} loading={loading} />
       </section>
 
       <div className="dash-row1">
-        <Card title="Sales Analytics" icon={ICON_TREND} className="chart-card" loading={loading} empty={noSales && 'No sales in this date range'} id="sales">
+        <Card title={t('sales.title')} icon={ICON_TREND} className="chart-card" loading={loading} empty={noSales && t('sales.empty')} id="sales">
           <SalesChart days={days} />
         </Card>
         <Card
-          title="Storage Capacity"
+          title={t('storage.title')}
           icon={ICON_STORAGE}
           loading={dash.isPending}
-          empty={d?.storage.types.length === 0 && 'No parcel types yet. Add them in Configuration.'}
+          empty={d?.storage.types.length === 0 && t('storage.empty')}
           id="storage"
-          action={<Link to="/configuration" className="qlink" aria-label="Manage storage in Configuration">Manage storage<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
+          action={<Link to="/configuration" className="qlink" aria-label={t('storage.manageAria')}>{t('storage.manage')}<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
         >
           {d && <Storage total={d.storage.total} types={d.storage.types} />}
         </Card>
       </div>
 
       <div className="dash-row2">
-        <Card title="Parcel Analysis" icon={ICON_BARS} className="chart-card" loading={loading} empty={noParcels && 'No parcels in this date range'} id="parcel-analysis">
+        <Card title={t('analysis.title')} icon={ICON_BARS} className="chart-card" loading={loading} empty={noParcels && t('analysis.empty')} id="parcel-analysis">
           <ParcelChart days={days} />
         </Card>
         <Card
-          title={<>Overdue Collection Items ({GRACE_DAYS}+ Days){!!overdue.data?.recordsFiltered && <span className="cbadge num">{overdue.data.recordsFiltered}</span>}</>}
+          title={<>{t('overdue.title', { days: GRACE_DAYS })}{!!overdue.data?.recordsFiltered && <span className="cbadge num">{overdue.data.recordsFiltered}</span>}</>}
           icon="alert"
           loading={overdue.isPending}
-          empty={overdue.data?.data.length === 0 && 'No overdue collection items'}
+          empty={overdue.data?.data.length === 0 && t('overdue.empty')}
           id="overdue"
-          action={<Link to="/parcels?status=Collection" className="qlink" aria-label="View all overdue collection parcels">View all<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
+          action={<Link to="/parcels?status=Collection" className="qlink" aria-label={t('overdue.viewAllAria')}>{t('viewAll')}<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
         >
           <OverdueList items={overdue.data?.data ?? []} />
         </Card>
       </div>
 
       <Card
-        title="Latest Transaction"
+        title={t('latest.title')}
         icon="report"
         className="latest"
         loading={dash.isPending}
         id="latest"
-        action={<Link to="/parcels" className="qlink" aria-label="View all transactions in Parcels">View all<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
+        action={<Link to="/parcels" className="qlink" aria-label={t('latest.viewAllAria')}>{t('viewAll')}<Icon name="arrowRight" size={13} strokeWidth={2.2} /></Link>}
       >
         <LatestTable rows={d?.latest ?? []} />
       </Card>
@@ -116,6 +120,8 @@ export default function Dashboard() {
 
 /** "Amount due" bar above the KPIs: open invoice + Pay, running month, next invoice date (design Main). */
 function AmountDue() {
+  const { t } = useTranslation('dashboard');
+  const { lng } = useDates();
   const toast = useToast();
   const qc = useQueryClient();
   const summary = useQuery({ queryKey: ['billing', 'summary'], queryFn: () => api.billingSummary() });
@@ -124,14 +130,14 @@ function AmountDue() {
     mutationFn: (id: string) => api.payInvoice(id),
     onSuccess: ({ checkoutUrl }) => {
       if (checkoutUrl) {
-        toast.success('Redirecting to ChipPay', 'You’ll complete the payment on ChipPay.');
+        toast.success(t('due.redirectTitle'), t('due.redirectBody'));
         window.location.assign(checkoutUrl);
       } else {
-        toast.success('Invoice paid', 'Nothing more to pay on this invoice.');
+        toast.success(t('due.paidTitle'), t('due.paidBody'));
         qc.invalidateQueries({ queryKey: ['billing'] });
       }
     },
-    onError: (err) => toast.error('Couldn’t start the payment', err instanceof ApiError ? err.message : 'No money was taken. Please try again.'),
+    onError: (err) => toast.error(t('due.payFailed'), err instanceof ApiError ? err.message : t('due.payFailedBody')),
   });
 
   const loading = summary.isPending || invoices.isPending;
@@ -144,34 +150,34 @@ function AmountDue() {
   const monthStart = run ? parseISO(run.periodStart) : null;
 
   return (
-    <section aria-label="Amount due" className={`card due-bar${loading ? ' is-busy' : ''}`} aria-busy={loading || undefined}>
+    <section aria-label={t('due.aria')} className={`card due-bar${loading ? ' is-busy' : ''}`} aria-busy={loading || undefined}>
       <span className="due-ic" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
       </span>
       <div className="due-col">
-        <span className="due-lbl">Amount due <Hint text="Unpaid invoices to pay now." /></span>
+        <span className="due-lbl">{t('due.label')} <Hint text={t('due.hint')} /></span>
         <span className="due-val num" style={due > 0 ? { color: 'var(--amber)' } : undefined}><span className="rm">RM</span>{billMoney(due)}</span>
-        <span className="due-lbl">{inv ? `${inv.id} · due ${day(inv.dueAt)}` : 'No open invoices'}</span>
+        <span className="due-lbl">{inv ? t('due.invoiceDue', { id: inv.id, date: day(inv.dueAt, lng) }) : t('due.none')}</span>
       </div>
       <span className="due-div" aria-hidden="true" />
       <div className="due-col">
-        <span className="due-lbl">{monthStart ? `${format(monthStart, 'MMMM')} so far` : 'This month so far'} <Hint text="Platform fees for parcels checked in this month." /></span>
+        <span className="due-lbl">{monthStart ? t('due.soFar', { month: formatDate(monthStart, 'monthName', lng) }) : t('due.thisMonth')} <Hint text={t('due.soFarHint')} /></span>
         <span className="due-val num"><span className="rm">RM</span>{billMoney(run?.amount ?? 0)}</span>
-        <span className="due-lbl">{run?.parcels ?? 0} parcels received × RM{rate.toFixed(2)}</span>
+        <span className="due-lbl">{t('due.received', { count: run?.parcels ?? 0, rate: rate.toFixed(2) })}</span>
       </div>
       <span className="due-div" aria-hidden="true" />
       <div className="due-col">
-        <span className="due-lbl">Next invoice <Hint text="When this month's fees are invoiced." /></span>
-        <span className="due-val num">{monthStart ? day(format(addMonths(monthStart, 1), 'yyyy-MM-01')) : '—'}</span>
-        <span className="due-lbl">{monthStart ? `for ${format(monthStart, 'MMMM')}` : ''}</span>
+        <span className="due-lbl">{t('due.next')} <Hint text={t('due.nextHint')} /></span>
+        <span className="due-val num">{monthStart ? day(format(addMonths(monthStart, 1), 'yyyy-MM-01'), lng) : '—'}</span>
+        <span className="due-lbl">{monthStart ? t('due.forMonth', { month: formatDate(monthStart, 'monthName', lng) }) : ''}</span>
       </div>
       {inv && canPay(inv) && (
         <button type="button" className="btn btn-primary due-pay" style={{ height: 36 }} disabled={pay.isPending} aria-busy={pay.isPending || undefined} onClick={() => pay.mutate(inv.id)}>
-          Pay RM {billMoney(inv.amount)}
+          {t('due.pay', { amount: billMoney(inv.amount) })}
         </button>
       )}
       <Link to="/billing" className={`btn due-cta${inv && canPay(inv) ? '' : ' due-pay'}`} style={{ height: 36 }}>
-        View invoices<Icon name="arrowRight" size={14} strokeWidth={2.2} />
+        {t('due.view')}<Icon name="arrowRight" size={14} strokeWidth={2.2} />
       </Link>
       {loading && <div className="card-state shimmer" style={{ top: 14 }} />}
     </section>
@@ -179,11 +185,12 @@ function AmountDue() {
 }
 
 function Storage({ total, types }: { total: number; types: StorageType[] }) {
+  const { t } = useTranslation('dashboard');
   return (
     <>
       <span className="st-total">
         <b className="num">{total}</b>
-        <span>Total</span>
+        <span>{t('storage.total')}</span>
       </span>
       <StorageTiles types={types} />
     </>
@@ -191,6 +198,7 @@ function Storage({ total, types }: { total: number; types: StorageType[] }) {
 }
 
 function OverdueList({ items }: { items: Parcel[] }) {
+  const { t } = useTranslation('dashboard');
   return (
     <div className="od-list">
       {items.map((p) => (
@@ -199,7 +207,7 @@ function OverdueList({ items }: { items: Parcel[] }) {
             <b className="num">{p.trackingNum}</b>
             <small className="num">{p.location} · {p.dateAdded} · RM {p.amount.toFixed(2)}</small>
           </div>
-          <span className="pill pill-red num">{daysSince(p.dateAdded)} Days</span>
+          <span className="pill pill-red num">{t('overdue.days', { count: daysSince(p.dateAdded) })}</span>
         </div>
       ))}
     </div>
@@ -207,35 +215,37 @@ function OverdueList({ items }: { items: Parcel[] }) {
 }
 
 function LatestTable({ rows }: { rows: Parcel[] }) {
-  if (rows.length === 0) return <div className="card-body"><EmptyBox message="No data available in table" /></div>;
+  const { t } = useTranslation(['dashboard', 'common']);
+  const h = (k: 'id' | 'tracking' | 'shelf' | 'addedBy' | 'processedBy' | 'amount' | 'dateAdded' | 'dateProcessed' | 'status') => t(`common:parcel.${k}`);
+  if (rows.length === 0) return <div className="card-body"><EmptyBox message={t('latest.empty')} /></div>;
   return (
     <div className="tbl-scroll fade tfit">
       <table className="tbl zebra rt stk" style={{ minWidth: 860 }}>
         <thead>
           <tr>
-            <th scope="col" className="c-lo">ID</th>
-            <th scope="col">Tracking Number</th>
-            <th scope="col">Shelf</th>
-            <th scope="col" className="c-lo">Added By</th>
-            <th scope="col" className="c-lo">Processed By</th>
-            <th scope="col" className="r">Amount</th>
-            <th scope="col">Date Added</th>
-            <th scope="col" className="c-lo">Date Processed</th>
-            <th scope="col">Status</th>
+            <th scope="col" className="c-lo">{h('id')}</th>
+            <th scope="col">{h('tracking')}</th>
+            <th scope="col">{h('shelf')}</th>
+            <th scope="col" className="c-lo">{h('addedBy')}</th>
+            <th scope="col" className="c-lo">{h('processedBy')}</th>
+            <th scope="col" className="r">{h('amount')}</th>
+            <th scope="col">{h('dateAdded')}</th>
+            <th scope="col" className="c-lo">{h('dateProcessed')}</th>
+            <th scope="col">{h('status')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((p) => (
             <tr key={p.id}>
-              <td data-label="ID" className="num c-pri c-lo" style={{ color: 'var(--muted)' }}>{p.id}</td>
-              <td data-label="Tracking Number" className="num" style={{ color: 'var(--link)', fontWeight: 600, whiteSpace: 'nowrap' }}>{p.trackingNum}</td>
-              <td data-label="Shelf" style={{ whiteSpace: 'nowrap' }}>{p.location}</td>
-              <td data-label="Added By" className="c-lo" style={{ whiteSpace: 'nowrap' }}>{p.addedBy}</td>
-              <td data-label="Processed By" className="c-lo" style={{ whiteSpace: 'nowrap' }}>{p.processedBy ?? '—'}</td>
-              <td data-label="Amount" className="r num" style={{ fontWeight: 600 }}>{p.amount.toFixed(2)}</td>
-              <td data-label="Date Added" className="num" style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{p.dateAdded}</td>
-              <td data-label="Date Processed" className="num c-lo" style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{p.dateProcessed ?? '—'}</td>
-              <td data-label="Status"><StatusPill status={p.status} /></td>
+              <td data-label={h('id')} className="num c-pri c-lo" style={{ color: 'var(--muted)' }}>{p.id}</td>
+              <td data-label={h('tracking')} className="num" style={{ color: 'var(--link)', fontWeight: 600, whiteSpace: 'nowrap' }}>{p.trackingNum}</td>
+              <td data-label={h('shelf')} style={{ whiteSpace: 'nowrap' }}>{p.location}</td>
+              <td data-label={h('addedBy')} className="c-lo" style={{ whiteSpace: 'nowrap' }}>{p.addedBy}</td>
+              <td data-label={h('processedBy')} className="c-lo" style={{ whiteSpace: 'nowrap' }}>{p.processedBy ?? '—'}</td>
+              <td data-label={h('amount')} className="r num" style={{ fontWeight: 600 }}>{p.amount.toFixed(2)}</td>
+              <td data-label={h('dateAdded')} className="num" style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{p.dateAdded}</td>
+              <td data-label={h('dateProcessed')} className="num c-lo" style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>{p.dateProcessed ?? '—'}</td>
+              <td data-label={h('status')}><StatusPill status={p.status} /></td>
             </tr>
           ))}
         </tbody>

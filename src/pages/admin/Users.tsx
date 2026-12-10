@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { createColumnHelper } from '@tanstack/react-table';
 import { api, ApiError, type User, type UserInput, type UserLevel } from '@/api';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -11,19 +12,15 @@ import { useAuth } from '@/app/authContext';
 import { copyRows, exportExcel, type ExportSpec } from '@/lib/exportTable';
 
 // Admins are created by CariParcel; an admin row keeps its level.
-export const LEVEL_OPTIONS: { value: UserLevel; label: string }[] = [
-  { value: 'staff', label: 'Staff' },
-  { value: 'manager', label: 'Manager' },
-];
-const ADMIN_LEVEL: { value: UserLevel; label: string }[] = [{ value: 'admin', label: 'Admin' }];
+const LEVELS: UserLevel[] = ['staff', 'manager'];
 // Only the admin may edit their own row; nobody here can deactivate it.
 const adminRow = (u: User) => u.level === 'admin';
-const ADMIN_LOCKED = 'Admins are managed by CariParcel.';
 
 type Row = User & { n: number };
 const col = createColumnHelper<Row>();
 
 export default function Users() {
+  const { t } = useTranslation(['users', 'common']);
   const qc = useQueryClient();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
@@ -40,7 +37,7 @@ export default function Users() {
   const del = useMutation({
     mutationFn: (id: number) => api.deleteUser(id),
     onSuccess: () => {
-      toast.success('User deleted', 'The user can no longer log in.');
+      toast.success(t('toast.deleted'), t('toast.deletedBody'));
       refresh();
     },
     onError: (err) => toast.error(undefined, err instanceof ApiError && err.status === 403 ? err.message : undefined),
@@ -50,28 +47,28 @@ export default function Users() {
   const columns = useMemo(
     () => [
       col.accessor('n', { header: '#', enableSorting: false, meta: { width: 48, lo: true, pri: true }, cell: (c) => <span className="num" style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('username', { header: 'Username', cell: (c) => <span style={{ fontWeight: 700 }}>{c.getValue()}</span> }),
-      col.accessor('fullName', { header: 'Full Name' }),
-      col.accessor('level', { header: 'Level', cell: (c) => <Pill tone="accent">{c.getValue()}</Pill> }),
-      col.accessor('email', { header: 'Email', cell: (c) => <span style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
-      col.accessor('status', { header: 'Status', meta: { lo: true }, cell: (c) => <Pill tone={c.getValue() === 'Inactive' ? 'red' : 'green'} dot>{c.getValue()}</Pill> }),
+      col.accessor('username', { header: t('col.username'), cell: (c) => <span style={{ fontWeight: 700 }}>{c.getValue()}</span> }),
+      col.accessor('fullName', { header: t('col.fullName') }),
+      col.accessor('level', { header: t('col.level'), cell: (c) => <Pill tone="accent">{t(`level.${c.getValue()}`, { defaultValue: c.getValue() })}</Pill> }),
+      col.accessor('email', { header: t('col.email'), cell: (c) => <span style={{ color: 'var(--muted)' }}>{c.getValue()}</span> }),
+      col.accessor('status', { header: t('col.status'), meta: { lo: true }, cell: (c) => <Pill tone={c.getValue() === 'Inactive' ? 'red' : 'green'} dot>{t(`status.${c.getValue()}`, { defaultValue: c.getValue() })}</Pill> }),
       col.display({
         id: 'action',
-        meta: { act: true, label: 'Action' },
-        header: () => <span style={{ display: 'block', textAlign: 'right' }}>Action</span>,
+        meta: { act: true, label: t('col.action') },
+        header: () => <span style={{ display: 'block', textAlign: 'right' }}>{t('col.action')}</span>,
         cell: (c) => (
           <div className="row-actions">
-            <button type="button" className="btn-icon" aria-label={`Edit user ${c.row.original.username}`} title={adminRow(c.row.original) && !isAdmin ? ADMIN_LOCKED : 'Edit'} disabled={adminRow(c.row.original) && !isAdmin} onClick={() => setEditing(c.row.original)}>
+            <button type="button" className="btn-icon" aria-label={t('editAria', { name: c.row.original.username })} title={adminRow(c.row.original) && !isAdmin ? t('adminLocked') : t('edit')} disabled={adminRow(c.row.original) && !isAdmin} onClick={() => setEditing(c.row.original)}>
               <Icon name="edit" size={15} strokeWidth={1.8} />
             </button>
-            <button type="button" className="btn-icon danger" aria-label={`Delete user ${c.row.original.username}`} title={adminRow(c.row.original) ? ADMIN_LOCKED : 'Delete'} disabled={adminRow(c.row.original)} onClick={() => setDeleting(c.row.original)}>
+            <button type="button" className="btn-icon danger" aria-label={t('deleteAria', { name: c.row.original.username })} title={adminRow(c.row.original) ? t('adminLocked') : t('delete')} disabled={adminRow(c.row.original)} onClick={() => setDeleting(c.row.original)}>
               <Icon name="trash" size={15} strokeWidth={1.8} />
             </button>
           </div>
         ),
       }),
     ],
-    [isAdmin],
+    [isAdmin, t],
   );
 
   // Copy / Excel cover every row matching the search.
@@ -94,23 +91,23 @@ export default function Users() {
   const copy = async () => {
     try {
       const n = await copyRows(await exportSpec());
-      toast.success('Copied to clipboard', `${n} user row${n === 1 ? '' : 's'} copied. Paste it into a spreadsheet or document.`);
+      toast.success(t('toast.copied'), t('toast.copiedBody', { count: n }));
     } catch {
-      toast.error("Couldn't copy", 'Your browser blocked clipboard access.');
+      toast.error(t('toast.copyFailed'), t('toast.copyFailedBody'));
     }
   };
 
   return (
     <>
-      <PageHeader title="User List">
+      <PageHeader title={t('title')}>
         <button type="button" className="btn btn-primary btn-lg" onClick={() => setAdding(true)}>
           <Icon name="plus" size={16} strokeWidth={2} />
-          Add New User
+          {t('add')}
         </button>
       </PageHeader>
 
       <Card
-        title="Users"
+        title={t('card')}
         icon="users"
         ruled
         id="users"
@@ -118,11 +115,11 @@ export default function Users() {
           <div className="tbl-tools">
             <label className="search">
               <Icon name="search" size={14} strokeWidth={1.8} />
-              <span className="sr-only">Search</span>
-              <input type="search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <span className="sr-only">{t('search')}</span>
+              <input type="search" placeholder={t('search')} value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
             <span className="vsep" aria-hidden="true" />
-            <ExportActions onCopy={copy} onExcel={() => exportSpec().then(exportExcel).catch(() => toast.error('Export failed', 'Something went wrong. Please try again.'))} />
+            <ExportActions onCopy={copy} onExcel={() => exportSpec().then(exportExcel).catch(() => toast.error(t('common:toast.exportFailed'), t('common:toast.tryAgain')))} />
           </div>
         }
       >
@@ -134,7 +131,7 @@ export default function Users() {
         onClose={() => setAdding(false)}
         onSaved={() => {
           setAdding(false);
-          toast.success('User created', 'The new user can now log in.');
+          toast.success(t('toast.created'), t('toast.createdBody'));
           refresh();
         }}
       />
@@ -146,7 +143,7 @@ export default function Users() {
         onResetPassword={() => setResetting(editing)}
         onSaved={() => {
           setEditing(null);
-          toast.success('User updated', 'Changes to the user details have been saved.');
+          toast.success(t('toast.updated'), t('toast.updatedBody'));
           refresh();
         }}
       />
@@ -155,7 +152,7 @@ export default function Users() {
         onClose={() => setResetting(null)}
         onDone={() => {
           setResetting(null);
-          toast.success('Password reset', 'The new password is now active for this user.');
+          toast.success(t('toast.reset'), t('toast.resetBody'));
         }}
       />
       <ConfirmDialog
@@ -163,7 +160,7 @@ export default function Users() {
         busy={del.isPending}
         onCancel={() => setDeleting(null)}
         onConfirm={() => deleting && del.mutate(deleting.id)}
-        message={<>You are about to delete user '<strong>{deleting?.username}</strong>'. This cannot be undone.</>}
+        message={<Trans t={t} i18nKey="confirmDelete" values={{ name: deleting?.username }} components={{ b: <strong /> }} />}
       />
     </>
   );
@@ -180,10 +177,6 @@ const blank = (u?: User): UserInput => ({
   status: u?.status ?? 'Active',
 });
 
-const STATUS_OPTIONS = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Inactive', label: "Inactive (can't sign in)" },
-];
 
 /** Add New User (no user) / Edit User Details (with user). */
 function UserModal({ open, hidden, user, onClose, onSaved, onResetPassword }: {
@@ -194,6 +187,7 @@ function UserModal({ open, hidden, user, onClose, onSaved, onResetPassword }: {
   onSaved: () => void;
   onResetPassword?: () => void;
 }) {
+  const { t } = useTranslation(['users', 'common']);
   const form = useServerForm({ ...blank(user), password_confirmation: '' });
   const [lastKey, setLastKey] = useState<string>('');
   // Re-seed the form each time the modal opens for a (different) user.
@@ -210,41 +204,41 @@ function UserModal({ open, hidden, user, onClose, onSaved, onResetPassword }: {
       ? { id: v.id, full_name: v.full_name, short_name: v.short_name, email: v.email, level: v.level, status: v.status }
       : { ...v, id: undefined };
     const ok = await form.submit(() => {
-      if (!isEdit) confirmMatch(v.password ?? '', v.password_confirmation);
+      if (!isEdit) confirmMatch(v.password ?? '', v.password_confirmation, 'password_confirmation', t('common:password.mismatch'));
       return api.saveUser(payload);
     });
     if (ok) onSaved();
   };
 
   return (
-    <Modal open={open && !hidden} onClose={onClose} title={isEdit ? 'Edit User Details' : 'Add New User'} submitLabel={isEdit ? 'Save Changes' : 'Create User'} onSubmit={save} submitting={form.busy}>
+    <Modal open={open && !hidden} onClose={onClose} title={isEdit ? t('modal.editTitle') : t('modal.addTitle')} submitLabel={isEdit ? t('modal.save') : t('modal.create')} onSubmit={save} submitting={form.busy}>
       <div className="modal-grid" ref={form.ref}>
-        {!isEdit && <Field label="Username" required value={v.username} onChange={(x) => set('username', x.target.value)} error={e.username} autoComplete="off" />}
-        <Field label="Full Name" required value={v.full_name} onChange={(x) => set('full_name', x.target.value)} error={e.full_name} />
-        <Field label={<>Short Name <span className="opt-lbl">(optional)</span></>} value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
-        <Field label="Email" required type="email" value={v.email} onChange={(x) => set('email', x.target.value)} error={e.email} />
+        {!isEdit && <Field label={t('modal.username')} required value={v.username} onChange={(x) => set('username', x.target.value)} error={e.username} autoComplete="off" />}
+        <Field label={t('modal.fullName')} required value={v.full_name} onChange={(x) => set('full_name', x.target.value)} error={e.full_name} />
+        <Field label={<Trans t={t} i18nKey="modal.shortName" components={{ opt: <span className="opt-lbl" /> }} />} value={v.short_name} onChange={(x) => set('short_name', x.target.value)} error={e.short_name} />
+        <Field label={t('modal.email')} required type="email" value={v.email} onChange={(x) => set('email', x.target.value)} error={e.email} />
         <Field
-          label="Level"
+          label={t('modal.level')}
           error={e.level}
-          control={<Select aria-label="Level" value={v.level} onChange={(x) => set('level', x as UserLevel)} options={v.level === 'admin' ? ADMIN_LEVEL : LEVEL_OPTIONS} invalid={!!e.level} />}
+          control={<Select aria-label={t('modal.level')} value={v.level} onChange={(x) => set('level', x as UserLevel)} options={(v.level === 'admin' ? (['admin'] as UserLevel[]) : LEVELS).map((l) => ({ value: l, label: t(`level.${l}`) }))} invalid={!!e.level} />}
         />
         {isEdit && v.level !== 'admin' && (
           <Field
-            label="Status"
+            label={t('modal.status')}
             error={e.status}
-            control={<Select aria-label="Status" value={v.status ?? 'Active'} onChange={(x) => set('status', x)} options={STATUS_OPTIONS} invalid={!!e.status} />}
+            control={<Select aria-label={t('modal.status')} value={v.status ?? 'Active'} onChange={(x) => set('status', x)} options={[{ value: 'Active', label: t('status.Active') }, { value: 'Inactive', label: t('status.inactiveOption') }]} invalid={!!e.status} />}
           />
         )}
-        {!isEdit && <Field label="Password" required type="password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} autoComplete="new-password" />}
-        {!isEdit && <Field label="Confirm password" required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />}
+        {!isEdit && <Field label={t('modal.password')} required type="password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} autoComplete="new-password" />}
+        {!isEdit && <Field label={t('modal.confirm')} required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />}
         {isEdit && (
           <div className="span-2 pw-row">
             <Icon name="key" size={18} strokeWidth={1.8} />
             <span>
-              <b>Password</b>
-              <small>Set a new password for this user.</small>
+              <b>{t('modal.password')}</b>
+              <small>{t('modal.passwordHint')}</small>
             </span>
-            <button type="button" className="btn btn-md" onClick={onResetPassword}>Reset Password</button>
+            <button type="button" className="btn btn-md" onClick={onResetPassword}>{t('modal.resetPassword')}</button>
           </div>
         )}
       </div>
@@ -253,6 +247,7 @@ function UserModal({ open, hidden, user, onClose, onSaved, onResetPassword }: {
 }
 
 function ResetPasswordModal({ user, onClose, onDone }: { user: User | null; onClose: () => void; onDone: () => void }) {
+  const { t } = useTranslation(['users', 'common']);
   const BLANK_PW = { password: '', password_confirmation: '' };
   const form = useServerForm(BLANK_PW);
   const [lastId, setLastId] = useState<number | null>(null);
@@ -264,19 +259,19 @@ function ResetPasswordModal({ user, onClose, onDone }: { user: User | null; onCl
   const save = async () => {
     if (!user) return;
     const ok = await form.submit(async (x) => {
-      confirmMatch(x.password, x.password_confirmation);
+      confirmMatch(x.password, x.password_confirmation, 'password_confirmation', t('common:password.mismatch'));
       return api.resetPassword(user.id, x.password);
     });
     if (ok) onDone();
   };
   return (
-    <Modal open={!!user} onClose={onClose} title="Reset Password" size="sm" submitLabel="Reset Password" onSubmit={save} submitting={form.busy}>
+    <Modal open={!!user} onClose={onClose} title={t('reset.title')} size="sm" submitLabel={t('reset.title')} onSubmit={save} submitting={form.busy}>
       <div ref={form.ref} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
-          Setting a new password for <strong style={{ color: 'var(--text)' }}>{user?.fullName}</strong> ({user?.username}).
+          <Trans t={t} i18nKey="reset.intro" values={{ fullName: user?.fullName, username: user?.username }} components={{ b: <strong style={{ color: 'var(--text)' }} /> }} />
         </p>
-        <Field label="New password" required type="password" autoComplete="new-password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} />
-        <Field label="Confirm new password" required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />
+        <Field label={t('reset.password')} required type="password" autoComplete="new-password" value={v.password} onChange={(x) => set('password', x.target.value)} error={e.password} />
+        <Field label={t('reset.confirm')} required type="password" autoComplete="new-password" value={v.password_confirmation} onChange={(x) => set('password_confirmation', x.target.value)} error={e.password_confirmation} />
       </div>
     </Modal>
   );
