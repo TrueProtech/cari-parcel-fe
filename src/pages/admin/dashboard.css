@@ -34,6 +34,7 @@
 .due-ic { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--amber-bg); color: var(--amber); }
 .due-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .due-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+.due-lbl:has(.hint-i) { display: flex; align-items: center; gap: 7px; }
 .due-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
 .due-val .rm { margin-right: 3px; }
 .due-div { width: 1px; align-self: stretch; background: var(--border); }
